@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0019",
+  "type": "elevation-model",
+  "title": "Copernicus DEM GLO-90, sampled at 100 points",
+  "source": "Open-Meteo elevation API",
+  "url": "https://open-meteo.com/en/docs/elevation-api",
+  "creator": "DLR / Airbus / ESA",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.55,
+    "lat": 13.7635,
+    "heading": null
+  },
+  "accuracy": "Not assessed here; see the spread in the sample file",
+  "licence": {
+    "name": "Copernicus DEM free licence with a required notice",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "Contains Copernicus DEM data © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA",
+    "proof": "https://dataspace.copernicus.eu/node/1306"
+  },
+  "file": {
+    "storage": "references/elevation/BKK-DDM-DEM-SAMPLES.json (100 sampled points only)",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Surface heights: roofs, trees and bridge decks count as ground. One cell is wider than the expressway. Unsuitable for street, deck or clearance. 90 m cells. Vertical datum EGM2008. The 30 m version could not be downloaded from here. Check the notice wording against the licence before release."
+}

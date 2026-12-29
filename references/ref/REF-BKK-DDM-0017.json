@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0017",
+  "type": "elevation-model",
+  "title": "SRTM GL1 (30 m), sampled at 100 points",
+  "source": "Open Topo Data API, dataset srtm30m",
+  "url": "https://www.opentopodata.org/datasets/srtm/",
+  "creator": "NASA / USGS",
+  "captured": "2000-02",
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.55,
+    "lat": 13.7635,
+    "heading": null
+  },
+  "accuracy": "Not assessed here; see the spread in the sample file",
+  "licence": {
+    "name": "Public domain",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "NASA SRTM",
+    "proof": "https://www.opentopodata.org/datasets/srtm/"
+  },
+  "file": {
+    "storage": "references/elevation/BKK-DDM-DEM-SAMPLES.json (100 sampled points only)",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Surface heights: roofs, trees and bridge decks count as ground. One cell is wider than the expressway. Unsuitable for street, deck or clearance. Vertical datum EGM96. Flown in 2000, so newer buildings are missing. Licence and date are from general knowledge and were not re-read."
+}

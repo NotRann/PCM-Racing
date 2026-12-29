@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0020",
+  "type": "elevation-model",
+  "title": "ALOS World 3D 30 m (AW3D30)",
+  "source": "JAXA Earth Observation Research Center",
+  "url": "https://www.eorc.jaxa.jp/ALOS/en/dataset/aw3d30/aw3d30_e.htm",
+  "creator": "JAXA",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.55,
+    "lat": 13.7635,
+    "heading": null
+  },
+  "accuracy": "5 m (1 sigma) stated by JAXA",
+  "licence": {
+    "name": "Free under JAXA terms, commercial use included; registration needed",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "© JAXA",
+    "proof": "https://www.eorc.jaxa.jp/ALOS/en/dataset/aw3d30/aw3d30_e.htm"
+  },
+  "file": {
+    "storage": "Not obtained",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "NOT SAMPLED: download needs an account. Surface model, vertical datum EGM96. Its stated error alone is larger than most heights we need."
+}

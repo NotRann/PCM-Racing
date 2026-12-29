@@ -1,0 +1,1866 @@
+{
+  "boundary": "BKK-DDM-BOUNDARY-02",
+  "method": "Commons photos were opened on their file pages on 2026-12-29 and described from the picture. New videos were sampled as single paused stills. Nothing was downloaded, and no frame is stored.",
+  "references": [
+    {
+      "id": "VIS-BKK-DDM-0001",
+      "kind": "photograph",
+      "title": "Express way to Din Dang",
+      "url": "https://commons.wikimedia.org/?curid=52501870",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "Piyatad",
+      "taken": "2009-05-16",
+      "published": null,
+      "position": {
+        "lat": 13.75611,
+        "lon": 100.54889
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Expressway heading for Din Daeng; the sign names Vibhavadi Rangsit Road",
+      "roads": ["LOC-BKK-DDM-0002"],
+      "subjects": [
+        "lane markings",
+        "concrete barriers",
+        "sign gantries",
+        "roadside lighting",
+        "direction signs",
+        "expressway signs",
+        "overcast sky"
+      ],
+      "cells": [
+        ["Expressway corridor", "Road surface"],
+        ["Expressway corridor", "Structures"],
+        ["Expressway corridor", "Roadside details"],
+        ["Expressway corridor", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 3.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Good, slightly faded",
+      "shows": "Green overhead sign on a steel truss gantry, Thai above English, with lane arrows. Concrete parapet topped by a metal rail. Dashed white lines and a solid edge line on grey asphalt. Heavy dark cloud",
+      "use": "Sign layout, gantry and parapet form; storm light"
+    },
+    {
+      "id": "VIS-BKK-DDM-0002",
+      "kind": "photograph",
+      "title": "Airport Link and Eastin Hotel",
+      "url": "https://commons.wikimedia.org/?curid=52505092",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "Piyatad",
+      "taken": "2009-05-16",
+      "published": null,
+      "position": {
+        "lat": 13.75444,
+        "lon": 100.54583
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Expressway passing under a concrete viaduct near Makkasan Junction; carriageway not identified",
+      "roads": [],
+      "subjects": [
+        "bridge decks",
+        "elevated-road undersides",
+        "lane markings",
+        "commercial buildings",
+        "pickup trucks",
+        "passenger vehicles",
+        "overcast sky"
+      ],
+      "cells": [
+        ["Makkasan", "Structures"],
+        ["Makkasan", "Buildings"],
+        ["Makkasan", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 3.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Good",
+      "shows": "A long, solid concrete viaduct crosses low over several lanes of traffic. A blue-glass and white hotel tower stands behind it",
+      "use": "How a crossing structure looks from the driver's seat"
+    },
+    {
+      "id": "VIS-BKK-DDM-0003",
+      "kind": "photograph",
+      "title": "Makkasan, Ratchathewi, Bangkok",
+      "url": "https://commons.wikimedia.org/?curid=56705492",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-07-17",
+      "published": null,
+      "position": {
+        "lat": 13.75617,
+        "lon": 100.54533
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Expressway near Makkasan Junction, same hotel tower as VIS-BKK-DDM-0002",
+      "roads": [],
+      "subjects": [
+        "asphalt texture",
+        "lane markings",
+        "concrete barriers",
+        "noise barriers",
+        "roadside lighting",
+        "sign gantries",
+        "commercial buildings",
+        "trucks",
+        "passenger vehicles",
+        "reflectors",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Makkasan", "Road surface"],
+        ["Makkasan", "Structures"],
+        ["Makkasan", "Buildings"],
+        ["Makkasan", "Roadside details"],
+        ["Makkasan", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp, 3264 × 2134",
+      "shows": "Mid-grey asphalt with white dashes and a yellow edge line on the median side. Panels stand on the left parapet; double-arm lamps on the median. A yellow and black chevron marks the bend. Billboards at deck level",
+      "use": "Best ground view of Makkasan: barrier, lamp, marking and billboard forms together"
+    },
+    {
+      "id": "VIS-BKK-DDM-0004",
+      "kind": "photograph",
+      "title": "Samsen Nai, Phaya Thai, Bangkok",
+      "url": "https://commons.wikimedia.org/?curid=56705489",
+      "alsoAt": ["https://commons.wikimedia.org/?curid=56774238"],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-07-17",
+      "published": null,
+      "position": {
+        "lat": 13.77117,
+        "lon": 100.551
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Expressway with a very tall tower ahead; the geotag may lag behind the car",
+      "roads": ["LOC-BKK-DDM-0001"],
+      "subjects": [
+        "asphalt texture",
+        "lane markings",
+        "concrete barriers",
+        "roadside lighting",
+        "trucks",
+        "pickup trucks",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Expressway corridor", "Road surface"],
+        ["Expressway corridor", "Roadside details"],
+        ["Expressway corridor", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp",
+      "shows": "Clean grey asphalt, white dashes, yellow edge line, dark single-arm lamps on the parapet. A caged pickup-truck body ahead. High broken cloud",
+      "use": "Asphalt colour and typical truck bodies"
+    },
+    {
+      "id": "VIS-BKK-DDM-0005",
+      "kind": "photograph",
+      "title": "Din Daeng, Bangkok 10400",
+      "url": "https://commons.wikimedia.org/?curid=56969988",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-12-17",
+      "published": null,
+      "position": {
+        "lat": 13.763753,
+        "lon": 100.54793
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Expressway. Shares one geotag with six other photos by the same person, so the position is only approximate",
+      "roads": [],
+      "subjects": [
+        "lane markings",
+        "concrete barriers",
+        "roadside lighting",
+        "Thai traffic signs",
+        "sign gantries",
+        "noise barriers",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Expressway corridor", "Road surface"],
+        ["Expressway corridor", "Roadside details"],
+        ["Expressway corridor", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp, 3072 × 1728",
+      "shows": "White sign in Thai telling slow vehicles to keep left, fixed to a lamp post behind the median. Low concrete median with a yellow line beside it. Large billboards and a truss gantry",
+      "use": "Thai-only regulatory sign on the expressway; hard winter sun"
+    },
+    {
+      "id": "VIS-BKK-DDM-0006",
+      "kind": "photograph",
+      "title": "Din Daeng, Bangkok 10400 (1)",
+      "url": "https://commons.wikimedia.org/?curid=56970002",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-12-17",
+      "published": null,
+      "position": {
+        "lat": 13.763753,
+        "lon": 100.54793
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Expressway. Shares one geotag with six other photos by the same person, so the position is only approximate",
+      "roads": [],
+      "subjects": [
+        "sign gantries",
+        "concrete barriers",
+        "direction signs",
+        "reflectors",
+        "taxis",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Expressway corridor", "Structures"],
+        ["Expressway corridor", "Roadside details"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp",
+      "shows": "A lattice gantry carries a billboard across the whole carriageway. Beyond it are blue and green direction signs and a chevron at a bend",
+      "use": "Billboard gantries as a structure of their own"
+    },
+    {
+      "id": "VIS-BKK-DDM-0007",
+      "kind": "photograph",
+      "title": "Din Daeng, Bangkok 10400 (2)",
+      "url": "https://commons.wikimedia.org/?curid=56970010",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-12-17",
+      "published": null,
+      "position": {
+        "lat": 13.763753,
+        "lon": 100.54793
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Ground-level road with airport, Lat Phrao and Don Mueang signs, so probably Vibhavadi Rangsit northbound. Shares one geotag with six other photos by the same person, so the position is only approximate",
+      "roads": ["LOC-BKK-DDM-0062"],
+      "subjects": [
+        "road arrows",
+        "lane markings",
+        "direction signs",
+        "expressway signs",
+        "roadside lighting",
+        "vegetation",
+        "metal guardrails",
+        "taxis",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Din Daeng", "Road surface"],
+        ["Din Daeng", "Roadside details"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp",
+      "shows": "Four separate panels on gantries: green for streets and the airport, blue for the tollway. White straight arrows painted in the lanes. Tall mast light on the right. Trees line the left",
+      "use": "Sign colours: green against blue; painted arrows"
+    },
+    {
+      "id": "VIS-BKK-DDM-0008",
+      "kind": "photograph",
+      "title": "Din Daeng, Bangkok 10400 (3)",
+      "url": "https://commons.wikimedia.org/?curid=56970018",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-12-17",
+      "published": null,
+      "position": {
+        "lat": 13.763753,
+        "lon": 100.54793
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Expressway coming down, with another elevated road on the right. Shares one geotag with six other photos by the same person, so the position is only approximate",
+      "roads": ["LOC-BKK-DDM-0002"],
+      "subjects": [
+        "concrete barriers",
+        "bridge decks",
+        "roadside lighting",
+        "vegetation",
+        "commercial buildings",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Din Daeng", "Structures"],
+        ["Din Daeng", "Buildings"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp",
+      "shows": "The deck drops between concrete parapets towards yellow ceremonial arches over the road. A round mast light stands behind the parapet; trees grow above deck level on the left",
+      "use": "The descent towards Din Daeng; vegetation against the parapet"
+    },
+    {
+      "id": "VIS-BKK-DDM-0009",
+      "kind": "photograph",
+      "title": "Din Daeng, Bangkok 10400 (4)",
+      "url": "https://commons.wikimedia.org/?curid=56970024",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-12-17",
+      "published": null,
+      "position": {
+        "lat": 13.763753,
+        "lon": 100.54793
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Ground-level road with an elevated road on the right, probably Vibhavadi Rangsit. Shares one geotag with six other photos by the same person, so the position is only approximate",
+      "roads": ["LOC-BKK-DDM-0062"],
+      "subjects": [
+        "asphalt texture",
+        "lane markings",
+        "road arrows",
+        "concrete barriers",
+        "commercial buildings",
+        "taxis",
+        "vehicle spacing",
+        "shadows under elevated roads",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Din Daeng", "Road surface"],
+        ["Din Daeng", "Structures"],
+        ["Din Daeng", "Buildings"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp",
+      "shows": "Wide, worn dark-grey asphalt with faint older markings. Orange and green-yellow taxis. The elevated road throws a hard shadow edge along the right side",
+      "use": "Street asphalt wear; shadow of the elevated road"
+    },
+    {
+      "id": "VIS-BKK-DDM-0010",
+      "kind": "photograph",
+      "title": "Din Daeng, Bangkok 10400 (5)",
+      "url": "https://commons.wikimedia.org/?curid=56970029",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-12-17",
+      "published": null,
+      "position": {
+        "lat": 13.763753,
+        "lon": 100.54793
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Toll plaza signed Din Daeng 1, with an elevated road above it on the right. Shares one geotag with six other photos by the same person, so the position is only approximate",
+      "roads": ["LOC-BKK-DDM-0009"],
+      "subjects": [
+        "support columns",
+        "elevated-road undersides",
+        "roadside lighting",
+        "reflectors",
+        "street furniture",
+        "taxis",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Din Daeng", "Structures"],
+        ["Din Daeng", "Roadside details"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp",
+      "shows": "Curved brown canopy with numbered lanes and green or red lane lights. Yellow and black protection at each booth. The elevated road passes close beside and above the canopy. A roofed white walkway runs along the left",
+      "use": "The toll plaza: canopy, lane lights and booth protection"
+    },
+    {
+      "id": "VIS-BKK-DDM-0011",
+      "kind": "photograph",
+      "title": "Din Daeng, Bangkok 10400 (6)",
+      "url": "https://commons.wikimedia.org/?curid=56970037",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "trungydang",
+      "taken": "2013-12-17",
+      "published": null,
+      "position": {
+        "lat": 13.763753,
+        "lon": 100.54793
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Road past the plaza, with an elevated road on the right. Shares one geotag with six other photos by the same person, so the position is only approximate",
+      "roads": ["LOC-BKK-DDM-0004"],
+      "subjects": [
+        "bridge decks",
+        "support columns",
+        "concrete barriers",
+        "direction signs",
+        "street furniture",
+        "buses",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Din Daeng", "Road surface"],
+        ["Din Daeng", "Structures"],
+        ["Din Daeng", "Roadside details"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Sharp",
+      "shows": "A roofed footbridge crosses the whole road with a green sign fixed to it. The elevated road rises on single columns with widened heads. Buses queue on the parallel street",
+      "use": "Footbridge and column forms along Vibhavadi Rangsit"
+    },
+    {
+      "id": "VIS-BKK-DDM-0012",
+      "kind": "photograph",
+      "title": "Vibhavadi Forest Park",
+      "url": "https://commons.wikimedia.org/?curid=59894242",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "::::=UT=::::",
+      "taken": "2015-10-04",
+      "published": null,
+      "position": {
+        "lat": 13.77217,
+        "lon": 100.5532
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Park beside Vibhavadi Rangsit Road",
+      "roads": [],
+      "subjects": ["vegetation", "street furniture"],
+      "cells": [],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 3.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Good; colours look edited",
+      "shows": "Tall slim trees over patchy grass, with concrete seats",
+      "use": "Tree types and spacing beside the road; not for colour"
+    },
+    {
+      "id": "VIS-BKK-DDM-0013",
+      "kind": "photograph",
+      "title": "Clinic under the expressway (Thai title)",
+      "url": "https://commons.wikimedia.org/?curid=59894247",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "::::=UT=::::",
+      "taken": "2015-10-04",
+      "published": null,
+      "position": {
+        "lat": 13.76351,
+        "lon": 100.54836
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Yard at Din Daeng; the title says it is by the expressway, which is not visible",
+      "roads": [],
+      "subjects": [
+        "drainage and road edges",
+        "walls and fences",
+        "shophouses",
+        "wet asphalt",
+        "overcast sky"
+      ],
+      "cells": [
+        ["Din Daeng", "Buildings"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 3.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Good",
+      "shows": "Dark, wet concrete block paving with shallow puddles in front of a low building with a blue fascia. Older flats behind",
+      "use": "How wet block paving darkens and reflects"
+    },
+    {
+      "id": "VIS-BKK-DDM-0014",
+      "kind": "photograph",
+      "title": "Bangkok from Baiyoke Sky Hotel (7053105609)",
+      "url": "https://commons.wikimedia.org/?curid=127298540",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "David McKelvey",
+      "taken": "2012-03-10",
+      "published": null,
+      "position": {
+        "lat": 13.75822,
+        "lon": 100.54425
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Makkasan Junction seen from above, from the west",
+      "roads": ["LOC-BKK-DDM-0001", "LOC-BKK-DDM-0002", "LOC-BKK-DDM-0005", "LOC-BKK-DDM-0006"],
+      "subjects": [
+        "bridge decks",
+        "support columns",
+        "residential buildings",
+        "commercial buildings",
+        "shophouses",
+        "vegetation",
+        "traffic density",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Makkasan", "Structures"],
+        ["Makkasan", "Buildings"],
+        ["Makkasan", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 2.0",
+        "proof": "https://creativecommons.org/licenses/by/2.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Very good, 2592 × 1461",
+      "shows": "The curved ramps, both expressways and the housing between them in one frame. Two parallel ramps sweep over the lower road; low houses and trees fill the loops",
+      "use": "The best single reference for the shape of the junction, and openly licensed. Shows order, not height"
+    },
+    {
+      "id": "VIS-BKK-DDM-0015",
+      "kind": "photograph",
+      "title": "Makkasan Interchange at night",
+      "url": "https://commons.wikimedia.org/?curid=21629109",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "Mark Fischer",
+      "taken": "2011-06-18",
+      "published": null,
+      "position": {
+        "lat": 13.7528,
+        "lon": 100.5402
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Makkasan Junction from the 84th floor of Baiyoke Sky (the point is the camera, outside the boundary)",
+      "roads": ["LOC-BKK-DDM-0001", "LOC-BKK-DDM-0002", "LOC-BKK-DDM-0005", "LOC-BKK-DDM-0006"],
+      "subjects": [
+        "night lighting",
+        "roadside lighting",
+        "headlights and taillights",
+        "commercial buildings"
+      ],
+      "cells": [
+        ["Makkasan", "Lighting"],
+        ["Makkasan", "Structures"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 2.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Very good; long exposure",
+      "shows": "Every deck glows orange from closely spaced lamps while the blocks between stay dark. White billboards are the brightest objects",
+      "use": "Night balance: orange decks, dark ground, white billboards. Lamps may have changed since 2011"
+    },
+    {
+      "id": "VIS-BKK-DDM-0016",
+      "kind": "photograph",
+      "title": "Chewathai Ratchaprarop",
+      "url": "https://commons.wikimedia.org/?curid=54086892",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "suwanc",
+      "taken": "2011-08-25",
+      "published": null,
+      "position": {
+        "lat": 13.76164,
+        "lon": 100.54325
+      },
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "probable",
+      "where": "View from a tower about 150 m west of the boundary, over elevated roads",
+      "roads": [],
+      "subjects": [
+        "bridge decks",
+        "residential buildings",
+        "commercial buildings",
+        "shophouses",
+        "traffic density",
+        "haze"
+      ],
+      "cells": [
+        ["Expressway corridor", "Buildings"],
+        ["Expressway corridor", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Good",
+      "shows": "Two levels of elevated road run between apartment blocks and billboards; low roofs stretch to a hazy skyline",
+      "use": "Building density and distance haze"
+    },
+    {
+      "id": "VIS-BKK-DDM-0017",
+      "kind": "photograph",
+      "title": "View from DSD, 7th floor (1)",
+      "url": "https://commons.wikimedia.org/?curid=47180840",
+      "alsoAt": ["https://commons.wikimedia.org/?curid=47180794"],
+      "publisher": "Wikimedia Commons",
+      "creator": "CHAMRAT CHAROENKHET",
+      "taken": "2008-04-01",
+      "published": null,
+      "position": {
+        "lat": 13.7645,
+        "lon": 100.5506
+      },
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "probable",
+      "where": "Rooftop view about 100 m east of the boundary at Din Daeng",
+      "roads": [],
+      "subjects": ["residential buildings", "vegetation", "haze"],
+      "cells": [["Din Daeng", "Buildings"]],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Fair; 2008",
+      "shows": "Mature trees almost hide low walk-up blocks; towers stand further off under a grey haze layer",
+      "use": "Tree cover and haze; the skyline is out of date"
+    },
+    {
+      "id": "VIS-BKK-DDM-0018",
+      "kind": "photograph",
+      "title": "Din Daeng District Office (2026) 01",
+      "url": "https://commons.wikimedia.org/?curid=193827413",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "Medelam",
+      "taken": "2026-02-03",
+      "published": null,
+      "position": {
+        "lat": 13.7624,
+        "lon": 100.55525
+      },
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "strong",
+      "where": "Din Daeng District Office, about 630 m east of the boundary",
+      "roads": [],
+      "subjects": ["commercial buildings", "road patches", "bright daylight"],
+      "cells": [],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 4.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Very good, recent",
+      "shows": "A white and blue-glass tower over an arcade; a concrete drive with patches and a red and white kerb",
+      "use": "Kerb paint and concrete colour; the building itself is outside the area"
+    },
+    {
+      "id": "VIS-BKK-DDM-0019",
+      "kind": "photograph",
+      "title": "Bangkok traffic 6",
+      "url": "https://commons.wikimedia.org/?curid=87387893",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "kallerna",
+      "taken": "2019-12-24",
+      "published": null,
+      "position": {
+        "lat": 13.76329,
+        "lon": 100.54508
+      },
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "probable",
+      "where": "City road about 110 m west of the boundary, near Din Daeng",
+      "roads": [],
+      "subjects": [
+        "asphalt texture",
+        "lane markings",
+        "taxis",
+        "motorcycles",
+        "pickup trucks",
+        "congestion",
+        "vehicle spacing",
+        "utility poles",
+        "electrical wires",
+        "drainage and road edges",
+        "street furniture"
+      ],
+      "cells": [
+        ["Din Daeng", "Road surface"],
+        ["Din Daeng", "Roadside details"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 4.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Very good, 3915 × 2800",
+      "shows": "Centre lanes between barriers with green arrow and red cross lane signals. Black and white kerbs, dark asphalt. Motorcycles use the outer edge; vehicles stand close together",
+      "use": "Lane signals, kerb paint, traffic mix and spacing"
+    },
+    {
+      "id": "VIS-BKK-DDM-0020",
+      "kind": "photograph",
+      "title": "Baiyoke Tower 2 20261103 (1)",
+      "url": "https://commons.wikimedia.org/?curid=203018168",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "DvTor8303",
+      "taken": "2026-11-03",
+      "published": null,
+      "position": {
+        "lat": 13.75378,
+        "lon": 100.54686
+      },
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Narrow street with the tower at its end; geotag falls at the south of Makkasan Junction",
+      "roads": [],
+      "subjects": [
+        "shophouses",
+        "electrical wires",
+        "utility poles",
+        "motorcycles",
+        "street furniture"
+      ],
+      "cells": [
+        ["Makkasan", "Buildings"],
+        ["Makkasan", "Roadside details"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "CC0 1.0",
+        "proof": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "reuse": "No conditions; credit is still good practice"
+      },
+      "quality": "Very good, recent",
+      "shows": "Shop signs, awnings and bundled cables crowd both sides of a narrow street",
+      "use": "Street clutter below the junction, and free of conditions"
+    },
+    {
+      "id": "VIS-BKK-DDM-0021",
+      "kind": "photograph",
+      "title": "Traffic Bangkok (9580811408)",
+      "url": "https://commons.wikimedia.org/?curid=105177444",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "Bernard Spragg. NZ",
+      "taken": "2009-03-20",
+      "published": null,
+      "position": null,
+      "reference": null,
+      "scope": "general",
+      "locationConfidence": "uncertain",
+      "where": "Geotag falls near Makkasan but no road like this is mapped there, so the place is not accepted",
+      "roads": [],
+      "subjects": [
+        "stop lines",
+        "lane markings",
+        "motorcycles",
+        "taxis",
+        "traffic density",
+        "wet asphalt"
+      ],
+      "cells": [],
+      "moments": [],
+      "licence": {
+        "name": "CC0 1.0",
+        "proof": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "reuse": "No conditions; credit is still good practice"
+      },
+      "quality": "Good; motion blur",
+      "shows": "Motorcycles gather in front of the stop line and across a zebra crossing, ahead of the cars",
+      "use": "How motorcycles filter to the front at signals"
+    },
+    {
+      "id": "VIS-BKK-DDM-0022",
+      "kind": "photograph",
+      "title": "Bangkok traffic (11427737214)",
+      "url": "https://commons.wikimedia.org/?curid=70521503",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "Bernard Spragg. NZ",
+      "taken": "2009-03-20",
+      "published": null,
+      "position": null,
+      "reference": null,
+      "scope": "general",
+      "locationConfidence": "uncertain",
+      "where": "Geotag falls near Makkasan but no road like this is mapped there, so the place is not accepted",
+      "roads": [],
+      "subjects": ["congestion", "vehicle spacing", "wet asphalt", "overcast sky", "taxis"],
+      "cells": [],
+      "moments": [],
+      "licence": {
+        "name": "CC0 1.0",
+        "proof": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "reuse": "No conditions; credit is still good practice"
+      },
+      "quality": "Good",
+      "shows": "Six or more lanes of standing traffic on dark, damp asphalt, seen from above",
+      "use": "Congestion spacing"
+    },
+    {
+      "id": "VIS-BKK-DDM-0023",
+      "kind": "photograph",
+      "title": "Chaloem Maha Nakhon Expressway in Bangkok",
+      "url": "https://commons.wikimedia.org/?curid=90163430",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "Christophe95",
+      "taken": "2018-05-07",
+      "published": null,
+      "position": {
+        "lat": 13.73381,
+        "lon": 100.55158
+      },
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "strong",
+      "where": "Same expressway about 1.7 km south of the boundary",
+      "roads": [],
+      "subjects": [
+        "asphalt texture",
+        "lane markings",
+        "concrete barriers",
+        "vegetation",
+        "buses",
+        "bright daylight"
+      ],
+      "cells": [],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 4.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Very good, 5184 × 3888",
+      "shows": "Near-black asphalt with bright white dashes and a yellow line at the median; high side walls with shrubs behind",
+      "use": "Fresh asphalt on the same expressway; not evidence for the corridor"
+    },
+    {
+      "id": "VIS-BKK-DDM-0024",
+      "kind": "video",
+      "title": "Bangkok Rainy Afternoon Drive, Wet Roads After Rain, Din Daeng to Phatthanakan 25",
+      "url": "https://www.youtube.com/watch?v=FltkDhslifg",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "Fluke3Kids",
+      "taken": "2026-11-15",
+      "published": "2026-11-24",
+      "position": null,
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Starts on Din Daeng Road (stated by the uploader), then leaves the area to the east",
+      "roads": [],
+      "subjects": [
+        "wet asphalt",
+        "overcast sky",
+        "concrete barriers",
+        "construction sites",
+        "motorcycles",
+        "utility poles",
+        "electrical wires",
+        "residential buildings",
+        "metal guardrails",
+        "noise barriers",
+        "drainage and road edges",
+        "delineators",
+        "elevated-road undersides"
+      ],
+      "cells": [
+        ["Din Daeng", "Road surface"],
+        ["Din Daeng", "Structures"],
+        ["Din Daeng", "Buildings"],
+        ["Din Daeng", "Roadside details"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [
+        {
+          "at": 5,
+          "text": "Street beside an elevated road; red and white barriers and hoarding on the right, poles and thick cables on the left; wet asphalt"
+        },
+        {
+          "at": 40,
+          "text": "Wide street, tall housing blocks, motorcycles between lanes, a blue gantry frame"
+        },
+        {
+          "at": 90,
+          "text": "Old long housing blocks behind a wire median fence; parked cars and trees on the left; road half dry"
+        },
+        {
+          "at": 150,
+          "text": "Flyover with black and white kerb barriers and grey noise panels"
+        },
+        {
+          "at": 240,
+          "text": "Flyover with grey panels both sides, probably outside the area"
+        },
+        {
+          "at": 330,
+          "text": "Standing water and reflections beside an elevated road, probably outside the area"
+        },
+        {
+          "at": 420,
+          "text": "Orange delineator posts under an elevated road, probably outside the area"
+        }
+      ],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear, date and time on screen; seven stills viewed",
+      "shows": "Wet, dark asphalt with soft reflections under an even grey sky",
+      "use": "The best recent reference for wet roads in daylight"
+    },
+    {
+      "id": "VIS-BKK-DDM-0025",
+      "kind": "video",
+      "title": "Bangkok After Heavy Rain, Flooding inside the tunnel under the Din Daeng Intersection",
+      "url": "https://www.youtube.com/watch?v=ERiIt28gBLM",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "LEMONTOUR : ขับรถเที่ยว",
+      "taken": null,
+      "published": "2021-10-19",
+      "position": null,
+      "reference": null,
+      "scope": "corridor",
+      "locationConfidence": "probable",
+      "where": "Victory Monument to Rama 9 Road, along Din Daeng Road (stated by the uploader)",
+      "roads": ["LOC-BKK-DDM-0046"],
+      "subjects": [
+        "rain",
+        "wet asphalt",
+        "overcast sky",
+        "headlights and taillights",
+        "congestion",
+        "buses",
+        "taxis",
+        "pickup trucks",
+        "shophouses",
+        "electrical wires",
+        "metal guardrails",
+        "noise barriers",
+        "street furniture"
+      ],
+      "cells": [
+        ["Din Daeng", "Road surface"],
+        ["Din Daeng", "Buildings"],
+        ["Din Daeng", "Roadside details"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [
+        {
+          "at": 5,
+          "text": "Victory Monument, outside the area: elevated walkways and wet road"
+        },
+        {
+          "at": 180,
+          "text": "Wet street beside a structure on the right"
+        },
+        {
+          "at": 420,
+          "text": "Red cross lane signals over a barrier-separated lane; old shophouses on the left"
+        },
+        {
+          "at": 520,
+          "text": "Older red and cream bus and a blue bus; dark slatted building also seen in VIS-BKK-DDM-0024"
+        },
+        {
+          "at": 660,
+          "text": "Truck and cars queueing beside a metal-railed median"
+        },
+        {
+          "at": 740,
+          "text": "Long old housing blocks on the right, trees on the left"
+        },
+        {
+          "at": 800,
+          "text": "Flyover with grey noise panels both sides, wet"
+        },
+        {
+          "at": 900,
+          "text": "Long wet flyover, probably outside the area"
+        },
+        {
+          "at": 1200,
+          "text": "Queue between elevated roads, probably outside the area"
+        },
+        {
+          "at": 1500,
+          "text": "Two elevated roads with trees below, probably outside the area"
+        },
+        {
+          "at": 1800,
+          "text": "Lamps lit under storm cloud, probably outside the area"
+        }
+      ],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Fair; rain on the glass; eleven stills viewed. The flooded tunnel itself was not seen in them",
+      "shows": "Heavy traffic in rain and dusk light: red tail lights smear along wet asphalt",
+      "use": "Rain on the windscreen, dusk colour, red reflections. The uploader reports flooding in the underpass"
+    },
+    {
+      "id": "VIS-BKK-DDM-0026",
+      "kind": "video",
+      "title": "【Bangkok Night Drive】 Chaloem Mahanakhon Expressway at night (Thai title)",
+      "url": "https://www.youtube.com/watch?v=7m6BuzmQVV0",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "KyuKazuOLD",
+      "taken": null,
+      "published": "2021-03-26",
+      "position": null,
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "uncertain",
+      "where": "Same expressway by title; no still could be tied to a place in the area",
+      "roads": [],
+      "subjects": [
+        "night lighting",
+        "roadside lighting",
+        "headlights and taillights",
+        "expressway signs",
+        "sign gantries",
+        "congestion"
+      ],
+      "cells": [],
+      "moments": [
+        {
+          "at": 10,
+          "text": "Orange lamps on the left, a row of white panels on the right"
+        },
+        {
+          "at": 240,
+          "text": "A lit tower and paired orange lamps"
+        },
+        {
+          "at": 420,
+          "text": "Amber text on an overhead message sign"
+        },
+        {
+          "at": 540,
+          "text": "Dense queue under a gantry"
+        },
+        {
+          "at": 620,
+          "text": "Queue passing under a dark structure"
+        },
+        {
+          "at": 690,
+          "text": "Chevron and hatching before a structure, billboards beyond"
+        }
+      ],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Poor: dark and soft; eight stills viewed",
+      "shows": "Orange lamps in long rows, dark asphalt, bright billboards; signs hard to read",
+      "use": "Lamp colour on this expressway in 2021"
+    },
+    {
+      "id": "VIS-BKK-DDM-0027",
+      "kind": "video",
+      "title": "Night Driving Tour Bangkok: Chaengwattana to Phetchaburi Road via Sirat Expressway",
+      "url": "https://www.youtube.com/watch?v=0q6VjYPgTPo",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "Fluke3Kids",
+      "taken": "2026-03-18",
+      "published": "2026-03-24",
+      "position": null,
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "uncertain",
+      "where": "Si Rat Expressway to Rama 9, then Phetchaburi Road; may touch the area, not shown to",
+      "roads": [],
+      "subjects": [
+        "night lighting",
+        "roadside lighting",
+        "headlights and taillights",
+        "noise barriers",
+        "concrete barriers",
+        "lane markings",
+        "elevated-road undersides",
+        "support columns",
+        "expressway signs",
+        "taxis",
+        "CCTV equipment",
+        "delineators"
+      ],
+      "cells": [],
+      "moments": [
+        {
+          "at": 906,
+          "text": "Straight deck, orange lamps on a double-arm median mast, billboards"
+        },
+        {
+          "at": 1080,
+          "text": "Yellow equipment box on a pole above the barrier, purpose not known"
+        },
+        {
+          "at": 1200,
+          "text": "Mixed white and orange lamps between noise panels"
+        },
+        {
+          "at": 1290,
+          "text": "Green signs and lit billboards"
+        },
+        {
+          "at": 1380,
+          "text": "Hatched split with marker posts"
+        },
+        {
+          "at": 1500,
+          "text": "Under a wide deck on square columns, small white lamps on its underside"
+        },
+        {
+          "at": 1700,
+          "text": "City street at night, large LED screens, taxi"
+        }
+      ],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Very good, recent; seven stills viewed",
+      "shows": "Warm orange lamps light clean lanes; undersides are lit by small white lamps",
+      "use": "The clearest recent night reference for Bangkok expressway lighting"
+    },
+    {
+      "id": "VIS-BKK-DDM-0028",
+      "kind": "video",
+      "title": "Bangkok Late Night Drive, Elevated Expressway & Golden Bridge",
+      "url": "https://www.youtube.com/watch?v=oWxDxRH-0iw",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "Urban Treks",
+      "taken": null,
+      "published": "2026-12-23",
+      "position": null,
+      "reference": null,
+      "scope": "general",
+      "locationConfidence": "strong",
+      "where": "Expressways towards the Rama X Bridge, south of the city",
+      "roads": [],
+      "subjects": ["night lighting", "roadside lighting", "noise barriers", "expressway signs"],
+      "cells": [],
+      "moments": [
+        {
+          "at": 100,
+          "text": "Ramp with white lamps and high side panels"
+        },
+        {
+          "at": 180,
+          "text": "Blue sign, white lamps, dark parapets"
+        },
+        {
+          "at": 260,
+          "text": "Wide deck, green and blue signs, lit towers"
+        }
+      ],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Good, recent; four stills viewed",
+      "shows": "White lamps on parts of the network where others are orange",
+      "use": "Lamp colour differs between expressways, so do not assume one"
+    },
+    {
+      "id": "VIS-BKK-DDM-0029",
+      "kind": "video",
+      "title": "Bangkok Drive: Sirat Expressway to Ratchadapisek via Rama IV and Don Muang Tollway [4K 60fps]",
+      "url": "https://www.youtube.com/watch?v=wxbfhgbuv0U",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "Barth's channel",
+      "taken": null,
+      "published": "2024-09-08",
+      "position": null,
+      "reference": "REF-BKK-DDM-0004",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Chaloem Mahanakhon northbound, Vibhavadi Rangsit, Don Mueang Tollway",
+      "roads": ["LOC-BKK-DDM-0002", "LOC-BKK-DDM-0004", "LOC-BKK-DDM-0009", "LOC-BKK-DDM-0062"],
+      "subjects": [
+        "lane markings",
+        "road arrows",
+        "concrete barriers",
+        "noise barriers",
+        "sign gantries",
+        "reflectors",
+        "roadside lighting",
+        "metal guardrails",
+        "support columns",
+        "overcast sky"
+      ],
+      "cells": [
+        ["Expressway corridor", "Road surface"],
+        ["Expressway corridor", "Structures"],
+        ["Expressway corridor", "Roadside details"],
+        ["Expressway corridor", "Lighting"],
+        ["Din Daeng", "Road surface"],
+        ["Din Daeng", "Structures"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear, daytime, overcast. Speed, compass and a live map are shown on screen",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Best single reference: the on-screen map gives the position"
+    },
+    {
+      "id": "VIS-BKK-DDM-0030",
+      "kind": "video",
+      "title": "#แนะนำขึ้นทางด่วน #ต่างระดับศรีนครินทร์ขึ้นด่วนศรีรัชไปลงแยกดินแดงไปสิ้นสุดที่ถนนสุทธิสารวินิจฉัย",
+      "url": "https://www.youtube.com/watch?v=rkRGlQXJxkI",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "WutChaiRealLife",
+      "taken": "2026-05-18",
+      "published": "2026-06-02",
+      "position": null,
+      "reference": "REF-BKK-DDM-0005",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Si Rat westbound, Makkasan ramps, Chaloem Mahanakhon northbound, Din Daeng",
+      "roads": [
+        "LOC-BKK-DDM-0002",
+        "LOC-BKK-DDM-0006",
+        "LOC-BKK-DDM-0018",
+        "LOC-BKK-DDM-0020",
+        "LOC-BKK-DDM-0022",
+        "LOC-BKK-DDM-0062"
+      ],
+      "subjects": [
+        "lane markings",
+        "sign gantries",
+        "direction signs",
+        "concrete barriers",
+        "noise barriers",
+        "construction sites",
+        "congestion",
+        "reflectors",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Makkasan", "Road surface"],
+        ["Makkasan", "Structures"],
+        ["Makkasan", "Roadside details"],
+        ["Din Daeng", "Structures"],
+        ["Din Daeng", "Roadside details"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear, daytime. Date, clock and speed are shown on screen",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Most recent view of the east-to-north ramps, and evidence of works at Din Daeng"
+    },
+    {
+      "id": "VIS-BKK-DDM-0031",
+      "kind": "video",
+      "title": "ROAD TRIP - SIRAT EXPRESSWAY - CHALERM MAHA NAKHON EXPRESSWAY (Gateway Bangsue to Gateway Ekamai)",
+      "url": "https://www.youtube.com/watch?v=9zjl9yBNx0Q",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "Mieder Jan Van Loggerenberg",
+      "taken": null,
+      "published": "2020-05-12",
+      "position": null,
+      "reference": "REF-BKK-DDM-0006",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Si Rat eastbound, Makkasan ramps, Chaloem Mahanakhon southbound",
+      "roads": [
+        "LOC-BKK-DDM-0001",
+        "LOC-BKK-DDM-0005",
+        "LOC-BKK-DDM-0014",
+        "LOC-BKK-DDM-0019",
+        "LOC-BKK-DDM-0020"
+      ],
+      "subjects": ["sign gantries", "direction signs", "reflectors", "concrete barriers", "haze"],
+      "cells": [
+        ["Makkasan", "Structures"],
+        ["Makkasan", "Roadside details"],
+        ["Makkasan", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Fair, daytime, hazy",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Shows the west-to-south ramps and their signs"
+    },
+    {
+      "id": "VIS-BKK-DDM-0032",
+      "kind": "video",
+      "title": "Driving in Bangkok 2022 | North to East - Don Muang to Sri Nakarindra",
+      "url": "https://www.youtube.com/watch?v=EDRdIwJeFV8",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "Bangkok Drives Eye View",
+      "taken": null,
+      "published": "2022-05-01",
+      "position": null,
+      "reference": "REF-BKK-DDM-0007",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Don Mueang Tollway southbound, direct ramp, Makkasan, Si Rat eastbound",
+      "roads": [
+        "LOC-BKK-DDM-0003",
+        "LOC-BKK-DDM-0005",
+        "LOC-BKK-DDM-0008",
+        "LOC-BKK-DDM-0015",
+        "LOC-BKK-DDM-0016"
+      ],
+      "subjects": [
+        "sign gantries",
+        "direction signs",
+        "reflectors",
+        "expressway signs",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Din Daeng", "Roadside details"],
+        ["Makkasan", "Roadside details"],
+        ["Makkasan", "Structures"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear, daytime; often zoomed in or filmed sideways",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Only reference found for the direct tollway-to-Si Rat ramp"
+    },
+    {
+      "id": "VIS-BKK-DDM-0033",
+      "kind": "video",
+      "title": "ทางด่วนบางนา-งามวงศ์วาน ทางพิเศษเฉลิมมหานคร และ ศรีรัช",
+      "url": "https://www.youtube.com/watch?v=2S9P7JxN4As",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "ธัญพิสิษฐ์ เกมเมอร์ (ThanyapisitGaming)",
+      "taken": "2025-12-14",
+      "published": "2025-12-14",
+      "position": null,
+      "reference": "REF-BKK-DDM-0008",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Chaloem Mahanakhon northbound, Makkasan ramps, Si Rat westbound",
+      "roads": [
+        "LOC-BKK-DDM-0002",
+        "LOC-BKK-DDM-0006",
+        "LOC-BKK-DDM-0015",
+        "LOC-BKK-DDM-0017",
+        "LOC-BKK-DDM-0021"
+      ],
+      "subjects": ["sign gantries", "direction signs", "bright daylight"],
+      "cells": [
+        ["Makkasan", "Structures"],
+        ["Makkasan", "Roadside details"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Fair, daytime, blue tint; many signs cannot be read",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Only reference found for the south-to-west ramps"
+    },
+    {
+      "id": "VIS-BKK-DDM-0034",
+      "kind": "video",
+      "title": "Sirat Expy (Toll road) from Phaholyothin to Rama 9 | Thailand Drive 4K",
+      "url": "https://www.youtube.com/watch?v=pZ09RW5X6T0",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "Drive So far",
+      "taken": "2025-09",
+      "published": "2025-09-23",
+      "position": null,
+      "reference": "REF-BKK-DDM-0009",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Si Rat eastbound, straight through Makkasan",
+      "roads": ["LOC-BKK-DDM-0005"],
+      "subjects": [
+        "support columns",
+        "sign gantries",
+        "elevated-road undersides",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Makkasan", "Structures"],
+        ["Makkasan", "Road surface"],
+        ["Makkasan", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear and bright, daytime",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Clean view of Si Rat eastbound and the ramps above it"
+    },
+    {
+      "id": "VIS-BKK-DDM-0035",
+      "kind": "video",
+      "title": "(4K) Bangkok Short Drive on Rama IX to Sirat EXPY (Petchaburi Tollgate to Ngam Wongwan Rest Area)",
+      "url": "https://www.youtube.com/watch?v=GCj8IFJeALE",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "Railistic Traveller",
+      "taken": null,
+      "published": "2026-11-14",
+      "position": null,
+      "reference": "REF-BKK-DDM-0010",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Si Rat westbound, straight through Makkasan",
+      "roads": ["LOC-BKK-DDM-0006"],
+      "subjects": [
+        "road arrows",
+        "lane markings",
+        "support columns",
+        "concrete barriers",
+        "elevated-road undersides",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Makkasan", "Road surface"],
+        ["Makkasan", "Structures"],
+        ["Makkasan", "Roadside details"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear, daytime, cloudy",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Newest reference; road arrows and lane signs are clear"
+    },
+    {
+      "id": "VIS-BKK-DDM-0036",
+      "kind": "video",
+      "title": "Driving in thailand | Chalerm Maha Nakhon Expressway ด่านดินแดง-ด่านบางนา",
+      "url": "https://www.youtube.com/watch?v=bh6Uh5G_pSE",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "JuRo Channel",
+      "taken": null,
+      "published": "2022-02-27",
+      "position": null,
+      "reference": "REF-BKK-DDM-0011",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Chaloem Mahanakhon southbound from Din Daeng",
+      "roads": ["LOC-BKK-DDM-0001"],
+      "subjects": [
+        "concrete barriers",
+        "noise barriers",
+        "support columns",
+        "elevated-road undersides",
+        "reflectors",
+        "bright daylight"
+      ],
+      "cells": [
+        ["Din Daeng", "Structures"],
+        ["Din Daeng", "Road surface"],
+        ["Expressway corridor", "Structures"],
+        ["Expressway corridor", "Road surface"],
+        ["Expressway corridor", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear and sunny, daytime; wide lens",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Best southbound view of the whole prototype section"
+    },
+    {
+      "id": "VIS-BKK-DDM-0037",
+      "kind": "video",
+      "title": "[4K]สนามบินดอนเมือง - บางนา [ทางด่วนเฉลิมมหานคร]",
+      "url": "https://www.youtube.com/watch?v=fnq0kjkq97o",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "THman Drive",
+      "taken": null,
+      "published": "2022-11-13",
+      "position": null,
+      "reference": "REF-BKK-DDM-0012",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Vibhavadi Rangsit southbound, Chaloem Mahanakhon southbound",
+      "roads": ["LOC-BKK-DDM-0001", "LOC-BKK-DDM-0060"],
+      "subjects": [
+        "support columns",
+        "elevated-road undersides",
+        "shadows under elevated roads",
+        "overcast sky"
+      ],
+      "cells": [
+        ["Din Daeng", "Structures"],
+        ["Din Daeng", "Lighting"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear, daytime, overcast",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Shows the approach from Vibhavadi Rangsit Road at ground level"
+    },
+    {
+      "id": "VIS-BKK-DDM-0038",
+      "kind": "video",
+      "title": "[ ขับรถชมวิวกรุงเทพฯ ] บางนา - ดอนเมือง",
+      "url": "https://www.youtube.com/watch?v=N8RrgeWK2TI",
+      "alsoAt": [],
+      "publisher": "YouTube",
+      "creator": "THman Drive",
+      "taken": null,
+      "published": "2026-06-19",
+      "position": null,
+      "reference": "REF-BKK-DDM-0013",
+      "scope": "corridor",
+      "locationConfidence": "strong",
+      "where": "Chaloem Mahanakhon northbound, Vibhavadi Rangsit northbound",
+      "roads": ["LOC-BKK-DDM-0002", "LOC-BKK-DDM-0062"],
+      "subjects": ["construction sites", "sign gantries", "concrete barriers", "bright daylight"],
+      "cells": [
+        ["Din Daeng", "Roadside details"],
+        ["Expressway corridor", "Structures"]
+      ],
+      "moments": [],
+      "licence": {
+        "name": "No open licence found; treat as all rights reserved",
+        "proof": "",
+        "reuse": "Watch and describe only. No frames, copies or textures"
+      },
+      "quality": "Clear and sunny, daytime",
+      "shows": "Described second by second in the work package 4 observations",
+      "use": "Second, independent 2026 view of the works at Din Daeng"
+    }
+  ],
+  "matrix": {
+    "Din Daeng": {
+      "Road surface": {
+        "rating": "partial",
+        "note": "Daylight and wet asphalt seen; no close view of texture, patches or drains"
+      },
+      "Structures": {
+        "rating": "good",
+        "note": "Toll plaza, footbridge, columns and elevated roads seen from several places; underpass interior not seen"
+      },
+      "Buildings": {
+        "rating": "partial",
+        "note": "Housing blocks, shophouses and offices seen from the road; frontages not catalogued one by one"
+      },
+      "Roadside details": {
+        "rating": "good",
+        "note": "Signs, barriers, lane signals, poles and Orange Line hoarding seen"
+      },
+      "Lighting": {
+        "rating": "partial",
+        "note": "Sun, overcast, rain and dusk seen; no confirmed night view"
+      }
+    },
+    "Expressway corridor": {
+      "Road surface": {
+        "rating": "partial",
+        "note": "Markings and colour seen; joints, patches and drains not seen closely"
+      },
+      "Structures": {
+        "rating": "good",
+        "note": "Parapets, noise barriers, gantries and overpasses seen"
+      },
+      "Buildings": {
+        "rating": "partial",
+        "note": "Only distant skyline and one tower view"
+      },
+      "Roadside details": {
+        "rating": "good",
+        "note": "Lamps, signs, chevrons and billboards seen"
+      },
+      "Lighting": {
+        "rating": "partial",
+        "note": "Sun, storm cloud and haze seen; rain and night in the corridor not confirmed"
+      }
+    },
+    "Makkasan": {
+      "Road surface": {
+        "rating": "partial",
+        "note": "Markings seen on ramps and main decks; texture not close"
+      },
+      "Structures": {
+        "rating": "good",
+        "note": "Aerial, night aerial and driving views of the ramps; column details still thin"
+      },
+      "Buildings": {
+        "rating": "partial",
+        "note": "Seen from above and at one narrow street; streets below the ramps mostly unseen"
+      },
+      "Roadside details": {
+        "rating": "good",
+        "note": "Fork signs, chevrons, a 40 km/h sign and billboards seen"
+      },
+      "Lighting": {
+        "rating": "partial",
+        "note": "Day and a 2011 night aerial; no night or rain view from a car"
+      }
+    }
+  },
+  "recurring": [
+    {
+      "text": "Solid grey concrete parapets and medians on the expressway. Some carry a metal rail, others tall grey panels",
+      "seenIn": [
+        "VIS-BKK-DDM-0001",
+        "VIS-BKK-DDM-0003",
+        "VIS-BKK-DDM-0008",
+        "VIS-BKK-DDM-0029",
+        "VIS-BKK-DDM-0036"
+      ],
+      "caution": "Which stretch has which top is not mapped"
+    },
+    {
+      "text": "White dashed lane lines, a white line on the outer edge and a yellow line beside the median",
+      "seenIn": [
+        "VIS-BKK-DDM-0003",
+        "VIS-BKK-DDM-0004",
+        "VIS-BKK-DDM-0005",
+        "VIS-BKK-DDM-0023",
+        "VIS-BKK-DDM-0027"
+      ],
+      "caution": "Widths and spacing were not measured"
+    },
+    {
+      "text": "Yellow and black chevrons at bends and yellow and black guards at noses and toll booths",
+      "seenIn": [
+        "VIS-BKK-DDM-0003",
+        "VIS-BKK-DDM-0006",
+        "VIS-BKK-DDM-0010",
+        "VIS-BKK-DDM-0029",
+        "VIS-BKK-DDM-0030",
+        "VIS-BKK-DDM-0031"
+      ],
+      "caution": "Positions come from the drive observations, not from a survey"
+    },
+    {
+      "text": "Lattice steel gantries. Green panels point to streets, blue panels to expressways; Thai stands above English",
+      "seenIn": ["VIS-BKK-DDM-0001", "VIS-BKK-DDM-0007", "VIS-BKK-DDM-0031", "VIS-BKK-DDM-0033"],
+      "caution": "Some notices are in Thai only. Colours follow what was seen, not the sign manual"
+    },
+    {
+      "text": "Large billboards at deck height, on their own frames or spanning the road; at night they outshine the lamps",
+      "seenIn": [
+        "VIS-BKK-DDM-0003",
+        "VIS-BKK-DDM-0005",
+        "VIS-BKK-DDM-0006",
+        "VIS-BKK-DDM-0015",
+        "VIS-BKK-DDM-0027"
+      ],
+      "caution": "The adverts are protected and must not be copied"
+    },
+    {
+      "text": "Tall lamps in the median or on the parapet. Orange light dominates the junction at night",
+      "seenIn": [
+        "VIS-BKK-DDM-0003",
+        "VIS-BKK-DDM-0004",
+        "VIS-BKK-DDM-0015",
+        "VIS-BKK-DDM-0026",
+        "VIS-BKK-DDM-0027"
+      ],
+      "caution": "Views of the area itself are from 2011. White lamps appear elsewhere (VIS-BKK-DDM-0028)"
+    },
+    {
+      "text": "Elevated roads run above and beside ground streets, on rows of single columns with widened heads",
+      "seenIn": [
+        "VIS-BKK-DDM-0009",
+        "VIS-BKK-DDM-0010",
+        "VIS-BKK-DDM-0011",
+        "VIS-BKK-DDM-0029",
+        "VIS-BKK-DDM-0037"
+      ],
+      "caution": "Column shape differs between roads. Sizes are UNKNOWN except the tollway figures in package 6"
+    },
+    {
+      "text": "Dense mix of low shophouses, long housing blocks and isolated towers, with trees filling the gaps below the ramps",
+      "seenIn": ["VIS-BKK-DDM-0014", "VIS-BKK-DDM-0016", "VIS-BKK-DDM-0024", "VIS-BKK-DDM-0025"],
+      "caution": "Building heights are UNKNOWN"
+    },
+    {
+      "text": "Bundled overhead cables on concrete poles along the streets, none on the expressway decks",
+      "seenIn": ["VIS-BKK-DDM-0019", "VIS-BKK-DDM-0020", "VIS-BKK-DDM-0024", "VIS-BKK-DDM-0025"],
+      "caution": "\"None on the decks\" only covers the views studied"
+    },
+    {
+      "text": "Black and white kerbs and flyover barriers; red and white barriers around works",
+      "seenIn": ["VIS-BKK-DDM-0019", "VIS-BKK-DDM-0024", "VIS-BKK-DDM-0030", "VIS-BKK-DDM-0038"],
+      "caution": "Works barriers belong to the Orange Line site and will go"
+    },
+    {
+      "text": "Wet asphalt turns nearly black with soft, long reflections; puddles lie along the edges",
+      "seenIn": ["VIS-BKK-DDM-0013", "VIS-BKK-DDM-0024", "VIS-BKK-DDM-0025"],
+      "caution": "Seen on streets, not on the expressway"
+    },
+    {
+      "text": "Taxis in bright two-colour or single-colour paint, many pickups, some with caged or boxed bodies, and motorcycles along the edges of streets",
+      "seenIn": ["VIS-BKK-DDM-0004", "VIS-BKK-DDM-0009", "VIS-BKK-DDM-0019", "VIS-BKK-DDM-0025"],
+      "caution": "Vehicle mix was not counted"
+    }
+  ],
+  "notUsed": [
+    {
+      "url": "https://commons.wikimedia.org/?curid=196621679",
+      "why": "Image did not load, so it was not described"
+    },
+    {
+      "url": "https://commons.wikimedia.org/?curid=70521483",
+      "why": "Image did not load, so it was not described"
+    },
+    {
+      "url": "https://commons.wikimedia.org/?curid=46712891",
+      "why": "Viewed: shows the inside of a housing block, no use here"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=RIkHbAS4pxs",
+      "why": "News report of a skid in the Din Daeng tunnel, 2018. Not viewed; may show the underpass interior"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=a321bkt8tFE",
+      "why": "Night drive on this expressway, about 2019. Not viewed"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=lAo6DJpKhe8",
+      "why": "Daytime drive on this expressway, about 2025. Not viewed"
+    }
+  ]
+}
