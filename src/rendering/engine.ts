@@ -95,6 +95,7 @@ export interface FrameInput {
 /** Owns every three.js object. The rest of the game talks to it in world coordinates. */
 export class RenderEngine {
   readonly sectors: SectorRenderer;
+  readonly level: QualityLevel;
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(60, 1, 0.06, 12000);
   private readonly origin = new FloatingOrigin();
@@ -115,7 +116,7 @@ export class RenderEngine {
   private vehicle: VehicleVisual | null = null;
   private vehicleRequest = 0;
   private exposure = 1;
-  private readonly timer: GPUTimer | null;
+  private timer: GPUTimer | null;
   private timerBusy = false;
   private gpuFrameMs: number | null = null;
   private readonly focus = new Vector3();
@@ -133,6 +134,7 @@ export class RenderEngine {
     maps: SurfaceMaps,
   ) {
     this.quality = QUALITY[options.quality];
+    this.level = options.quality;
     this.baseUrl = options.baseUrl;
     this.materials = createWorldMaterials({
       anisotropy: Math.min(this.quality.anisotropy, renderer.getMaxAnisotropy()),
@@ -245,6 +247,28 @@ export class RenderEngine {
     this.nextGate = next;
   }
 
+  /** Begins to measure the graphics card's time, where the device can. */
+  startTiming(): void {
+    this.timer ??= new GPUTimer(this.renderer);
+  }
+
+  /** Name of the graphics card, as far as the browser tells. */
+  get device(): string {
+    const backend = this.renderer.backend as unknown as {
+      device?: { adapterInfo?: { vendor?: string; architecture?: string; description?: string } };
+      gl?: WebGL2RenderingContext;
+    };
+    const info = backend.device?.adapterInfo;
+    if (info) {
+      const parts = [info.vendor, info.architecture, info.description].filter(Boolean);
+      return parts.join(' ') || 'not reported';
+    }
+    const { gl } = backend;
+    if (!gl) return 'not reported';
+    const names = gl.getExtension('WEBGL_debug_renderer_info');
+    return String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  }
+
   get vehicleHasInterior(): boolean {
     return this.vehicle?.hasInterior ?? false;
   }
@@ -318,8 +342,8 @@ export class RenderEngine {
     ); // prettier-ignore
 
     this.renderer.info.reset();
-    const timing = this.timer !== null && !this.timerBusy;
-    if (timing) this.timer.begin();
+    const timer = this.timerBusy ? null : this.timer;
+    timer?.begin();
     // From the second frame on, when the shadows for the main view exist.
     if (mirrors && this.frames > 1) {
       this.lighting.shadowsLive = false;
@@ -334,9 +358,9 @@ export class RenderEngine {
     if (this.frames === 2) this.lighting.viewChanged();
     if (this.pipeline) this.pipeline.render();
     else this.renderer.render(this.scene, this.camera);
-    if (timing) {
+    if (timer) {
       this.timerBusy = true;
-      this.timer
+      timer
         .end()
         .then((r) => (this.gpuFrameMs = r?.delta ?? null))
         .catch(() => (this.gpuFrameMs = null))

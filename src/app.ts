@@ -22,6 +22,7 @@ import type { GeoPoint } from './geography/transverseMercator';
 import { WorldProjection } from './geography/worldProjection';
 import type { CollisionQuery, PhysicsSystem, VehiclePose, VehicleState } from './physics/types';
 import { WallIndex } from './physics/wallIndex';
+import { SpeedTest } from './gameplay/speedTest';
 import { TimedRun, formatTime, type TimedCourse } from './gameplay/timedRun';
 import { WheelPhysics } from './physics/wheelPhysics';
 import { RenderEngine, type RenderEngineOptions, type RenderStats } from './rendering/engine';
@@ -31,6 +32,7 @@ import { DEFAULT_TRAFFIC, LaneTrack, TrafficSimulation } from './traffic/simulat
 import { DebugPanel, type EvidenceHere } from './ui/debugPanel';
 import { GameUi } from './ui/gameUi';
 import { Hud } from './ui/hud';
+import { TouchControls } from './ui/touchControls';
 import { DOUBLE_CAB_PICKUP, VEHICLE_CATALOG } from './vehicles/catalog';
 import type { VehicleSpec } from './vehicles/spec';
 import { assumption } from './world/data/assumptions/assumption-registry';
@@ -152,6 +154,8 @@ export class App {
   private menuTurn = 0.6;
   private station: { road: string; s: number } | null = null;
   private run: TimedRun | null = null;
+  private speedTest: SpeedTest | null = null;
+  private readonly touch: TouchControls;
   private lastFrame = 0;
   private lastPanel = 0;
   private frameHandle = 0;
@@ -208,6 +212,7 @@ export class App {
       {
         start: () => this.startDriving(),
         run: (id) => this.startRun(id),
+        speedTest: () => this.startSpeedTest(),
         freeRoam: () => {
           this.endRun();
           this.setPhase('driving');
@@ -221,6 +226,11 @@ export class App {
         reload: () => location.reload(),
       },
     );
+    this.touch = new TouchControls(ui, (action) => {
+      if (action === 'camera') this.nextCamera();
+      else if (action === 'reset') this.backOntoRoad();
+      else this.togglePause();
+    });
     this.keyboard = new Keyboard(window, (code) => this.onKey(code));
     this.gamepads = new Gamepads((action) => {
       if (action === 'camera') this.nextCamera();
@@ -277,6 +287,7 @@ export class App {
     cancelAnimationFrame(this.frameHandle);
     this.cleanup.abort();
     this.keyboard.dispose();
+    this.touch.dispose();
     this.audio?.dispose();
     this.streamer.dispose();
     this.engine.dispose();
@@ -293,6 +304,51 @@ export class App {
     this.engine.setGates(this.gatesOf(course));
     this.ui.course = id;
     this.setPhase('driving');
+  }
+
+  /** Stands in the finished stretch, by day, and measures. */
+  private startSpeedTest(): void {
+    const course = this.source.manifest.courses?.[0];
+    const lane = course && this.lanes.find((l) => l.data.id === course.laneId);
+    this.endRun();
+    if (lane) {
+      const p = lane.place(lane.fromStation(course.checkpoints[1] ?? course.start) ?? 0);
+      this.teleport({ position: { x: p.x, y: p.y + 0.02, z: p.z }, heading: p.heading });
+    }
+    this.engine.startTiming();
+    this.speedTest = new SpeedTest();
+    this.setPhase('driving');
+  }
+
+  private followSpeedTest(frameMs: number): void {
+    const test = this.speedTest;
+    if (!test) return;
+    if (this.phase !== 'driving') {
+      this.speedTest = null;
+      return;
+    }
+    const s = this.streamer.stats();
+    const busy = s.loading + s.waiting + this.engine.sectors.pending > 0;
+    if (!test.add(frameMs, busy)) {
+      const share = Math.round(test.progress * 100);
+      this.hud.say(share > 0 ? `Measuring: ${share} %` : 'Speed test: loading the city', 1);
+      return;
+    }
+    this.speedTest = null;
+    const r = test.result;
+    const e = this.engine.stats();
+    const { cpu, phases } = this.profiler;
+    this.ui.report = [
+      `PCM Racing speed test, build ${__BUILD__}`,
+      `${r.fps.toFixed(1)} frames a second (${r.meanMs.toFixed(1)} ms mean, ${r.p95Ms.toFixed(1)} ms p95, ${r.worstMs.toFixed(1)} ms worst, ${r.frames} frames)`,
+      `Quality ${this.engine.level}, ${e.backend}, ${this.canvas.width} x ${this.canvas.height} pixels, ${this.cameraMode} camera, ${this.spec.id}`,
+      `Script ${cpu.mean.toFixed(1)} ms, of it physics ${phases.physics.mean.toFixed(1)}, drawing ${phases.render.mean.toFixed(1)}; graphics ${e.gpuFrameMs === null ? 'not reported' : `${e.gpuFrameMs.toFixed(1)} ms`}`,
+      `${e.drawCalls} draw calls, ${(e.triangles / 1e6).toFixed(2)} million triangles, ${(e.gpuMemoryBytes / 1048576).toFixed(0)} MB graphics memory`,
+      `Graphics: ${this.engine.device}`,
+      `Processor threads ${navigator.hardwareConcurrency ?? 'unknown'}; ${navigator.userAgent}`,
+    ].join('\n');
+    this.setPhase('menu');
+    this.ui.show('report');
   }
 
   private endRun(): void {
@@ -362,6 +418,7 @@ export class App {
     this.ui.sync({ ...this.settings, vehicle: this.spec.id, hours: this.hours });
     this.ui.show(driving ? null : phase === 'menu' ? 'main' : 'pause');
     this.hud.root.hidden = !driving;
+    this.touch.active = driving;
     if (driving) {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       this.startAudio();
@@ -641,6 +698,7 @@ export class App {
     );
     this.profiler.endFrame(frameMs);
     this.followRun(dt);
+    this.followSpeedTest(frameMs);
 
     const v = this.vehicle;
     this.audio?.update(
@@ -701,12 +759,13 @@ export class App {
     if (this.phase === 'paused') return;
     const free = this.cameraMode === 'free' || this.phase === 'menu';
     const key = (...codes: string[]) => !free && this.keyboard.isDown(...codes);
+    const touch = this.touch.state;
     const controls = this.controls.update(
       {
-        forward: key('KeyW', 'ArrowUp'),
-        back: key('KeyS', 'ArrowDown'),
-        left: key('KeyA', 'ArrowLeft'),
-        right: key('KeyD', 'ArrowRight'),
+        forward: key('KeyW', 'ArrowUp') || (!free && touch.gas),
+        back: key('KeyS', 'ArrowDown') || (!free && touch.brake),
+        left: key('KeyA', 'ArrowLeft') || (!free && touch.left),
+        right: key('KeyD', 'ArrowRight') || (!free && touch.right),
         handbrake:
           key('Space') ||
           this.phase === 'menu' ||

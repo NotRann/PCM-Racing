@@ -95,3 +95,38 @@ test('timed run from the menu: start, checkpoint, restart, free roam', async ({ 
   expect((await snapshot(page)).phase).toBe('driving');
   expectNoErrors();
 });
+
+test('phone: touch pedals drive the car, and the speed test gives a report', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 640, height: 320 },
+  });
+  const page = await context.newPage();
+  const expectNoErrors = watchForErrors(page);
+  await page.goto('/?debug-api&backend=webgl&quality=low');
+  await page.getByRole('button', { name: 'Start driving' }).tap({ timeout: 200_000 });
+  const gas = page.getByRole('button', { name: 'Accelerate' });
+  await expect(gas).toBeVisible();
+  const box = (await gas.boundingBox())!;
+  await gas.dispatchEvent('pointerdown', {
+    pointerId: 1,
+    pointerType: 'touch',
+    clientX: box.x + 9,
+  });
+  await page.waitForFunction(() => window.__PCM__!.snapshot().vehicle.speed > 3, null, {
+    timeout: 300_000,
+  });
+  await gas.dispatchEvent('pointerup', { pointerId: 1, pointerType: 'touch' });
+  await page.getByRole('button', { name: 'Pause' }).tap();
+  await page.getByRole('button', { name: 'Main menu' }).tap();
+  await expect(gas).toBeHidden();
+  await page.getByRole('button', { name: 'Speed test' }).tap();
+  const report = page.getByRole('textbox', { name: 'Result of the speed test' });
+  await expect(report).toBeVisible({ timeout: 400_000 });
+  await expect(report).toHaveValue(/frames a second[\s\S]*Quality low, WebGL 2[\s\S]*Graphics:/);
+  expectNoErrors();
+  await context.close();
+});

@@ -605,3 +605,114 @@ body {
     width: 150px;
   }
 }
+
+.menu textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font:
+    13px/1.45 ui-monospace,
+    Consolas,
+    monospace;
+  color: var(--text);
+  background: #14181b;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px;
+}
+
+#view {
+  touch-action: none;
+}
+
+.touch[hidden] {
+  display: none;
+}
+
+.touch button {
+  min-width: 64px;
+  min-height: 44px;
+  color: #fff;
+  font:
+    600 15px system-ui,
+    sans-serif;
+  background: rgb(8 11 14 / 55%);
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch button.on,
+.touch button:active {
+  background: rgb(255 180 90 / 60%);
+}
+
+.touch-steer,
+.touch-pedals {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 12px;
+}
+
+.touch-steer {
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.touch-pedals {
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.touch-steer button,
+.touch-pedals button {
+  width: clamp(70px, 20vw, 104px);
+  height: clamp(76px, 22vh, 104px);
+}
+
+.touch-steer button {
+  font-size: 28px;
+}
+
+.touch-row {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+}
+
+/* The pedals take the lower corners, so the instruments stand between them. */
+.touching .hud-side {
+  right: 50%;
+  bottom: 8px;
+  transform: translateX(50%) scale(0.8);
+  transform-origin: bottom;
+}
+
+.touching .hud-road {
+  bottom: auto;
+  top: 18px;
+}
+
+.touching .hud-run {
+  top: 48px;
+}
+
+@media (max-width: 640px) {
+  .touching .hud-side {
+    right: 8px;
+    bottom: calc(clamp(76px, 22vh, 104px) + 30px);
+    transform: none;
+  }
+
+  .touching .hud-road {
+    top: 66px;
+    font-size: 15px;
+  }
+
+  .touching .hud-run {
+    top: 92px;
+  }
+}

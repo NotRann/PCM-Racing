@@ -6,6 +6,10 @@ A browser-based driving simulator that aims, over many milestones, to make drivi
 
 ![The right-hand-drive cockpit in rain](docs/images/package-12/cockpit-rain.webp)
 
+## Play it in the browser
+
+https://notrann.github.io/PCM-Racing/ shows the latest build of `main`, once GitHub Pages is set to the branch `gh-pages` (Settings, Pages, Branch). `.github/workflows/pages.yml` fills that branch. On a phone or tablet, pedals and steering appear on the screen. **Speed test** in the menu measures how fast the game runs on your machine and gives a text to copy; nothing is sent anywhere.
+
 ## Run it
 
 Requires Node.js 22.12 or newer, and a browser with WebGPU or WebGL 2.

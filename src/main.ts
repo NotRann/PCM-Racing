@@ -5,6 +5,8 @@ import { QUALITY, type QualityLevel } from './rendering/quality';
 import { showFatalError } from './ui/errorScreen';
 
 declare global {
+  /** Short commit id of this build. */
+  const __BUILD__: string;
   interface Window {
     /** Automation hook for tests and profiling. Present in development or with ?debug-api. */
     __PCM__?: App;

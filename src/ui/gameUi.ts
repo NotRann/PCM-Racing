@@ -10,6 +10,8 @@ export interface GameUiActions {
   start(): void;
   /** Begins a timed run by its id. */
   run(course: string): void;
+  /** Measures how fast the game runs here and then shows the report. */
+  speedTest(): void;
   /** Ends a timed run and leaves the vehicle where it is. */
   freeRoam(): void;
   resume(): void;
@@ -27,7 +29,7 @@ const browserStore = (): Storage | null => {
   }
 };
 
-type Screen = 'main' | 'pause' | 'settings' | 'data' | 'credits' | null;
+type Screen = 'main' | 'pause' | 'settings' | 'data' | 'credits' | 'report' | null;
 
 const PAINTS: [name: string, color: string][] = [
   ['Garnet', '#8d1016'],
@@ -58,6 +60,8 @@ export class GameUi {
   private back: Screen = 'main';
   /** Timed run that is under way. */
   course: string | null = null;
+  /** Text of the last speed test. */
+  report = '';
 
   constructor(
     parent: HTMLElement,
@@ -93,6 +97,7 @@ export class GameUi {
       settings: () => this.settingsScreen(),
       data: () => this.data(),
       credits: () => this.credits(),
+      report: () => this.speedReport(),
     }[screen]();
     this.layer.className = `screen screen-${screen}`;
     this.layer.replaceChildren(content);
@@ -165,6 +170,7 @@ export class GameUi {
       { class: 'menu' },
       h('h1', {}, 'PCM Racing'),
       h('p', { class: 'place' }, 'Bangkok, Din Daeng to Makkasan'),
+      h('p', { class: 'hint' }, 'Early test build. Much of what you see is a stand-in.'),
       this.button('Start driving', this.actions.start, { class: 'primary', 'data-first': '' }),
       ...this.courses(),
       this.choice(
@@ -185,6 +191,7 @@ export class GameUi {
         'nav',
         {},
         this.button('Settings', () => this.show('settings')),
+        this.button('Speed test', this.actions.speedTest),
         this.button('What is real here?', () => this.show('data')),
         this.button('Credits', () => this.show('credits')),
       ),
@@ -434,6 +441,30 @@ export class GameUi {
           ),
         ),
       this.button('Back', () => this.show(this.back), { class: 'primary', 'data-first': '' }),
+    );
+  }
+
+  private speedReport(): HTMLElement {
+    const box = h('textarea', { readonly: true, rows: 10, 'aria-label': 'Result of the speed test' }); // prettier-ignore
+    box.value = this.report;
+    const note = h('p', { class: 'hint', role: 'status' }, 'Nothing is sent anywhere. Copy the text to share it.'); // prettier-ignore
+    const copy = async () => {
+      try {
+        await navigator.clipboard.writeText(this.report);
+        note.textContent = 'Copied.';
+      } catch {
+        box.select();
+        note.textContent = 'Select the text and copy it.';
+      }
+    };
+    return h(
+      'main',
+      { class: 'menu wide' },
+      h('h1', {}, 'Speed test'),
+      box,
+      note,
+      this.button('Copy', () => void copy(), { class: 'primary', 'data-first': '' }),
+      this.button('Main menu', this.actions.menu),
     );
   }
 
