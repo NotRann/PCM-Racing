@@ -11,9 +11,9 @@
 
 The origin is a round number near central Bangkok. It marks nothing. Changing it invalidates all compiled tiles.
 
-The code agrees with PROJ to within 1 mm at every reference point tested, in UTM 47N and in this projection. Scale error grows with distance east or west of the origin: about 0.003% at 50 km and 0.36% at 540 km. That is negligible for greater Bangkok. Expanding across Thailand needs a decision on regional projections.
+The code agrees with PROJ to within 1 mm at every reference point tested, in UTM 47N and in this projection. Scale error grows with distance east or west of the origin: about 0.003% at 50 km and 0.36% at 540 km. That is negligible for greater Bangkok. Pattaya, Hua Hin and Chiang Mai also stay within about 0.04%. Review the projection before building the far east of Thailand.
 
-**Elevation is not settled.** Heights should be metres above mean sea level. GPS heights are relative to the ellipsoid and differ by tens of metres, so every elevation source must state its vertical datum before import.
+**Elevation is not settled.** The proposal is metres above the Thai national datum, Ko Lak 1915. Global models and GPS use other references, about 1 m and tens of metres away, so every elevation source must state its datum before import. See the [Bangkok reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#4-coordinates-and-heights).
 
 ## Pipeline
 

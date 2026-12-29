@@ -40,7 +40,9 @@ Start with the expressway from Din Daeng to just south of Makkasan Junction, rou
 
 ## Verification gate
 
-No road is modelled until it has:
+The full process, confidence levels and work packages are in the [Bangkok reference pipeline](BANGKOK_REFERENCE_PIPELINE.md). The list below is what a road needs to be called verified.
+
+No road is marked verified until it has:
 
 1. An alignment from OpenStreetMap or better, with source id and download date.
 2. A second, independent reference that agrees on its existence, direction and connections.

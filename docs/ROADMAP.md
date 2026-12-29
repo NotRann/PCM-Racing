@@ -15,10 +15,19 @@ Some v0.1 code reaches into later milestones because the foundation could not be
 | Driving         | Bicycle model, keyboard                    | Wheel-level model, collisions, gamepad, wheel support |
 | Geographic data | Projection, OpenStreetMap importer         | Elevation, review workflow, import-to-network step    |
 
+## v0.1.x Standards and pipelines
+
+Documents only; no features.
+
+- v0.1.1: [visual realism standard](REALISM_STANDARD.md).
+- v0.1.2: [vehicle asset pipeline](VEHICLE_ASSET_PIPELINE.md).
+- v0.1.3: [Bangkok reference pipeline](BANGKOK_REFERENCE_PIPELINE.md).
+
 ## v0.2 World technology
 
 - Terrain heights per sector.
 - OpenStreetMap extract for the prototype area, with a review step that turns source features into a road network.
+- Confidence levels per road property, reference records and their checks, and a research report.
 - Meshing in a Web Worker; compact binary tile format.
 - Far-distance representation beyond the streaming radius.
 - Saved per-sector changes (persistent world state).

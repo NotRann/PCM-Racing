@@ -47,6 +47,9 @@ Browser tests need a browser once: `npx playwright install chromium`. To use one
 ## Documentation
 
 - [Vision](docs/VISION.md) and [roadmap](docs/ROADMAP.md)
+- [Visual realism standard](docs/REALISM_STANDARD.md): mandatory quality rules for all visual work
+- [Vehicle asset pipeline](docs/VEHICLE_ASSET_PIPELINE.md) (design only): sourcing, licensing, formats, benchmark vehicle
+- [Bangkok reference pipeline](docs/BANGKOK_REFERENCE_PIPELINE.md) (design only): evidence, confidence levels, sources
 - [Architecture](docs/ARCHITECTURE.md): how the systems fit together, technology choices, audio and environment plans
 - [World streaming](docs/WORLD_STREAMING.md)
 - [Geographic data](docs/GEOGRAPHIC_DATA.md): coordinates, sources, road format, verification
