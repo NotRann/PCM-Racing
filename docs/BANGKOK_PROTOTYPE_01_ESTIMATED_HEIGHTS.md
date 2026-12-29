@@ -93,4 +93,4 @@ Steepest point inside the boundary: 8% on 0047. Every crossing and slope rule is
 - **The whole Makkasan stack rests on Chaturathit Road.** It is mapped as a viaduct under the expressway. If it is higher or lower than assumed, everything above moves with it.
 - The expressway comes down to street level near Din Daeng because OSM has no bridge tag there. Videos agree in general, but not on where the slope starts.
 - The Din Daeng underpass starts to drop outside the boundary in this estimate, so its western approach is cut off.
-- Railways are missing from the map extract. The rail crossings could push decks higher.
+- Railways are not in this estimate. Two ground-level lines pass under the expressway, and the Airport Rail Link crosses above it ([table](BANGKOK_PROTOTYPE_01_URBAN_ENVIRONMENT.md#railways)). Trains may need more room than the 5.25 m used here.

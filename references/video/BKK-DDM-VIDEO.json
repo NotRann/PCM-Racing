@@ -629,7 +629,7 @@
           "at": 130,
           "roads": ["LOC-BKK-DDM-0001"],
           "connections": [],
-          "text": "A high concrete ramp passes close overhead on the left",
+          "text": "A concrete viaduct crosses close overhead. Corrected 2026-12-29: masts and overhead wires point to the Airport Rail Link, not a ramp",
           "seen": "high",
           "location": "probable"
         },

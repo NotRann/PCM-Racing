@@ -23,6 +23,7 @@
     "heights:build": "tsx scripts/build-heights.ts",
     "heights:estimate": "tsx scripts/estimate-heights.ts",
     "visual:report": "tsx scripts/visual-report.ts",
+    "buildings:build": "tsx scripts/build-buildings.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

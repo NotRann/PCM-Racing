@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0029",
+  "type": "article",
+  "title": "Building list with heights: Baiyoke Tower II and Vanit Tower II",
+  "source": "CTBUH Skyscraper Center",
+  "url": "https://www.skyscrapercenter.com/company/312",
+  "creator": "Council on Tall Buildings and Urban Habitat",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "States 304 m and 85 floors; 160 m and 42 floors",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved. Facts may be cited",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "CTBUH",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; read online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "The database estimates some heights and marks them. These two carry no such mark, but how they were measured is not given."
+}

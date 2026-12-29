@@ -52,6 +52,7 @@ Documents only; no features.
 
 ## v0.5 Bangkok prototype
 
+- Research so far: boundary, connections, videos, heights, pictures and [buildings](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md) (work packages 1 to 8). None of it is confirmed yet, and no part may be modelled as verified.
 - Verified Din Daeng–Makkasan reconstruction. The gate is in [BANGKOK_PROTOTYPE_01.md](BANGKOK_PROTOTYPE_01.md).
 
 ## v0.6 Living roads

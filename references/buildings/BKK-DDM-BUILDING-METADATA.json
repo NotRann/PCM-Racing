@@ -1,0 +1,3812 @@
+{
+  "note": "Only what is known is stored per building; everything else has the default. A floor count is never a height. Heights are above the building’s own ground, never elevations.",
+  "storeyHeights": {
+    "Residential": { "typical": 3, "low": 2.8, "high": 3.4 },
+    "Hotel": { "typical": 3.4, "low": 3, "high": 3.8 },
+    "Office tower": { "typical": 3.9, "low": 3.6, "high": 4.3 },
+    "Commercial building": { "typical": 3.6, "low": 3.2, "high": 4.3 },
+    "Institutional building": { "typical": 3.7, "low": 3.3, "high": 4.2 },
+    "Parking structure": { "typical": 3, "low": 2.6, "high": 3.4 },
+    "Other": { "typical": 3.4, "low": 2.8, "high": 4.3 }
+  },
+  "defaults": {
+    "floors": { "value": null, "confidence": "UNKNOWN", "references": [], "method": null },
+    "height": {
+      "value": null,
+      "confidence": "UNKNOWN",
+      "references": [],
+      "method": null,
+      "unit": "m",
+      "measures": "height above own ground",
+      "low": null,
+      "high": null,
+      "kind": null
+    },
+    "roofType": { "value": null, "confidence": "UNKNOWN", "references": [], "method": null },
+    "materials": { "value": null, "confidence": "UNKNOWN", "references": [], "method": null },
+    "built": { "value": null, "confidence": "UNKNOWN", "references": [], "method": null },
+    "pictures": [],
+    "conflicts": [],
+    "questions": []
+  },
+  "buildings": {
+    "BLD-BKK-DDM-0006": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 21.5,
+        "low": 18,
+        "high": 26,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0010": {
+      "floors": {
+        "value": 16,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0027", "REF-BKK-DDM-0022"],
+        "method": "The letting agent's figure; preferred over the map"
+      },
+      "height": {
+        "value": 63.5,
+        "low": 57.5,
+        "high": 72,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0027", "REF-BKK-DDM-0022"],
+        "method": "16 floors × 3.9 m (Office tower) + 1 m for the roof edge. Range: 3.6 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      },
+      "conflicts": ["OSM says 30 floors; the letting agent says 16. One of them is wrong."]
+    },
+    "BLD-BKK-DDM-0011": {
+      "floors": {
+        "value": 31,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0024"],
+        "method": "Stated in a trade listing; other listings agree but may copy it"
+      },
+      "height": {
+        "value": 106.5,
+        "low": 93,
+        "high": 121,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0024"],
+        "method": "31 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      },
+      "built": {
+        "value": 1990,
+        "references": ["REF-BKK-DDM-0024"],
+        "method": "Stated in the same listing",
+        "confidence": "ESTIMATED"
+      },
+      "materials": {
+        "value": ["glass", "white painted wall"],
+        "references": ["VIS-BKK-DDM-0002", "VIS-BKK-DDM-0003"],
+        "method": "Seen in two photographs from the expressway",
+        "confidence": "ESTIMATED"
+      },
+      "pictures": ["VIS-BKK-DDM-0002", "VIS-BKK-DDM-0003"],
+      "questions": ["The outline may include the lower car park block; the tower is narrower."]
+    },
+    "BLD-BKK-DDM-0033": {
+      "floors": {
+        "value": 42,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0029", "REF-BKK-DDM-0028"],
+        "method": "CTBUH building list"
+      },
+      "height": {
+        "value": 160,
+        "low": 150,
+        "high": 165,
+        "references": ["REF-BKK-DDM-0029"],
+        "method": "Published by CTBUH; one source, not checked. The range is our own allowance",
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "kind": "published"
+      },
+      "built": {
+        "value": 1994,
+        "references": ["REF-BKK-DDM-0028", "REF-BKK-DDM-0029"],
+        "method": "Two listings agree",
+        "confidence": "ESTIMATED"
+      },
+      "conflicts": ["CTBUH says 42 floors; the letting agent says 40."]
+    },
+    "BLD-BKK-DDM-0061": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 21.5,
+        "low": 17,
+        "high": 29,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0085": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0086": {
+      "floors": {
+        "value": 33,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0030"],
+        "method": "Property listing, matched by name and street"
+      },
+      "height": {
+        "value": 100,
+        "low": 92.5,
+        "high": 115,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0030"],
+        "method": "33 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      },
+      "built": {
+        "value": 2014,
+        "references": ["REF-BKK-DDM-0030"],
+        "method": "Property listing",
+        "confidence": "ESTIMATED"
+      },
+      "conflicts": ["Listings say 31, 33 or 34 floors."]
+    },
+    "BLD-BKK-DDM-0088": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0116": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0117": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0118": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0119": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0120": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0121": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0122": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0123": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0124": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0125": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0126": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0127": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0128": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0129": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0130": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0131": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0132": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0133": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0134": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0135": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0136": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0137": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0138": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0139": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0140": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0141": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0142": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0143": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0153": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0154": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0155": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0156": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0157": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0158": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0159": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0160": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0161": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0162": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0163": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0164": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0165": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0166": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0167": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0208": {
+      "floors": {
+        "value": 43,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 130,
+        "low": 120.5,
+        "high": 149,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "43 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0313": {
+      "questions": [
+        "OSM also has an Interchange 21 Building near Asok, about 2 km away. Is this name right?"
+      ]
+    },
+    "BLD-BKK-DDM-0315": {
+      "floors": {
+        "value": 37,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0025"],
+        "method": "Stated by the governor during construction"
+      },
+      "height": {
+        "value": 138,
+        "low": 122,
+        "high": 158.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0025"],
+        "method": "37 floors × 3.7 m (Institutional building) + 1 m for the roof edge. Range: 3.3 to 4.2 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      },
+      "materials": {
+        "value": ["blue-green glass", "red-brown cladding on the podium"],
+        "references": ["VIS-BKK-DDM-0039"],
+        "method": "Seen in a photograph",
+        "confidence": "ESTIMATED"
+      },
+      "pictures": ["VIS-BKK-DDM-0039"],
+      "questions": ["The outline covers tower and podium; the tower alone is not drawn."]
+    },
+    "BLD-BKK-DDM-0316": {
+      "materials": {
+        "value": ["white wall", "blue glass"],
+        "references": ["VIS-BKK-DDM-0018"],
+        "method": "Seen in a photograph with a geotag 630 m away",
+        "confidence": "ESTIMATED"
+      },
+      "pictures": ["VIS-BKK-DDM-0018"],
+      "questions": ["The photograph is geotagged elsewhere in the district. Is it this building?"]
+    },
+    "BLD-BKK-DDM-0319": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0320": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0321": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0322": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0323": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0324": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0325": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0326": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0327": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0328": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0329": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 109,
+        "low": 101,
+        "high": 125.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "36 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0334": {
+      "floors": {
+        "value": 28,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0026", "REF-BKK-DDM-0022"],
+        "method": "News quoting the National Housing Authority; preferred over the map"
+      },
+      "height": {
+        "value": 85,
+        "low": 78.5,
+        "high": 98,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0026", "REF-BKK-DDM-0022"],
+        "method": "28 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      },
+      "conflicts": ["OSM says 25 floors; the National Housing Authority says 28."]
+    },
+    "BLD-BKK-DDM-0335": {
+      "floors": {
+        "value": 2,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 8,
+        "low": 6.5,
+        "high": 11.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "2 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0336": {
+      "floors": {
+        "value": 2,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 8,
+        "low": 6.5,
+        "high": 11.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "2 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0351": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0352": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0353": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0354": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0355": {
+      "floors": {
+        "value": 5,
+        "confidence": "HIGH CONFIDENCE",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "OSM and the National Housing Authority, quoted in the news, both give 5"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022", "REF-BKK-DDM-0026"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0407": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0408": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0413": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0415": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0420": {
+      "floors": {
+        "value": 2,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 8,
+        "low": 5.5,
+        "high": 11.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "2 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0421": {
+      "floors": {
+        "value": 8,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 28,
+        "low": 22.5,
+        "high": 37.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "8 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0425": {
+      "floors": {
+        "value": 11,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "Floor count given in the building's name: อาคารจอดรถ 11 ชั้น"
+      },
+      "height": {
+        "value": 34,
+        "low": 28.5,
+        "high": 40.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "11 floors × 3 m (Parking structure) + 1 m for the roof edge. Range: 2.6 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0433": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0437": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0439": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0440": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0441": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0442": {
+      "floors": {
+        "value": 2,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 7,
+        "low": 5.5,
+        "high": 10,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "2 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0444": {
+      "floors": {
+        "value": 3,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 10,
+        "low": 8.5,
+        "high": 13,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "3 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0445": {
+      "floors": {
+        "value": 3,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 12,
+        "low": 9.5,
+        "high": 16,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "3 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0446": {
+      "floors": {
+        "value": 3,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 10,
+        "low": 8.5,
+        "high": 13,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "3 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0456": {
+      "floors": {
+        "value": 2,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 7,
+        "low": 5.5,
+        "high": 10,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "2 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0457": {
+      "floors": {
+        "value": 2,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 7,
+        "low": 5.5,
+        "high": 10,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "2 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0458": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0459": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0461": {
+      "floors": {
+        "value": 1,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 4.5,
+        "low": 3,
+        "high": 7.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "1 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0462": {
+      "floors": {
+        "value": 1,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 4.5,
+        "low": 3,
+        "high": 7.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "1 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0464": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0466": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0467": {
+      "floors": {
+        "value": 18,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 67.5,
+        "low": 59.5,
+        "high": 78.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "18 floors × 3.7 m (Institutional building) + 1 m for the roof edge. Range: 3.3 to 4.2 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0468": {
+      "floors": {
+        "value": 7,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 27,
+        "low": 23,
+        "high": 32.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "7 floors × 3.7 m (Institutional building) + 1 m for the roof edge. Range: 3.3 to 4.2 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0469": {
+      "floors": {
+        "value": 3,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 12,
+        "low": 10,
+        "high": 15.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "3 floors × 3.7 m (Institutional building) + 1 m for the roof edge. Range: 3.3 to 4.2 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0475": {
+      "floors": {
+        "value": 3,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 12,
+        "low": 10,
+        "high": 15.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "3 floors × 3.7 m (Institutional building) + 1 m for the roof edge. Range: 3.3 to 4.2 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0480": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 22.5,
+        "low": 19,
+        "high": 29,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0481": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0482": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0483": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0484": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 16,
+        "high": 24.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0485": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 16,
+        "high": 24.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0486": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 16,
+        "high": 24.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0487": {
+      "floors": {
+        "value": 8,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 25,
+        "low": 22.5,
+        "high": 30,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "8 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0491": {
+      "floors": {
+        "value": 5,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 16,
+        "low": 14,
+        "high": 20,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "5 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0659": {
+      "floors": {
+        "value": 37,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 112,
+        "low": 103.5,
+        "high": 129,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "37 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0661": {
+      "floors": {
+        "value": 9,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 28,
+        "low": 25,
+        "high": 33.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "9 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0664": {
+      "floors": {
+        "value": 9,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 28,
+        "low": 25,
+        "high": 33.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "9 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0667": {
+      "floors": {
+        "value": 6,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 19,
+        "low": 17,
+        "high": 23.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "6 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0680": {
+      "floors": {
+        "value": 9,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 28,
+        "low": 25,
+        "high": 33.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "9 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-0682": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0683": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0684": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0685": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0757": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0758": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-0759": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2322": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2323": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2324": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2325": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2326": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2342": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2343": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2344": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2347": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2348": {
+      "questions": ["A row of houses or of shophouses? The tag does not say."]
+    },
+    "BLD-BKK-DDM-2672": {
+      "floors": {
+        "value": 8,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "Floor count given in the building's name: แฟลต 8 ชั้น อาคาร 4"
+      },
+      "height": {
+        "value": 25,
+        "low": 22.5,
+        "high": 30,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0022"],
+        "method": "8 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2673": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 111.8,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2674": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 84,
+        "high": 132,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2675": {
+      "floors": {
+        "value": 38,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 165,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2676": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 158,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2677": {
+      "floors": {
+        "value": 39,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 159,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2678": {
+      "height": {
+        "value": 173,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2679": {
+      "floors": {
+        "value": 37,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 158,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2680": {
+      "floors": {
+        "value": 22,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 110,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2681": {
+      "height": {
+        "value": 128,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2682": {
+      "height": {
+        "value": 123,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2683": {
+      "floors": {
+        "value": 26,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 106,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2684": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 110,
+        "low": 89.5,
+        "high": 140.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "32 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2685": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 109,
+        "low": 96,
+        "high": 132,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2686": {
+      "floors": {
+        "value": 27,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 102,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2687": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 90,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2688": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 110,
+        "low": 89.5,
+        "high": 140.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "32 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2689": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 72.45,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2690": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 130.5,
+        "low": 115,
+        "high": 158,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2691": {
+      "floors": {
+        "value": 33,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 142,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2692": {
+      "floors": {
+        "value": 45,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 136,
+        "low": 126,
+        "high": 156,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "45 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2693": {
+      "height": {
+        "value": 120,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2694": {
+      "floors": {
+        "value": 25,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 130,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2695": {
+      "floors": {
+        "value": 35,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 106,
+        "low": 98,
+        "high": 122,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "35 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2696": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2697": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 90,
+        "high": 117,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2698": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 116,
+        "low": 102.5,
+        "high": 140.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "32 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2699": {
+      "floors": {
+        "value": 42,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 165,
+        "low": 151,
+        "high": 183.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "42 floors × 3.9 m (Office tower) + 1 m for the roof edge. Range: 3.6 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2700": {
+      "floors": {
+        "value": 33,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 113,
+        "low": 92.5,
+        "high": 145,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "33 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2701": {
+      "floors": {
+        "value": 40,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 140,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2702": {
+      "floors": {
+        "value": 44,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 150.5,
+        "low": 123,
+        "high": 192,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "44 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2703": {
+      "floors": {
+        "value": 39,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 118,
+        "low": 109,
+        "high": 135.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "39 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2704": {
+      "floors": {
+        "value": 40,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 120,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2705": {
+      "floors": {
+        "value": 33,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 113,
+        "low": 99,
+        "high": 128.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "33 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2706": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 90,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2707": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 17.16,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2708": {
+      "floors": {
+        "value": 44,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 150.5,
+        "low": 123,
+        "high": 192,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "44 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2709": {
+      "floors": {
+        "value": 35,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 120,
+        "low": 105,
+        "high": 136,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "35 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2710": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 84,
+        "high": 132,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2711": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 141.5,
+        "low": 129.5,
+        "high": 158,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3.9 m (Office tower) + 1 m for the roof edge. Range: 3.6 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2712": {
+      "floors": {
+        "value": 42,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 127,
+        "low": 117.5,
+        "high": 146,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "42 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2713": {
+      "height": {
+        "value": 102,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2714": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 90,
+        "high": 117,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2715": {
+      "height": {
+        "value": 113,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2716": {
+      "floors": {
+        "value": 28,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 106,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2717": {
+      "floors": {
+        "value": 41,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 147,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2718": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 84,
+        "high": 132,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2719": {
+      "floors": {
+        "value": 38,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 115,
+        "low": 106.5,
+        "high": 132,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "38 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2720": {
+      "floors": {
+        "value": 34,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 102,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2721": {
+      "floors": {
+        "value": 35,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 106,
+        "low": 98,
+        "high": 122,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "35 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2722": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2723": {
+      "floors": {
+        "value": 52,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 157,
+        "low": 145.5,
+        "high": 180,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "52 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2724": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 130.5,
+        "low": 115,
+        "high": 158,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2725": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 314,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2726": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2727": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2728": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2729": {
+      "floors": {
+        "value": 39,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 133.5,
+        "low": 117,
+        "high": 151,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "39 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2730": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 123.5,
+        "low": 101,
+        "high": 158,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2731": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 84,
+        "high": 132,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2732": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 84,
+        "high": 132,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2733": {
+      "floors": {
+        "value": 42,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 127,
+        "low": 117.5,
+        "high": 146,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "42 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2734": {
+      "floors": {
+        "value": 50,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 151,
+        "low": 140,
+        "high": 173,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "50 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2735": {
+      "floors": {
+        "value": 50,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 151,
+        "low": 140,
+        "high": 173,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "50 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2736": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 97,
+        "low": 89.5,
+        "high": 112,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "32 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2737": {
+      "floors": {
+        "value": 43,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 147,
+        "low": 120.5,
+        "high": 188,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "43 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2738": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 110,
+        "low": 89.5,
+        "high": 140.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "32 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2739": {
+      "floors": {
+        "value": 42,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 144,
+        "low": 117.5,
+        "high": 183.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "42 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2740": {
+      "floors": {
+        "value": 40,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 121,
+        "low": 112,
+        "high": 139,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "40 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2741": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 109,
+        "low": 101,
+        "high": 125.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2742": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 110,
+        "low": 89.5,
+        "high": 140.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "32 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2743": {
+      "floors": {
+        "value": 37,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 112,
+        "low": 103.5,
+        "high": 129,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "37 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2744": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 109,
+        "low": 101,
+        "high": 125.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2745": {
+      "floors": {
+        "value": 38,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 115,
+        "low": 106.5,
+        "high": 132,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "38 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2746": {
+      "floors": {
+        "value": 33,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 113,
+        "low": 99,
+        "high": 128.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "33 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2747": {
+      "floors": {
+        "value": 50,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 151,
+        "low": 140,
+        "high": 173,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "50 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2748": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 116,
+        "low": 102.5,
+        "high": 140.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "32 floors × 3.6 m (Commercial building) + 1 m for the roof edge. Range: 3.2 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2749": {
+      "floors": {
+        "value": 42,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 156,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2750": {
+      "floors": {
+        "value": 33,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 141,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2751": {
+      "floors": {
+        "value": 40,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 121,
+        "low": 112,
+        "high": 139,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "40 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2752": {
+      "floors": {
+        "value": 37,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 112,
+        "low": 103.5,
+        "high": 129,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "37 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2753": {
+      "floors": {
+        "value": 41,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 124,
+        "low": 115,
+        "high": 142.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "41 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2754": {
+      "floors": {
+        "value": 39,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 133.5,
+        "low": 109,
+        "high": 170.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "39 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2755": {
+      "floors": {
+        "value": 45,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 154,
+        "low": 126,
+        "high": 196.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "45 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2756": {
+      "floors": {
+        "value": 34,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 95,
+        "high": 118.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "34 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2757": {
+      "floors": {
+        "value": 47,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 142,
+        "low": 131.5,
+        "high": 163,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "47 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2758": {
+      "height": {
+        "value": 127,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2759": {
+      "height": {
+        "value": 139,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2760": {
+      "floors": {
+        "value": 40,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 121,
+        "low": 112,
+        "high": 139,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "40 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2761": {
+      "floors": {
+        "value": 47,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 142,
+        "low": 131.5,
+        "high": 163,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "47 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2762": {
+      "floors": {
+        "value": 37,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 112,
+        "low": 103.5,
+        "high": 129,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "37 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2763": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 109,
+        "low": 101,
+        "high": 125.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2764": {
+      "floors": {
+        "value": 31,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 106.5,
+        "low": 93,
+        "high": 121,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "31 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2765": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2766": {
+      "floors": {
+        "value": 40,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 121,
+        "low": 112,
+        "high": 139,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "40 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2767": {
+      "floors": {
+        "value": 54,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 184.5,
+        "low": 151,
+        "high": 235,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "54 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2768": {
+      "floors": {
+        "value": 35,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 106,
+        "low": 98,
+        "high": 122,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "35 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2769": {
+      "floors": {
+        "value": 34,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 103,
+        "low": 95,
+        "high": 118.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "34 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2770": {
+      "floors": {
+        "value": 34,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 133.5,
+        "low": 122.5,
+        "high": 149,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "34 floors × 3.9 m (Office tower) + 1 m for the roof edge. Range: 3.6 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2771": {
+      "floors": {
+        "value": 61,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 275.76,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2772": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 109,
+        "low": 101,
+        "high": 125.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2773": {
+      "floors": {
+        "value": 31,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 122,
+        "low": 111.5,
+        "high": 136.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "31 floors × 3.9 m (Office tower) + 1 m for the roof edge. Range: 3.6 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2774": {
+      "floors": {
+        "value": 39,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 118,
+        "low": 109,
+        "high": 135.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "39 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2775": {
+      "height": {
+        "value": 138.62,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2776": {
+      "floors": {
+        "value": 32,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 97,
+        "low": 89.5,
+        "high": 112,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "32 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2777": {
+      "floors": {
+        "value": 44,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 150.5,
+        "low": 123,
+        "high": 192,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "44 floors × 3.4 m (Other) + 1 m for the roof edge. Range: 2.8 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2778": {
+      "floors": {
+        "value": 33,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 125,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2779": {
+      "floors": {
+        "value": 39,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 117,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2780": {
+      "floors": {
+        "value": 39,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 117,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2781": {
+      "floors": {
+        "value": 39,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 117,
+        "low": null,
+        "high": null,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "Height tag in OSM; its source is not recorded",
+        "kind": "published"
+      }
+    },
+    "BLD-BKK-DDM-2782": {
+      "floors": {
+        "value": 36,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 141.5,
+        "low": 129.5,
+        "high": 158,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "36 floors × 3.9 m (Office tower) + 1 m for the roof edge. Range: 3.6 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2783": {
+      "floors": {
+        "value": 34,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 133.5,
+        "low": 122.5,
+        "high": 149,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "34 floors × 3.9 m (Office tower) + 1 m for the roof edge. Range: 3.6 to 4.3 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2784": {
+      "floors": {
+        "value": 38,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 130,
+        "low": 114,
+        "high": 147.5,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "38 floors × 3.4 m (Hotel) + 1 m for the roof edge. Range: 3 to 3.8 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2785": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2786": {
+      "floors": {
+        "value": 35,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 106,
+        "low": 98,
+        "high": 122,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "35 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2787": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2788": {
+      "floors": {
+        "value": 30,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "OSM mapper's count; survey date not recorded"
+      },
+      "height": {
+        "value": 91,
+        "low": 84,
+        "high": 105,
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0023"],
+        "method": "30 floors × 3 m (Residential) + 1 m for the roof edge. Range: 2.8 to 3.4 m a floor, up to 3 m on the roof. The floor height is assumed",
+        "kind": "from floors"
+      }
+    },
+    "BLD-BKK-DDM-2789": {
+      "floors": {
+        "value": 85,
+        "confidence": "ESTIMATED",
+        "references": ["REF-BKK-DDM-0029"],
+        "method": "CTBUH building list; a mapper noted 88"
+      },
+      "height": {
+        "value": 304,
+        "low": 300,
+        "high": 330,
+        "references": ["REF-BKK-DDM-0029"],
+        "method": "Published by CTBUH; a mapper's note agrees. The range is our own allowance for the mast",
+        "unit": "m",
+        "measures": "height above own ground",
+        "confidence": "ESTIMATED",
+        "kind": "published"
+      },
+      "built": {
+        "value": 1997,
+        "references": ["REF-BKK-DDM-0029"],
+        "method": "CTBUH building list",
+        "confidence": "ESTIMATED"
+      },
+      "pictures": ["VIS-BKK-DDM-0020"],
+      "conflicts": ["CTBUH says 85 floors; a note in OSM says 88."]
+    }
+  }
+}

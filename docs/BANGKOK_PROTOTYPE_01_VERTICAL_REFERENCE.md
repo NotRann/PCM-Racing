@@ -70,7 +70,7 @@ These agree with the OSM order. They do not confirm it, because no single crossi
 
 ## Not covered
 
-- **Railways.** The Airport Rail Link and the State Railway line near Makkasan are not in our road extract, so their crossings are missing. They need a separate OSM download.
+- **Railways.** Not in the road extract used here. Work package 8 found them later: the Airport Rail Link crosses above the expressway and two ground-level lines pass beneath it ([table](BANGKOK_PROTOTYPE_01_URBAN_ENVIRONMENT.md#railways)). They are not in the structure list yet.
 - **Canals, power lines and utilities** that roads cross.
 - **Small lanes and service roads** outside the road inventory.
 - **Columns.** OSM has none here. Positions need drawings or our own photographs.

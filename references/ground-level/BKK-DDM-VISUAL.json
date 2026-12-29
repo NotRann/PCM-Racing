@@ -63,7 +63,7 @@
       "reference": null,
       "scope": "corridor",
       "locationConfidence": "probable",
-      "where": "Expressway passing under a concrete viaduct near Makkasan Junction; carriageway not identified",
+      "where": "Expressway passing under the Airport Rail Link viaduct near Makkasan Junction; carriageway not identified",
       "roads": [],
       "subjects": [
         "bridge decks",
@@ -1668,6 +1668,68 @@
       "quality": "Clear and sunny, daytime",
       "shows": "Described second by second in the work package 4 observations",
       "use": "Second, independent 2026 view of the works at Din Daeng"
+    },
+    {
+      "id": "VIS-BKK-DDM-0039",
+      "kind": "photograph",
+      "title": "Bangkok Metropolitan Government Building 2",
+      "url": "https://commons.wikimedia.org/?curid=188546484",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "Manrat Thiusthas",
+      "taken": "2022-03-22",
+      "published": null,
+      "position": {
+        "lat": 13.77116,
+        "lon": 100.55508
+      },
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "strong",
+      "where": "Bangkok City Hall 2, about 40 m east of the boundary",
+      "roads": [],
+      "subjects": ["commercial buildings", "vegetation", "bright daylight"],
+      "cells": [["Din Daeng", "Buildings"]],
+      "moments": [],
+      "licence": {
+        "name": "CC BY-SA 4.0",
+        "proof": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture"
+      },
+      "quality": "Very good, 3308 × 5134",
+      "shows": "A slab tower in blue-green glass with a curved crown, on a red-brown podium with tall arched windows. Trees hide the ground floor",
+      "use": "The most visible tower beside Vibhavadi Rangsit Road: glass colour, crown and podium"
+    },
+    {
+      "id": "VIS-BKK-DDM-0040",
+      "kind": "photograph",
+      "title": "Ban Din Daeng 5",
+      "url": "https://commons.wikimedia.org/?curid=47141764",
+      "alsoAt": [],
+      "publisher": "Wikimedia Commons",
+      "creator": "CHAMRAT CHAROENKHET",
+      "taken": "2008-03-27",
+      "published": null,
+      "position": {
+        "lat": 13.76679,
+        "lon": 100.55376
+      },
+      "reference": null,
+      "scope": "nearby",
+      "locationConfidence": "probable",
+      "where": "Din Daeng, east of the boundary",
+      "roads": [],
+      "subjects": ["residential buildings", "walls and fences", "night lighting"],
+      "cells": [["Din Daeng", "Buildings"]],
+      "moments": [],
+      "licence": {
+        "name": "CC BY 3.0",
+        "proof": "https://creativecommons.org/licenses/by/3.0/",
+        "reuse": "Reuse allowed with credit and a link to the licence"
+      },
+      "quality": "Fair; small preview viewed",
+      "shows": "A pale walk-up block at night with a large painted block number, an open stairwell with lit landings, and a lattice wall in front",
+      "use": "Old housing block: stairwell, painted number and screen wall"
     }
   ],
   "matrix": {

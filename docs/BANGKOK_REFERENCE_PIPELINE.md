@@ -326,18 +326,18 @@ Someone who knows the area should do at least one full review.
 
 Known facts, conflicts and the proposed boundary are in the [prototype brief](BANGKOK_PROTOTYPE_01.md). In this document's terms, today's position is:
 
-| Property                                                | Level           | Why                                                                                                                                  |
-| ------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| The expressway runs from Din Daeng to Makkasan Junction | HIGH CONFIDENCE | Consistent secondary sources; not yet two independent ones                                                                           |
-| Makkasan joins two expressways                          | HIGH CONFIDENCE | Same                                                                                                                                 |
-| Distances between interchanges                          | ESTIMATED       | The source's own figures do not add up                                                                                               |
-| Alignment and coordinates                               | UNKNOWN         | In OSM extract, unreviewed                                                                                                           |
-| Ramp movements and stacking                             | UNKNOWN         | All 12 movements and a stacking order are in OSM; [candidate list](research/BKK-DDM-osm-report.md) awaits review                     |
-| Lane counts and widths                                  | UNKNOWN         | In OSM extract, unreviewed                                                                                                           |
-| Heights, gradients                                      | ESTIMATED       | [Design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md); [no measured height found](BANGKOK_PROTOTYPE_01_VERTICAL_REFERENCE.md) |
-| Clearances                                              | UNKNOWN         | Two rough picture estimates only                                                                                                     |
-| Connections to ground streets                           | UNKNOWN         | In OSM extract, unreviewed                                                                                                           |
-| Buildings, shops, signs, poles, lights                  | UNKNOWN         | [Seen in public pictures](BANGKOK_PROTOTYPE_01_VISUAL_COVERAGE.md); positions and sizes not acquired                                 |
+| Property                                                | Level           | Why                                                                                                                                                                      |
+| ------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The expressway runs from Din Daeng to Makkasan Junction | HIGH CONFIDENCE | Consistent secondary sources; not yet two independent ones                                                                                                               |
+| Makkasan joins two expressways                          | HIGH CONFIDENCE | Same                                                                                                                                                                     |
+| Distances between interchanges                          | ESTIMATED       | The source's own figures do not add up                                                                                                                                   |
+| Alignment and coordinates                               | UNKNOWN         | In OSM extract, unreviewed                                                                                                                                               |
+| Ramp movements and stacking                             | UNKNOWN         | All 12 movements and a stacking order are in OSM; [candidate list](research/BKK-DDM-osm-report.md) awaits review                                                         |
+| Lane counts and widths                                  | UNKNOWN         | In OSM extract, unreviewed                                                                                                                                               |
+| Heights, gradients                                      | ESTIMATED       | [Design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md); [no measured height found](BANGKOK_PROTOTYPE_01_VERTICAL_REFERENCE.md)                                     |
+| Clearances                                              | UNKNOWN         | Two rough picture estimates only                                                                                                                                         |
+| Connections to ground streets                           | UNKNOWN         | In OSM extract, unreviewed                                                                                                                                               |
+| Buildings, shops, signs, poles, lights                  | UNKNOWN         | [Seen in public pictures](BANGKOK_PROTOTYPE_01_VISUAL_COVERAGE.md); building outlines are [catalogued](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md), most heights are not |
 
 **By the level rules above, no part of this area can be modelled yet.**
 
@@ -360,7 +360,9 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 
 **Package 5 is closed, not completed.** On 2026-12-29 the owner chose to skip the EXAT request. No official data was obtained, so nothing may cite it. Heights use the [design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md) instead, all of it ESTIMATED.
 
-Next: 8, then 9, and our own drive for 4.
+**Package 8 has a remote part, for review:** [building inventory](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md), [architecture](BANGKOK_PROTOTYPE_01_ARCHITECTURE_REFERENCES.md), [urban environment](BANGKOK_PROTOTYPE_01_URBAN_ENVIRONMENT.md) and [coverage](BANGKOK_PROTOTYPE_01_BUILDING_COVERAGE.md). Outlines are mapped; almost all heights are UNKNOWN.
+
+Next: 9, and our own drive for 4.
 
 **Modelling may start** when boundary, connections, direction and alignment are at least HIGH CONFIDENCE for every included road, and heights are at least ESTIMATED with a stated method.
 

@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0022",
+  "type": "map-data",
+  "title": "OpenStreetMap buildings, land use, railways and street objects, Prototype 01 and surroundings, as of 2026-12-29T08:15:49Z",
+  "source": "Overpass API, box 13.744,100.538,13.784,100.563; buildings, parts, railways, water, barriers, land use, trees, shops, power, bus stops and similar",
+  "url": "https://overpass-api.de/query_form.html",
+  "creator": "OpenStreetMap contributors",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.55,
+    "lat": 13.764,
+    "heading": null
+  },
+  "accuracy": "Varies by mapper; not checked",
+  "licence": {
+    "name": "ODbL 1.0",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "© OpenStreetMap contributors",
+    "proof": "https://osmfoundation.org/wiki/Licence_and_Legal_FAQ"
+  },
+  "file": {
+    "storage": "osm-prototype-01-buildings-2026-12-29.json (outside Git)",
+    "sha256": "0fb05d24ca8b345bb078e3254176ea943e42e9069a761c09b61cddb90d474be1"
+  },
+  "derivedFrom": [],
+  "limitations": "Outlines are traced by volunteers, mostly from aerial pictures, and may be shifted, merged or out of date. Few have floors, none near the area has a height, materials or roof shape. Same database as REF-BKK-DDM-0001 to -0003, so not independent of them."
+}

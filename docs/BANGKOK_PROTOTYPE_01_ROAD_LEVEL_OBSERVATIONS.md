@@ -186,16 +186,16 @@ Si Rat westbound, straight through Makkasan.
 
 Chaloem Mahanakhon southbound from Din Daeng.
 
-| Time                                                       | Observation                                                                                   | Seen | Road | Connection | Place    |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---- | ---- | ---------- | -------- |
-| [0:05](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=5s)   | Din Daeng toll plaza: dark canopy, green lane lights, an elevated road passing over it        | High | 0001 | -          | Strong   |
-| [0:29](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=29s)  | Leaving the plaza at low level; an elevated road on pillars runs beside it on the left        | High | 0001 | -          | Strong   |
-| [0:50](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=50s)  | Two to three lanes between concrete barriers; the road on the left is still higher            | High | 0001 | -          | Probable |
-| [1:10](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=70s)  | Three lanes, noise barrier on the right, an overpass ahead                                    | High | 0001 | -          | Probable |
-| [1:30](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=90s)  | Right-hand bend with trees on the left; an overpass crosses ahead with a tall tower behind it | High | 0001 | -          | Probable |
-| [1:50](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=110s) | Left-hand bend with chevron signs on the right                                                | High | 0001 | -          | Probable |
-| [2:10](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=130s) | A high concrete ramp passes close overhead on the left                                        | High | 0001 | -          | Probable |
-| [2:30](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=150s) | Gantry: the left lane is for Sukhumvit, the two right lanes for Dao Khanong                   | High | 0001 | C30        | Probable |
+| Time                                                       | Observation                                                                                                                          | Seen | Road | Connection | Place    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---- | ---- | ---------- | -------- |
+| [0:05](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=5s)   | Din Daeng toll plaza: dark canopy, green lane lights, an elevated road passing over it                                               | High | 0001 | -          | Strong   |
+| [0:29](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=29s)  | Leaving the plaza at low level; an elevated road on pillars runs beside it on the left                                               | High | 0001 | -          | Strong   |
+| [0:50](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=50s)  | Two to three lanes between concrete barriers; the road on the left is still higher                                                   | High | 0001 | -          | Probable |
+| [1:10](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=70s)  | Three lanes, noise barrier on the right, an overpass ahead                                                                           | High | 0001 | -          | Probable |
+| [1:30](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=90s)  | Right-hand bend with trees on the left; an overpass crosses ahead with a tall tower behind it                                        | High | 0001 | -          | Probable |
+| [1:50](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=110s) | Left-hand bend with chevron signs on the right                                                                                       | High | 0001 | -          | Probable |
+| [2:10](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=130s) | A concrete viaduct crosses close overhead. Corrected 2026-12-29: masts and overhead wires point to the Airport Rail Link, not a ramp | High | 0001 | -          | Probable |
+| [2:30](https://www.youtube.com/watch?v=bh6Uh5G_pSE&t=150s) | Gantry: the left lane is for Sukhumvit, the two right lanes for Dao Khanong                                                          | High | 0001 | C30        | Probable |
 
 ### 0012: THman Drive
 

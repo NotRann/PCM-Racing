@@ -11,7 +11,7 @@ Ids are shortened: G01 means `VIS-BKK-DDM-0001`, 0008 means `LOC-BKK-DDM-0008`. 
 | Scope                | Photographs | Videos | Open licence |
 | -------------------- | ----------- | ------ | ------------ |
 | Din Daeng–Makkasan   | 16          | 12     | 16           |
-| Nearby Bangkok       | 5           | 2      | 5            |
+| Nearby Bangkok       | 7           | 2      | 7            |
 | General Bangkok      | 2           | 1      | 2            |
 | Generic, not Bangkok | 0           | 0      | 0            |
 
@@ -58,7 +58,7 @@ Seen in several references. No size is implied, and other Bangkok roads may diff
 
 ### G02: [Airport Link and Eastin Hotel](https://commons.wikimedia.org/?curid=52505092)
 
-- **Where:** Din Daeng–Makkasan, location probable. Expressway passing under a concrete viaduct near Makkasan Junction; carriageway not identified.
+- **Where:** Din Daeng–Makkasan, location probable. Expressway passing under the Airport Rail Link viaduct near Makkasan Junction; carriageway not identified.
 - **By:** Piyatad, Wikimedia Commons. Taken 2009-05-16.
 - **Licence:** [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture.
 - **Quality:** Good.
@@ -479,6 +479,28 @@ Seen in several references. No size is implied, and other Bangkok roads may diff
 - [23:00](https://www.youtube.com/watch?v=0q6VjYPgTPo&t=1380s) Hatched split with marker posts
 - [25:00](https://www.youtube.com/watch?v=0q6VjYPgTPo&t=1500s) Under a wide deck on square columns, small white lamps on its underside
 - [28:20](https://www.youtube.com/watch?v=0q6VjYPgTPo&t=1700s) City street at night, large LED screens, taxi
+
+### G39: [Bangkok Metropolitan Government Building 2](https://commons.wikimedia.org/?curid=188546484)
+
+- **Where:** Nearby Bangkok, location strong. Bangkok City Hall 2, about 40 m east of the boundary.
+- **By:** Manrat Thiusthas, Wikimedia Commons. Taken 2022-03-22.
+- **Licence:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Reuse allowed with credit and a link to the licence; anything adapted from it must carry the same licence, so check before using it in a texture.
+- **Quality:** Very good, 3308 × 5134.
+- **Shows:** A slab tower in blue-green glass with a curved crown, on a red-brown podium with tall arched windows. Trees hide the ground floor.
+- **Use:** The most visible tower beside Vibhavadi Rangsit Road: glass colour, crown and podium.
+- **Position given:** 13.77116, 100.55508 (EPSG:4326)
+- **Subjects:** commercial buildings, vegetation, bright daylight
+
+### G40: [Ban Din Daeng 5](https://commons.wikimedia.org/?curid=47141764)
+
+- **Where:** Nearby Bangkok, location probable. Din Daeng, east of the boundary.
+- **By:** CHAMRAT CHAROENKHET, Wikimedia Commons. Taken 2008-03-27.
+- **Licence:** [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Reuse allowed with credit and a link to the licence.
+- **Quality:** Fair; small preview viewed.
+- **Shows:** A pale walk-up block at night with a large painted block number, an open stairwell with lit landings, and a lattice wall in front.
+- **Use:** Old housing block: stairwell, painted number and screen wall.
+- **Position given:** 13.76679, 100.55376 (EPSG:4326)
+- **Subjects:** residential buildings, walls and fences, night lighting
 
 ## General Bangkok
 

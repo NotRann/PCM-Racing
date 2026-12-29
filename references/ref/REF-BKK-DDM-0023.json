@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0023",
+  "type": "map-data",
+  "title": "OpenStreetMap buildings with 20 or more floors or a height, wider surroundings, as of 2026-12-29T08:15:49Z",
+  "source": "Overpass API, box 13.725,100.520,13.805,100.580; tags and centre points only",
+  "url": "https://overpass-api.de/query_form.html",
+  "creator": "OpenStreetMap contributors",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.55,
+    "lat": 13.765,
+    "heading": null
+  },
+  "accuracy": "Varies by mapper; not checked",
+  "licence": {
+    "name": "ODbL 1.0",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "© OpenStreetMap contributors",
+    "proof": "https://osmfoundation.org/wiki/Licence_and_Legal_FAQ"
+  },
+  "file": {
+    "storage": "osm-prototype-01-skyline-2026-12-29.json (outside Git)",
+    "sha256": "be6458cf8d847337c7f2c0010cb31028f43c13ecea6f153629b1f113df33d3cc"
+  },
+  "derivedFrom": [],
+  "limitations": "Only towers somebody tagged. Missing towers, Baiyoke Tower II among them, show that the list is incomplete."
+}
