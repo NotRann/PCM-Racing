@@ -21,6 +21,7 @@
     "connections:build": "tsx scripts/build-connections.ts",
     "video:report": "tsx scripts/video-report.ts",
     "heights:build": "tsx scripts/build-heights.ts",
+    "heights:estimate": "tsx scripts/estimate-heights.ts",
     "visual:report": "tsx scripts/visual-report.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "typecheck": "tsc --noEmit",

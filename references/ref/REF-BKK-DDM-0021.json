@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0021",
+  "type": "document",
+  "title": "Preparatory survey on the rehabilitation of the Outer Bangkok Ring Road (JICA, Japanese-language report)",
+  "source": "JICA open report library, file 12087235_02.pdf",
+  "url": "https://openjicareport.jica.go.jp/pdf/12087235_02.pdf",
+  "creator": "JICA; Nippon Koei; CTI Engineering",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "States a design rule, not a measurement",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved. Facts may be cited",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "JICA",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; read online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Read as a search extract, not in full. Gives the Department of Highways' vertical clearance for toll motorways: 5.25 m desirable, 5.0 m minimum. The expressways here belong to another authority and are decades older, so they may differ."
+}

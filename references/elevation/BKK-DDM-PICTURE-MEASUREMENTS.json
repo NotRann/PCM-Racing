@@ -1,0 +1,59 @@
+{
+  "warning": "Rough scaling from single pictures. Clearances only; no deck height could be measured.",
+  "method": "Compare the height of the structure with an object of known size standing at about the same distance, both measured in pixels on the 750 px wide preview.",
+  "measurements": [
+    {
+      "id": "PIC-BKK-DDM-0001",
+      "quantity": "clearance",
+      "structure": "Roofed footbridge over the toll road north of Din Daeng (which of the three mapped footbridges is not certain)",
+      "reference": "VIS-BKK-DDM-0011",
+      "url": "https://commons.wikimedia.org/?curid=56970037",
+      "knownObject": "Camera about 1.3 m above the road (assumed, seated in a car); local horizon taken from a white saloon assumed 1.45 m high",
+      "pixels": {
+        "underside": 290,
+        "foot": 388,
+        "horizon": 360
+      },
+      "value": 4.6,
+      "low": 4.0,
+      "high": 5.4,
+      "unit": "m",
+      "confidence": "estimated",
+      "caution": "The column foot is hidden, so the barrier foot was used. The road ahead climbs, which makes the horizon uncertain"
+    },
+    {
+      "id": "PIC-BKK-DDM-0002",
+      "quantity": "clearance",
+      "structure": "Din Daeng 1 toll plaza canopy",
+      "reference": "VIS-BKK-DDM-0010",
+      "url": "https://commons.wikimedia.org/?curid=56970029",
+      "knownObject": "Taxi saloon in a booth lane, assumed 1.48 m high",
+      "pixels": {
+        "underside": 262,
+        "foot": 350,
+        "carRoof": 328,
+        "carFoot": 350
+      },
+      "value": 5.9,
+      "low": 5.0,
+      "high": 7.0,
+      "unit": "m",
+      "confidence": "estimated",
+      "caution": "The car is a few metres from the canopy columns"
+    }
+  ],
+  "rejected": [
+    {
+      "url": "https://commons.wikimedia.org/?curid=52505092",
+      "why": "Viaduct near Makkasan: its foot is hidden, so its distance is unknown"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=bh6Uh5G_pSE",
+      "why": "Frames at 0:29, 1:12, 1:16, 1:34 and 2:08: wide lens, and column feet hidden or too few pixels"
+    },
+    {
+      "url": "https://commons.wikimedia.org/?curid=56970024",
+      "why": "Footbridge columns hidden by traffic"
+    }
+  ]
+}

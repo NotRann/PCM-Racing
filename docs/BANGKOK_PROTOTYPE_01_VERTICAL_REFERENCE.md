@@ -4,6 +4,8 @@ Work package 6 of the [reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#work-pa
 
 **Result: we know which road is above which. We do not know any height.** No public source found gives a street level, deck level or clearance at a named place inside the boundary.
 
+**Working numbers exist, but they are assumptions.** The owner chose to skip the request to EXAT, so a separate [design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md) fills the gap. This page and the structure list hold evidence only, and still show every height as UNKNOWN.
+
 **Depends on provisional work.** The roads and boundary come from packages 2 and 3. Package 2's south edge is not confirmed by the owner, and no connection in package 3 is confirmed. The boundary was not changed here. If either package changes, run `npm run heights:build` again; ids are kept.
 
 ## Six quantities, never mixed
@@ -77,9 +79,9 @@ These agree with the OSM order. They do not confirm it, because no single crossi
 
 In order of value:
 
-1. **Ask EXAT and Don Muang Tollway** for as-built levels, span drawings and signed clearances. This covers decks, columns and clearances at once. Ask for the datum and survey date.
+1. **Ask EXAT and Don Muang Tollway** (skipped by the owner on 2026-12-29; can be reopened) for as-built levels, span drawings and signed clearances. This covers decks, columns and clearances at once. Ask for the datum and survey date.
 2. **Ask the Bangkok Metropolitan Administration** for street and underpass levels at Din Daeng, and for benchmark values.
 3. **Hire a surveyor** for a short control survey on public streets: laser distances to the undersides, and street levels tied to a benchmark.
 4. **Read the clearance signs** at each of the 19 streets that pass beneath a structure. A sign gives a limit, not a clearance, but it is a floor for one.
 
-Until one of these is done, any height in the game would be a designer's guess and must be labelled as one.
+Until one of these is done, any height in the game is a design estimate and must be labelled as one.
