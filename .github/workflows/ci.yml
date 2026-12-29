@@ -28,6 +28,7 @@ jobs:
       - run: npm run test
       - run: npm run build
       - run: npm run world:validate
+      - run: npm run assets:validate
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --project=webgl2 --project=dev-server
       # Hosted runners have no GPU, and Chrome's software WebGPU loses its device there during

@@ -1,0 +1,245 @@
+{
+  "note": "Origin and rights of every file in public/assets. Checked by scripts/validate-assets.ts. Files whose rights are unclear must not be added.",
+  "assets": [
+    {
+      "id": "AST-0001",
+      "name": "Concept coupé",
+      "files": [
+        {
+          "path": "public/assets/vehicles/concept-coupe.glb",
+          "sha256": "73b866ca413a877deea1a686cbb40aae4860cca9fcb03b9f76b597ca1e6abb62"
+        }
+      ],
+      "creator": "Eric Chadwick, Darmstadt Graphics Group GmbH",
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets, model CarConcept",
+      "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "\"Car Concept\" © 2024 Darmstadt Graphics Group GmbH, by Eric Chadwick, CC BY 4.0, changed",
+      "obtained": "2026-12-29",
+      "modifications": "Khronos and 3D Commerce logos removed, turned to the game axes, parts joined by material, rims, calipers and wipers simplified, textures and meshes compressed",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0002",
+      "name": "Double-cab pickup for the player, with right-hand-drive cabin",
+      "files": [
+        {
+          "path": "public/assets/vehicles/pickup-hero.glb",
+          "sha256": "316b82fb706435d97da1fc1523666ba1d3321640b24bb0ff5329f158b8ce80b0"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0003",
+      "name": "Sedan, also used as taxi",
+      "files": [
+        {
+          "path": "public/assets/vehicles/sedan.glb",
+          "sha256": "f5867dacf2627f0aee3d180e6d54d04a7d64b48cdcde7fda74af3f3c50720eb0"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0004",
+      "name": "Hatchback",
+      "files": [
+        {
+          "path": "public/assets/vehicles/hatchback.glb",
+          "sha256": "ccc322b44c2ff9852d2634aac15e50f6f6d257e483d65f4ebe43cdab4c935f63"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0005",
+      "name": "Sport utility vehicle",
+      "files": [
+        {
+          "path": "public/assets/vehicles/suv.glb",
+          "sha256": "42171508f222ab0b497dbf7d8aefdfcf559ec2f79c4468a87abd5477962bc8f1"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0006",
+      "name": "Pickup in traffic",
+      "files": [
+        {
+          "path": "public/assets/vehicles/pickup.glb",
+          "sha256": "498294a08439cd4e83b2eea6596249d405c14eaaa3a2390fb1331f3dc3132295"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0007",
+      "name": "Passenger van",
+      "files": [
+        {
+          "path": "public/assets/vehicles/van.glb",
+          "sha256": "0b816b17c33fbf0bf9fa4d02869bfc1da9606d87bfc81431304d9f271879254b"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0008",
+      "name": "City bus",
+      "files": [
+        {
+          "path": "public/assets/vehicles/bus.glb",
+          "sha256": "9b4cc0366447c9e286dcd3b44186c0aeed16f37160e42ad9e0145407dba4bc09"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0009",
+      "name": "Six-wheel lorry",
+      "files": [
+        {
+          "path": "public/assets/vehicles/truck.glb",
+          "sha256": "60fb9d65796a9f7f78866036e19cdc08ed1ed869969cabdd7083ac25b9d44ff5"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0010",
+      "name": "Step-through motorcycle, parked only",
+      "files": [
+        {
+          "path": "public/assets/vehicles/motorcycle.glb",
+          "sha256": "99c41ddb7babb74d7248a2066c4573debb3dfca4a4e37c6728a1a0e87da356ce"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/vehicles (kit.py, bodies.py, parts.py, export.py); outlines invented, no drawing, scan or model used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0011",
+      "name": "Asphalt, road wear, concrete and streaks",
+      "files": [
+        {
+          "path": "public/assets/textures/asphalt.webp",
+          "sha256": "d1e698bc185633c3c420dce08e59faed9a38beab3023fb677bf61ba33485903d"
+        },
+        {
+          "path": "public/assets/textures/asphalt-normal.webp",
+          "sha256": "ff004919935c23dd8096ba4d5da71727388a8e4e12f6760c9ac5471da9e4cfee"
+        },
+        {
+          "path": "public/assets/textures/road-wear.webp",
+          "sha256": "1dec6d5be5dbfd0c5293e056994fa85e343f815d3be85af39b140c4e6d65ab15"
+        },
+        {
+          "path": "public/assets/textures/concrete.webp",
+          "sha256": "c0bffdd8673121e027fa1970f5317ec2fa17a6247d368edb084560514de983f2"
+        },
+        {
+          "path": "public/assets/textures/concrete-normal.webp",
+          "sha256": "dec7b0ea7caaa53320e7cdd7e6ac29ed2ff5d72295d59ac1aab0c0bcca2c3b91"
+        },
+        {
+          "path": "public/assets/textures/streaks.webp",
+          "sha256": "99910ea3d625a7cd901706620a1d8f7d3000f804fe45b6e50d17af99eaafe3c6"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/textures/make.py; computed from random numbers, no photograph used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    }
+  ]
+}
