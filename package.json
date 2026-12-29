@@ -16,6 +16,7 @@
     "world:build": "tsx scripts/build-world.ts",
     "world:validate": "tsx scripts/validate-world.ts",
     "osm:gaps": "tsx scripts/osm-gaps.ts",
+    "area:build": "tsx scripts/build-area.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

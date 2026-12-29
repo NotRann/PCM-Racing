@@ -1,0 +1,60 @@
+{
+  "id": "LOC-BKK-DDM-0004",
+  "name": { "en": "Don Mueang Tollway", "th": "ทางยกระดับอุตราภิมุข" },
+  "kind": "road",
+  "role": "expressway",
+  "classification": ["motorway"],
+  "position": { "lon": 100.5507823, "lat": 13.769434, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5567917, "lat": 13.7799 },
+  "metresInside": 1330,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "untagged, layer -; bridge, layer 3",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "LOC-BKK-DDM-0062", "name": "Vibhavadi Rangsit Road" }],
+    "end": [{ "road": "boundary", "name": "continues outside the boundary" }]
+  },
+  "signedDestination": null,
+  "sourceWays": [
+    "way/32046481",
+    "way/1369210156",
+    "way/1369210157",
+    "way/32046626",
+    "way/1025536241",
+    "way/1025483091"
+  ],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

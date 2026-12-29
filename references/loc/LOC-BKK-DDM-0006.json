@@ -1,0 +1,66 @@
+{
+  "id": "LOC-BKK-DDM-0006",
+  "name": { "en": "Sirat Expressway", "th": "ทางพิเศษศรีรัช" },
+  "kind": "road",
+  "role": "expressway",
+  "classification": ["motorway"],
+  "position": { "lon": 100.5569906, "lat": 13.7546265, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5452084, "lat": 13.7618182 },
+  "metresInside": 1564,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": {
+      "value": "5, 4, 3",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded"
+    },
+    "structure": {
+      "value": "bridge, layer 2; bridge, layer 3",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "boundary", "name": "continues outside the boundary" }],
+    "end": [{ "road": "boundary", "name": "continues outside the boundary" }]
+  },
+  "signedDestination": "Dao Khanong;Chaeng Watthana",
+  "sourceWays": [
+    "way/1177250161",
+    "way/25744952",
+    "way/1177250160",
+    "way/829639203",
+    "way/156924986",
+    "way/300803501",
+    "way/1177255384"
+  ],
+  "missing": ["connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "LOC-BKK-DDM-0009",
+  "name": { "en": null, "th": null },
+  "kind": "ramp",
+  "role": "ramp",
+  "classification": ["motorway_link"],
+  "position": { "lon": 100.5533539, "lat": 13.7742172, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5563991, "lat": 13.7791714 },
+  "metresInside": 644,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "untagged, layer -",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "LOC-BKK-DDM-0062", "name": "Vibhavadi Rangsit Road" }],
+    "end": [{ "road": "LOC-BKK-DDM-0004", "name": "Don Mueang Tollway" }]
+  },
+  "signedDestination": null,
+  "sourceWays": ["way/32046596"],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

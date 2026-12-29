@@ -355,7 +355,7 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 | 9   | Standards          | Current sign and marking manuals                                  | Department of Highways                   |
 | 10  | Review             | Research report; decision on whether v0.5 can start               | All                                      |
 
-**Package 1 was completed on 2026-12-29:** see the [gap list](OSM_GAPS_PROTOTYPE_01.md).
+**Package 1 was completed on 2026-12-29:** see the [gap list](OSM_GAPS_PROTOTYPE_01.md). **Package 2 is proposed and waits for review:** see the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md).
 
 Start 1, 5 and 9 first. 1 unlocks most of the rest, and 5 has the longest wait.
 

@@ -1,0 +1,64 @@
+{
+  "id": "LOC-BKK-DDM-0005",
+  "name": { "en": "Sirat Expressway", "th": "ทางพิเศษศรีรัช" },
+  "kind": "road",
+  "role": "expressway",
+  "classification": ["motorway"],
+  "position": { "lon": 100.5452798, "lat": 13.7619058, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5570118, "lat": 13.7547499 },
+  "metresInside": 1557,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": {
+      "value": "4, 3",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded"
+    },
+    "structure": {
+      "value": "bridge, layer 2; bridge, layer 3",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "boundary", "name": "continues outside the boundary" }],
+    "end": [{ "road": "boundary", "name": "continues outside the boundary" }]
+  },
+  "signedDestination": "Rama IX Road",
+  "sourceWays": [
+    "way/1190119999",
+    "way/25744942",
+    "way/300803500",
+    "way/1025483070",
+    "way/156924987"
+  ],
+  "missing": ["connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

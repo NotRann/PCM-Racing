@@ -26,7 +26,7 @@ From secondary sources (Wikipedia), read in December 2026. Good enough to plan w
 
 ## Candidate boundary
 
-Start with the expressway from Din Daeng to just south of Makkasan Junction, roughly 2.5 km, and the streets its ramps reach. This is a proposal. The exact boundary should follow the ramp connections once they are confirmed, so the edge does not cut an interchange in half.
+Start with the expressway from Din Daeng to just south of Makkasan Junction, roughly 2.5 km, and the streets its ramps reach. An [exact boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md) and a [road and ramp inventory](BANGKOK_PROTOTYPE_01_ROAD_INVENTORY.md) have been proposed and **wait for review**. The edge should be checked again once ramp connections are confirmed.
 
 ## Not known
 
@@ -57,7 +57,8 @@ Until every road passes, the world stays `unverified` and the app says so.
 
 1. Done 2026-12-29: download a dated Overpass extract (`REF-BKK-DDM-0001`).
 2. Done 2026-12-29: run `importOverpassRoads` and [list the gaps](OSM_GAPS_PROTOTYPE_01.md).
-3. Draw the connection diagram for Makkasan and check each movement against a second source.
-4. Ask the Expressway Authority of Thailand (EXAT) whether drawings, chainages or clearances are available.
-5. Confirm marking and sign standards with the Department of Highways.
-6. Record a drive on site: lanes, signs, clearances and sound.
+3. Review the [proposed boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md).
+4. Draw the connection diagram for Makkasan and check each movement against a second source.
+5. Ask the Expressway Authority of Thailand (EXAT) whether drawings, chainages or clearances are available.
+6. Confirm marking and sign standards with the Department of Highways.
+7. Record a drive on site: lanes, signs, clearances and sound.

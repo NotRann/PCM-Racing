@@ -1,0 +1,60 @@
+{
+  "id": "LOC-BKK-DDM-0046",
+  "name": { "en": "Din Daeng Road", "th": "ถนนดินแดง" },
+  "kind": "road",
+  "role": "surface-other",
+  "classification": ["primary"],
+  "position": { "lon": 100.54639, "lat": 13.7637935, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.54954, "lat": 13.7632504 },
+  "metresInside": 374,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "untagged, layer -",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "boundary", "name": "continues outside the boundary" }],
+    "end": [{ "road": "boundary", "name": "continues outside the boundary" }]
+  },
+  "signedDestination": null,
+  "sourceWays": [
+    "way/708699234",
+    "way/300825128",
+    "way/632445157",
+    "way/632445132",
+    "way/1306889184",
+    "way/1055365750"
+  ],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

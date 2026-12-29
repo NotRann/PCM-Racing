@@ -1,0 +1,62 @@
+{
+  "id": "LOC-BKK-DDM-0003",
+  "name": { "en": "Don Mueang Tollway", "th": "ทางยกระดับอุตราภิมุข" },
+  "kind": "road",
+  "role": "expressway",
+  "classification": ["motorway"],
+  "position": { "lon": 100.5568996, "lat": 13.7799, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5523498, "lat": 13.7718365 },
+  "metresInside": 1020,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "bridge, layer 3; untagged, layer -",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "boundary", "name": "continues outside the boundary" }],
+    "end": [
+      { "road": "LOC-BKK-DDM-0001", "name": "Chaloem Mahanakhon Expressway" },
+      { "road": "LOC-BKK-DDM-0060", "name": "Vibhavadi Rangsit Road" }
+    ]
+  },
+  "signedDestination": null,
+  "sourceWays": [
+    "way/1025483086",
+    "way/1185661668",
+    "way/1025536235",
+    "way/32048956",
+    "way/32048961"
+  ],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

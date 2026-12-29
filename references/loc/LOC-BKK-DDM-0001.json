@@ -1,0 +1,71 @@
+{
+  "id": "LOC-BKK-DDM-0001",
+  "name": { "en": "Chaloem Mahanakhon Expressway", "th": "ทางพิเศษเฉลิมมหานคร" },
+  "kind": "road",
+  "role": "expressway",
+  "classification": ["motorway"],
+  "position": { "lon": 100.5523498, "lat": 13.7718365, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5480532, "lat": 13.7527789 },
+  "metresInside": 2462,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "untagged, layer -; bridge, layer 2",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [
+      { "road": "LOC-BKK-DDM-0003", "name": "Don Mueang Tollway" },
+      { "road": "LOC-BKK-DDM-0060", "name": "Vibhavadi Rangsit Road" }
+    ],
+    "end": [{ "road": "boundary", "name": "continues outside the boundary" }]
+  },
+  "signedDestination": "Rama IX Rd;Chaeng Watthana|Sukhumvit|Bang Na;Dao Khanong|Bang Na;Dao Khanong",
+  "sourceWays": [
+    "way/1009650593",
+    "way/156936796",
+    "way/156936795",
+    "way/25746746",
+    "way/1385616805",
+    "way/1365782978",
+    "way/1365782977",
+    "way/1025483068",
+    "way/32047890",
+    "way/1190126024",
+    "way/1180391648",
+    "way/783361890",
+    "way/783361891",
+    "way/300803443"
+  ],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": ["way/32047890: lanes=3, destination:lanes lists 4"],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

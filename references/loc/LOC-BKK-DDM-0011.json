@@ -1,0 +1,56 @@
+{
+  "id": "LOC-BKK-DDM-0011",
+  "name": { "en": null, "th": null },
+  "kind": "ramp",
+  "role": "ramp",
+  "classification": ["motorway_link"],
+  "position": { "lon": 100.5495382, "lat": 13.7666675, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5482929, "lat": 13.7638629 },
+  "metresInside": 340,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "untagged, layer -; bridge, layer 2",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "LOC-BKK-DDM-0001", "name": "Chaloem Mahanakhon Expressway" }],
+    "end": [
+      { "road": "LOC-BKK-DDM-0008", "name": "unnamed ramp" },
+      { "road": "LOC-BKK-DDM-0012", "name": "unnamed ramp" }
+    ]
+  },
+  "signedDestination": "Rama IX Road;Chaeng Watthana",
+  "sourceWays": ["way/32047908", "way/25746423"],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

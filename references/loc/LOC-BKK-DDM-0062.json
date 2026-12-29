@@ -1,0 +1,68 @@
+{
+  "id": "LOC-BKK-DDM-0062",
+  "name": { "en": "Vibhavadi Rangsit Road", "th": "ถนนวิภาวดีรังสิต" },
+  "kind": "road",
+  "role": "surface-reached",
+  "classification": ["secondary", "trunk"],
+  "position": { "lon": 100.5475351, "lat": 13.7641245, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5566651, "lat": 13.7799 },
+  "metresInside": 2009,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "untagged, layer -",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "LOC-BKK-DDM-0046", "name": "Din Daeng Road" }],
+    "end": [{ "road": "boundary", "name": "continues outside the boundary" }]
+  },
+  "signedDestination": null,
+  "sourceWays": [
+    "way/32045132",
+    "way/1534151890",
+    "way/32008424",
+    "way/699302087",
+    "way/708699233",
+    "way/1177257253",
+    "way/708699232",
+    "way/1185653282",
+    "way/1185653283",
+    "way/1534151887",
+    "way/300825134",
+    "way/1177258910",
+    "way/1177258909",
+    "way/708699231"
+  ],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "LOC-BKK-DDM-0032",
+  "name": { "en": null, "th": null },
+  "kind": "road",
+  "role": "surface-other",
+  "classification": ["primary_link"],
+  "position": { "lon": 100.5477252, "lat": 13.7641359, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5476548, "lat": 13.763934 },
+  "metresInside": 30,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": {
+      "value": "1",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded"
+    },
+    "structure": {
+      "value": "untagged, layer -",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "LOC-BKK-DDM-0046", "name": "Din Daeng Road" }],
+    "end": [{ "road": "LOC-BKK-DDM-0029", "name": "unnamed road" }]
+  },
+  "signedDestination": null,
+  "sourceWays": ["way/179101370"],
+  "missing": ["connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "LOC-BKK-DDM-0050",
+  "name": { "en": "Din Daeng Tatmai Road", "th": "ถนนดินแดงตัดใหม่" },
+  "kind": "road",
+  "role": "surface-other",
+  "classification": ["tertiary"],
+  "position": { "lon": 100.5481858, "lat": 13.763668, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.545385, "lat": 13.7568514 },
+  "metresInside": 914,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "untagged, layer -; bridge, layer 1",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [
+      { "road": "LOC-BKK-DDM-0048", "name": "Din Daeng Road" },
+      { "road": "LOC-BKK-DDM-0059", "name": "Vibhavadi Rangsit Road" }
+    ],
+    "end": [{ "road": "LOC-BKK-DDM-0042", "name": "Chaturathit Road" }]
+  },
+  "signedDestination": null,
+  "sourceWays": ["way/627094466", "way/627094465", "way/300825135", "way/156936804"],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

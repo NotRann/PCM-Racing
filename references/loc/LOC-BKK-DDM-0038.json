@@ -1,0 +1,53 @@
+{
+  "id": "LOC-BKK-DDM-0038",
+  "name": { "en": null, "th": null },
+  "kind": "road",
+  "role": "surface-other",
+  "classification": ["secondary_link"],
+  "position": { "lon": 100.549365, "lat": 13.7559701, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5495613, "lat": 13.7564206 },
+  "metresInside": 114,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "bridge, layer 1",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [{ "road": "LOC-BKK-DDM-0045", "name": "Chaturathit Road" }],
+    "end": [{ "road": "LOC-BKK-DDM-0042", "name": "Chaturathit Road" }]
+  },
+  "signedDestination": null,
+  "sourceWays": ["way/156924975"],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": [],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}
