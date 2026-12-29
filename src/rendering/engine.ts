@@ -1,22 +1,32 @@
 import {
-  AgXToneMapping,
+  ACESFilmicToneMapping,
   GPUTimer,
   PCFShadowMap,
   PerspectiveCamera,
+  RenderPipeline,
   RenderTarget,
   Scene,
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { pass } from 'three/tsl';
 import type { CameraView } from '../camera/rigs';
 import type { Vec3 } from '../core/math';
 import type { VehicleState } from '../physics/types';
+import type { TrafficVehicle } from '../traffic/simulation';
 import type { VehicleSpec } from '../vehicles/spec';
+import type { WorldManifest } from '../world/worldFormat';
+import { assumption } from '../world/data/assumptions/assumption-registry';
 import { FloatingOrigin } from './floatingOrigin';
 import { createWorldMaterials, type WorldMaterials } from './materials';
 import { SectorRenderer } from './sectorRenderer';
+import { PropLibrary } from './props';
+import { QUALITY, type QualityLevel, type QualitySettings } from './quality';
+import { Rain } from './rain';
 import { SkyLighting } from './skyLighting';
-import { VehicleProxy } from './vehicleProxy';
+import { TrafficRenderer } from './trafficRenderer';
+import { createVehicleVisual, type VehicleSignals, type VehicleVisual } from './vehicleVisual';
 
 export interface RenderStats {
   backend: 'WebGPU' | 'WebGL 2';
@@ -35,19 +45,46 @@ export interface RenderEngineOptions {
   /** Skip WebGPU even when available. */
   forceWebGL: boolean;
   gpuTiming: boolean;
+  quality: QualityLevel;
+  /** Folder of the vehicle models, ending in a slash. */
+  baseUrl: string;
   /** Called when the GPU device or context is lost and rendering cannot continue. */
   onDeviceLost?: (reason: string) => void;
+}
+
+/** One frame as the game wants it shown. */
+export interface FrameInput {
+  view: CameraView;
+  /** The player's vehicle, or null before one is chosen. */
+  vehicle: { state: VehicleState; signals: VehicleSignals; inside: boolean } | null;
+  traffic: Iterable<TrafficVehicle>;
+  sun: Vec3;
+  cloud: number;
+  rain: number;
+  wetness: number;
+  visibility: number;
+  /** True below a deck, where the eye opens up. */
+  covered: boolean;
+  dt: number;
 }
 
 /** Owns every three.js object. The rest of the game talks to it in world coordinates. */
 export class RenderEngine {
   readonly sectors: SectorRenderer;
   private readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(60, 1, 0.2, 12000);
+  private readonly camera = new PerspectiveCamera(60, 1, 0.06, 12000);
   private readonly origin = new FloatingOrigin();
   private readonly materials: WorldMaterials;
   private readonly lighting: SkyLighting;
-  private readonly vehicles = new Map<string, VehicleProxy>();
+  private readonly library: PropLibrary;
+  private readonly traffic: TrafficRenderer;
+  private readonly rain: Rain;
+  private readonly pipeline: RenderPipeline | null;
+  private readonly quality: QualitySettings;
+  private readonly baseUrl: string;
+  private vehicle: VehicleVisual | null = null;
+  private vehicleRequest = 0;
+  private exposure = 1;
   private readonly timer: GPUTimer | null;
   private timerBusy = false;
   private gpuFrameMs: number | null = null;
@@ -55,19 +92,39 @@ export class RenderEngine {
 
   private constructor(
     private readonly renderer: WebGPURenderer,
-    gpuTiming: boolean,
+    options: RenderEngineOptions,
+    manifest: WorldManifest,
   ) {
-    this.materials = createWorldMaterials(Math.min(8, renderer.getMaxAnisotropy()));
-    this.sectors = new SectorRenderer(this.scene, this.materials, this.origin);
-    this.lighting = new SkyLighting(this.scene, renderer);
-    this.timer = gpuTiming ? new GPUTimer(renderer) : null;
+    this.quality = QUALITY[options.quality];
+    this.baseUrl = options.baseUrl;
+    this.materials = createWorldMaterials({
+      anisotropy: Math.min(this.quality.anisotropy, renderer.getMaxAnisotropy()),
+      testGround: manifest.geographicStatus === 'synthetic',
+      wallTextureSize: this.quality.wallTexture,
+      lampSpacing: assumption('ASM-024').value,
+      jointSpacing: assumption('ASM-014').value,
+    });
+    const { uniforms } = this.materials;
+    this.library = new PropLibrary(uniforms, manifest.signs ?? []);
+    this.sectors = new SectorRenderer(
+      this.scene, this.materials, this.origin, this.library, this.quality.detail,
+    ); // prettier-ignore
+    this.lighting = new SkyLighting(this.scene, renderer, this.quality);
+    this.traffic = new TrafficRenderer(this.scene, uniforms);
+    this.rain = new Rain(this.scene);
+    this.timer = options.gpuTiming ? new GPUTimer(renderer) : null;
+    this.pipeline = this.quality.bloom ? this.createPipeline() : null;
   }
 
   /** Rejects when neither WebGPU nor WebGL 2 can be initialised. */
-  static async create(canvas: HTMLCanvasElement, options: RenderEngineOptions) {
+  static async create(
+    canvas: HTMLCanvasElement,
+    options: RenderEngineOptions,
+    manifest: WorldManifest,
+  ) {
     const renderer = new WebGPURenderer({
       canvas,
-      antialias: true,
+      antialias: QUALITY[options.quality].antialias,
       forceWebGL: options.forceWebGL,
       // Spreads depth precision evenly; needed to see both a dashboard and a distant skyline.
       reversedDepthBuffer: true,
@@ -83,52 +140,74 @@ export class RenderEngine {
         if (info.reason !== 'destroyed') report(info.message || 'The graphics device was lost');
       };
     }
-    renderer.toneMapping = AgXToneMapping;
+    renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
-    return new RenderEngine(renderer, options.gpuTiming);
+    return new RenderEngine(renderer, options, manifest);
   }
 
-  setSun(direction: Vec3): void {
-    this.lighting.setSun(direction);
+  private createPipeline(): RenderPipeline {
+    const scene = pass(this.scene, this.camera, { samples: this.quality.antialias ? 4 : 0 });
+    const colour = scene.getTextureNode('output');
+    const glow = bloom(colour, 0.16, 0.45, 1.1);
+    return new RenderPipeline(this.renderer, colour.add(glow));
   }
 
-  addVehicle(id: string, spec: VehicleSpec): void {
-    const proxy = new VehicleProxy(spec);
-    this.vehicles.set(id, proxy);
-    this.scene.add(proxy.root);
+  /** Loads and shows the player's vehicle; the old one stays until the new one is ready. */
+  async setVehicle(spec: VehicleSpec): Promise<void> {
+    const request = ++this.vehicleRequest;
+    const visual = await createVehicleVisual(spec, this.materials.uniforms, this.baseUrl);
+    if (request !== this.vehicleRequest) {
+      visual.dispose();
+      return;
+    }
+    this.vehicle?.dispose();
+    this.vehicle = visual;
+    this.scene.add(visual.root);
   }
 
-  removeVehicle(id: string): void {
-    this.vehicles.get(id)?.dispose();
-    this.vehicles.delete(id);
+  get vehicleHasInterior(): boolean {
+    return this.vehicle?.hasInterior ?? false;
   }
 
   resize(width: number, height: number, pixelRatio: number): void {
     if (width === 0 || height === 0) return;
-    this.renderer.setPixelRatio(Math.min(pixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(pixelRatio, this.quality.pixelRatio));
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
   }
 
-  /** `hiddenVehicle` is the one the camera sits inside, if any. */
-  render(
-    view: CameraView,
-    vehicleStates: ReadonlyMap<string, VehicleState>,
-    hiddenVehicle: string | null,
-  ): void {
+  render(input: FrameInput): void {
+    const { view, vehicle } = input;
     if (this.origin.follow(view.position)) this.sectors.reposition();
-    for (const [id, state] of vehicleStates) {
-      const proxy = this.vehicles.get(id);
-      if (!proxy) continue;
-      proxy.update(state, this.origin);
-      proxy.root.visible = id !== hiddenVehicle;
+    this.lighting.setSky(input.sun, input.cloud, input.visibility);
+    const { uniforms } = this.materials;
+    const dark = Math.max(this.lighting.darkness, input.rain > 0.3 ? 0.25 : 0);
+    uniforms.night.value = dark;
+    uniforms.wetness.value = input.wetness;
+    uniforms.originX.value = this.origin.x;
+    uniforms.originZ.value = this.origin.z;
+    this.sectors.updateDetail(view.position.x, view.position.z);
+    this.traffic.update(input.traffic, this.origin, dark > 0.15);
+    this.rain.update(input.covered ? 0 : input.rain);
+    if (this.vehicle) {
+      this.vehicle.root.visible = vehicle !== null;
+      if (vehicle) {
+        // Without an interior the body would only be in the way of the driver's view.
+        if (vehicle.inside && !this.vehicle.hasInterior) this.vehicle.root.visible = false;
+        this.vehicle.update(vehicle.state, vehicle.signals, this.origin, vehicle.inside);
+      }
     }
+    // The eye adapts within a second or two.
+    const wanted = this.lighting.exposure * (input.covered ? 1.3 : 1);
+    this.exposure += (wanted - this.exposure) * (1 - Math.exp(-input.dt / 0.9));
+    this.renderer.toneMappingExposure = this.exposure;
     this.camera.position.set(...this.origin.toRender(view.position));
     this.focus.set(...this.origin.toRender(view.target));
     this.camera.lookAt(this.focus);
+    if (view.roll) this.camera.rotateZ(-view.roll);
     if (this.camera.fov !== view.fov) {
       this.camera.fov = view.fov;
       this.camera.updateProjectionMatrix();
@@ -137,7 +216,8 @@ export class RenderEngine {
 
     const timing = this.timer !== null && !this.timerBusy;
     if (timing) this.timer.begin();
-    this.renderer.render(this.scene, this.camera);
+    if (this.pipeline) this.pipeline.render();
+    else this.renderer.render(this.scene, this.camera);
     if (timing) {
       this.timerBusy = true;
       this.timer
@@ -188,8 +268,13 @@ export class RenderEngine {
   }
 
   dispose(): void {
-    [...this.vehicles.keys()].forEach((id) => this.removeVehicle(id));
+    this.vehicleRequest++;
+    this.vehicle?.dispose();
+    this.pipeline?.dispose();
+    this.traffic.dispose();
+    this.rain.dispose();
     this.sectors.dispose();
+    this.library.dispose();
     this.lighting.dispose();
     this.materials.dispose();
     this.renderer.dispose();

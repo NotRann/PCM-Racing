@@ -1,0 +1,423 @@
+import { WEATHER_KINDS } from '../environment/weather';
+import type { GameSettings } from '../gameplay/settings';
+import type { WorldEvidence } from '../world/data/assumptions/world-evidence';
+import type { WorldManifest } from '../world/worldFormat';
+import type { VehicleSpec } from '../vehicles/spec';
+import { h } from './dom';
+
+export interface GameUiActions {
+  start(): void;
+  resume(): void;
+  menu(): void;
+  change(settings: Partial<GameSettings>): void;
+  /** Reloads the page, for settings that need new graphics resources. */
+  reload(): void;
+}
+
+type Screen = 'main' | 'pause' | 'settings' | 'data' | 'credits' | null;
+
+const PAINTS: [name: string, color: string][] = [
+  ['Garnet', '#8d1016'],
+  ['Pearl', '#d9d7d0'],
+  ['Graphite', '#2b2e31'],
+  ['River blue', '#123a6b'],
+  ['Jade', '#0f5a48'],
+  ['Mango', '#c98a0c'],
+];
+const STATUS_TEXT: Record<string, string> = {
+  VERIFIED: 'Verified',
+  HIGH_CONFIDENCE: 'High confidence',
+  ESTIMATED: 'Estimated',
+  ASSUMED: 'Assumed',
+  PLACEHOLDER: 'Placeholder',
+  UNKNOWN: 'Unknown',
+};
+const clock = (hours: number) => {
+  const m = Math.round(hours * 60) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
+
+/** Menus. Every screen is ordinary HTML, so it works with a keyboard and a screen reader. */
+export class GameUi {
+  readonly root = h('div', { class: 'game-ui' });
+  private readonly layer = h('div', { class: 'screen', hidden: true });
+  private screen: Screen = null;
+  private back: Screen = 'main';
+
+  constructor(
+    parent: HTMLElement,
+    private readonly manifest: WorldManifest,
+    private readonly evidence: WorldEvidence | null,
+    private readonly vehicles: VehicleSpec[],
+    private settings: GameSettings,
+    private readonly actions: GameUiActions,
+  ) {
+    this.root.append(this.layer);
+    parent.append(this.root);
+  }
+
+  get open(): Screen {
+    return this.screen;
+  }
+
+  sync(settings: GameSettings): void {
+    this.settings = settings;
+  }
+
+  show(screen: Screen): void {
+    this.screen = screen;
+    this.layer.hidden = screen === null;
+    if (screen === null) {
+      this.layer.replaceChildren();
+      return;
+    }
+    if (screen === 'main' || screen === 'pause') this.back = screen;
+    const content = {
+      main: () => this.main(),
+      pause: () => this.pause(),
+      settings: () => this.settingsScreen(),
+      data: () => this.data(),
+      credits: () => this.credits(),
+    }[screen]();
+    this.layer.className = `screen screen-${screen}`;
+    this.layer.replaceChildren(content);
+    this.layer.querySelector<HTMLElement>('[data-first]')?.focus();
+  }
+
+  private set(change: Partial<GameSettings>): void {
+    this.settings = { ...this.settings, ...change };
+    this.actions.change(change);
+  }
+
+  private button(text: string, onClick: () => void, extra: Record<string, unknown> = {}) {
+    return h('button', { type: 'button', onclick: onClick, ...extra }, text);
+  }
+
+  /** A row of radio buttons that looks like one control. */
+  private choice<T extends string>(
+    label: string,
+    options: [T, string][],
+    value: T,
+    onPick: (v: T) => void,
+  ): HTMLElement {
+    const name = `c-${label.replace(/\W/g, '')}`;
+    return h(
+      'fieldset',
+      { class: 'choice' },
+      h('legend', {}, label),
+      h(
+        'div',
+        {},
+        ...options.map(([v, text]) =>
+          h(
+            'label',
+            {},
+            h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }),
+            h('span', {}, text),
+          ),
+        ),
+      ),
+    ); // prettier-ignore
+  }
+
+  private slider(
+    label: string,
+    range: { min: number; max: number; step: number; value: number },
+    text: (v: number) => string,
+    onInput: (v: number) => void,
+  ): HTMLElement {
+    const out = h('output', {}, text(range.value));
+    const input = h('input', {
+      type: 'range',
+      min: String(range.min),
+      max: String(range.max),
+      step: String(range.step),
+      oninput: () => {
+        out.textContent = text(Number(input.value));
+        onInput(Number(input.value));
+      },
+    });
+    input.value = String(range.value);
+    return h('label', { class: 'slider' }, h('span', {}, label), input, out);
+  }
+
+  private main(): HTMLElement {
+    const s = this.settings;
+    const { spawns } = this.manifest;
+    const chosen = spawns.some((p) => p.name === s.start) ? s.start : spawns[0].name;
+    return h(
+      'main',
+      { class: 'menu' },
+      h('h1', {}, 'PCM Racing'),
+      h('p', { class: 'place' }, 'Bangkok, Din Daeng to Makkasan'),
+      this.button('Start driving', this.actions.start, { class: 'primary', 'data-first': '' }),
+      this.choice(
+        'Start point',
+        spawns.slice(0, 4).map((p) => [p.name, p.name]),
+        chosen,
+        (start) => this.set({ start }),
+      ),
+      this.choice(
+        'Vehicle',
+        this.vehicles.map((v) => [v.id, v.name]),
+        s.vehicle,
+        (vehicle) => this.set({ vehicle }),
+      ),
+      this.paints(),
+      this.conditions(),
+      h(
+        'nav',
+        {},
+        this.button('Settings', () => this.show('settings')),
+        this.button('What is real here?', () => this.show('data')),
+        this.button('Credits', () => this.show('credits')),
+      ),
+    );
+  }
+
+  private paints(): HTMLElement {
+    return h(
+      'fieldset',
+      { class: 'choice paints' },
+      h('legend', {}, 'Paint'),
+      h(
+        'div',
+        {},
+        ...PAINTS.map(([name, color]) =>
+          h(
+            'label',
+            { title: name },
+            h('input', {
+              type: 'radio',
+              name: 'paint',
+              value: color,
+              checked: color === this.settings.paint,
+              'aria-label': name,
+              onchange: () => this.set({ paint: color }),
+            }),
+            h('span', { style: `--paint:${color}` }),
+          ),
+        ),
+      ),
+    );
+  }
+
+  private conditions(): HTMLElement {
+    const s = this.settings;
+    const names = { clear: 'Clear', cloudy: 'Cloudy', overcast: 'Overcast', rain: 'Rain' };
+    return h(
+      'div',
+      { class: 'conditions' },
+      this.slider(
+        'Time of day',
+        { min: 0, max: 23.75, step: 0.25, value: s.hours },
+        clock,
+        (hours) => this.set({ hours }),
+      ),
+      this.choice(
+        'Weather',
+        WEATHER_KINDS.map((k) => [k, names[k]]),
+        s.weather,
+        (weather) => this.set({ weather }),
+      ),
+    );
+  }
+
+  private pause(): HTMLElement {
+    return h(
+      'main',
+      { class: 'menu' },
+      h('h1', {}, 'Paused'),
+      this.button('Continue', this.actions.resume, { class: 'primary', 'data-first': '' }),
+      this.conditions(),
+      h(
+        'nav',
+        {},
+        this.button('Settings', () => this.show('settings')),
+        this.button('What is real here?', () => this.show('data')),
+        this.button('Main menu', this.actions.menu),
+      ),
+    );
+  }
+
+  private settingsScreen(): HTMLElement {
+    const s = this.settings;
+    const restart = h(
+      'p',
+      { class: 'hint', hidden: true },
+      'The new graphics quality needs a reload. ',
+      this.button('Reload now', this.actions.reload),
+    );
+    return h(
+      'main',
+      { class: 'menu wide' },
+      h('h1', {}, 'Settings'),
+      this.choice(
+        'Graphics quality',
+        [
+          ['auto', 'Automatic'],
+          ['low', 'Low'],
+          ['medium', 'Medium'],
+          ['high', 'High'],
+        ],
+        s.quality,
+        (quality) => {
+          this.set({ quality });
+          restart.hidden = false;
+        },
+      ),
+      restart,
+      this.choice(
+        'Traffic',
+        [
+          ['none', 'None'],
+          ['light', 'Light'],
+          ['normal', 'Normal'],
+          ['dense', 'Dense'],
+        ],
+        s.traffic,
+        (traffic) => this.set({ traffic }),
+      ),
+      this.choice(
+        'Gearbox',
+        [
+          ['automatic', 'Automatic'],
+          ['manual', 'Manual (Z down, X up)'],
+        ],
+        s.gearbox,
+        (gearbox) => this.set({ gearbox }),
+      ),
+      this.slider(
+        'Sound',
+        { min: 0, max: 1, step: 0.05, value: s.volume },
+        (v) => `${Math.round(v * 100)} %`,
+        (volume) => this.set({ volume }),
+      ),
+      this.slider(
+        'Looking around',
+        { min: 0.2, max: 3, step: 0.1, value: s.look },
+        (v) => `${v.toFixed(1)}×`,
+        (look) => this.set({ look }),
+      ),
+      this.slider(
+        'Length of a day',
+        { min: 0, max: 60, step: 2, value: s.dayMinutes },
+        (v) => (v === 0 ? 'clock stands still' : `${v} min`),
+        (dayMinutes) => this.set({ dayMinutes }),
+      ),
+      h(
+        'label',
+        { class: 'check' },
+        h('input', {
+          type: 'checkbox',
+          checked: s.developer,
+          onchange: (e: Event) => this.set({ developer: (e.target as HTMLInputElement).checked }),
+        }),
+        'Developer overlay (H)',
+      ),
+      this.keys(),
+      this.button('Back', () => this.show(this.back), { class: 'primary', 'data-first': '' }),
+    );
+  }
+
+  private keys(): HTMLElement {
+    const rows: [string, string][] = [
+      ['W S A D, arrows', 'Throttle, brake, steer'],
+      ['Space', 'Handbrake'],
+      ['C', 'Camera: chase, cockpit, bonnet'],
+      ['Mouse drag, wheel', 'Look around, distance'],
+      ['Q  E', 'Indicators'],
+      ['L', 'Headlights'],
+      ['R', 'Back onto the road'],
+      ['T', 'Change direction at a closed end'],
+      ['Esc, P', 'Pause'],
+    ];
+    return h(
+      'details',
+      {},
+      h('summary', {}, 'Keys'),
+      h('dl', { class: 'key-list' }, ...rows.flatMap(([k, t]) => [h('dt', {}, k), h('dd', {}, t)])),
+      h('p', {}, 'A controller with the standard layout works too: triggers, left stick, Y for the camera.'), // prettier-ignore
+    );
+  }
+
+  private data(): HTMLElement {
+    const e = this.evidence;
+    const drivable = e?.roads.filter((r) => r.use === 'drivable') ?? [];
+    const badge = (status: string) =>
+      h('span', { class: `status status-${status.toLowerCase()}` }, STATUS_TEXT[status]);
+    return h(
+      'main',
+      { class: 'menu wide' },
+      h('h1', {}, 'What is real here?'),
+      h('p', {}, this.manifest.notice),
+      h(
+        'p',
+        {},
+        'Nothing here was surveyed. Red and white barriers mark where the game ends or a connection was never confirmed; they are not real closures.',
+      ),
+      drivable.length > 0 &&
+        h(
+          'div',
+          { class: 'scroll', tabindex: '0' },
+          h(
+            'table',
+            {},
+            h('thead', {}, h('tr', {}, ...['Road', 'Lanes', 'Line', 'Height'].map((t) => h('th', { scope: 'col' }, t)))), // prettier-ignore
+            h(
+              'tbody',
+              {},
+              ...drivable.map((r) =>
+                h(
+                  'tr',
+                  {},
+                  h('th', { scope: 'row' }, `${r.name} (${r.id.slice(-4)})`),
+                  h(
+                    'td',
+                    {},
+                    `${[...new Set(r.stretches.map((x) => x.lanes.value))].join(', ')} `,
+                    badge(r.stretches[0].lanes.status),
+                  ),
+                  h('td', {}, badge(r.line.status)),
+                  h('td', {}, badge(r.height.status)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      e &&
+        h(
+          'details',
+          {},
+          h('summary', {}, `All ${e.assumptions.length} assumptions`),
+          h(
+            'ul',
+            { class: 'assumptions' },
+            ...e.assumptions.map(
+              (a) =>
+              h('li', {}, h('strong', {}, `${a.name}: ${a.value} ${a.unit}`), badge(a.status), h('br'), a.uncertainty), // prettier-ignore
+            ),
+          ),
+        ),
+      this.button('Back', () => this.show(this.back), { class: 'primary', 'data-first': '' }),
+    );
+  }
+
+  private credits(): HTMLElement {
+    return h(
+      'main',
+      { class: 'menu wide' },
+      h('h1', {}, 'Credits'),
+      h('p', {}, 'Map data ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, '© OpenStreetMap contributors'), ', ODbL 1.0.'), // prettier-ignore
+      h(
+        'p',
+        {},
+        'Concept coupé: “Car Concept” © 2024 Darmstadt Graphics Group GmbH, by Eric Chadwick, ',
+        h('a', { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener' }, 'CC BY 4.0'),
+        '. Changed: logos removed, parts joined and simplified.',
+      ), // prettier-ignore
+      h('p', {}, 'Drawn with three.js. Buildings, vehicles in traffic, surfaces, signs and sounds are generated by the game. Shops, posters and liveries are invented.'), // prettier-ignore
+      this.button('Back', () => this.show(this.back), { class: 'primary', 'data-first': '' }),
+    );
+  }
+}

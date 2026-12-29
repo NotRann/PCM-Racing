@@ -31,6 +31,10 @@ export interface VehicleControls {
   /** -1 full left, +1 full right. */
   steer: number;
   selector: 'drive' | 'neutral' | 'reverse';
+  /** Set when the driver changes gear by hand; otherwise the gearbox does. */
+  manual?: boolean;
+  /** One gear up or down, for a single step. */
+  shift?: -1 | 0 | 1;
 }
 
 export interface VehiclePose {
@@ -61,6 +65,52 @@ export interface VehicleState extends VehiclePose {
   waitingForWorld: boolean;
   surface: SurfaceKind | null;
   roadId: string | null;
+  /** Front-left, front-right, rear-left, rear-right. Only from models that simulate wheels. */
+  wheels?: WheelState[];
+  /** Speed lost in the latest collision, m/s; 0 without contact. */
+  impact?: number;
+  /** Speed across the heading, positive to the right, m/s. */
+  lateralSpeed?: number;
+}
+
+export interface WheelState {
+  /** Radians turned since the start. */
+  rotation: number;
+  /** Upward movement of the wheel relative to the body, m. */
+  travel: number;
+  /** 0 rolling, 1 at the grip limit, more when sliding. */
+  slip: number;
+}
+
+/** A barrier in the way of a vehicle: a line on the ground with a thickness. */
+export interface WallSegment {
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+  y: number;
+  half: number;
+}
+
+/** Another vehicle, seen as a moving box. */
+export interface Obstacle {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  heading: number;
+  halfLength: number;
+  halfWidth: number;
+  /** Speed along its heading, m/s. */
+  speed: number;
+  mass: number;
+}
+
+export interface CollisionQuery {
+  walls(x: number, z: number, y: number, reach: number): readonly WallSegment[];
+  obstacles(x: number, z: number, y: number, reach: number): readonly Obstacle[];
+  /** Tells the owner of an obstacle that it was hit, with the speed it gained. */
+  push(id: string, dvx: number, dvz: number): void;
 }
 
 /**

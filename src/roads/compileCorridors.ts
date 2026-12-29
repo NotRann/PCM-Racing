@@ -103,9 +103,16 @@ export function corridorBarriers(c: Corridor, use: RoadUse): BarrierRange[] {
   const besides = [c.besideStart, c.besideEnd].filter((o) => o !== null);
   const span = (o: { from: number; to: number }): [number, number] => [o.from, o.to];
   return [
-    ...outsideOf(length, c.openings.map(span)).map(range('left')),
+    // The edge jumps where lanes are handed over; the parapet must not follow it across the road.
+    ...outsideOf(
+      length,
+      c.openings.map((o): [number, number] => [o.from - 0.1, o.to + 0.1]),
+    ).map(range('left')),
     // A closed mouth keeps its shape and gets movable barriers, on the open road's side.
-    ...c.openings.filter((o) => o.closed && use === 'drivable').map(span).map(range('left', 'works')),
+    ...c.openings
+      .filter((o) => o.closed && use === 'drivable')
+      .map(span)
+      .map(range('left', 'works')),
     ...outsideOf(length, besides.map(span)).map(range('right')),
   ];
 }
@@ -155,8 +162,7 @@ function corridorLines(c: Corridor, stations: number[]): Line[] {
     (b) => b[n] - 0.08,
     () => true,
   );
-  const nearJoint = (s: number) =>
-    c.openings.some((o) => s > o.from - 170 && s < o.to + 170);
+  const nearJoint = (s: number) => c.openings.some((o) => s > o.from - 170 && s < o.to + 170);
   for (let i = 1; i < n; i++) {
     run(
       (s) => (i >= 3 && nearJoint(s) ? 'wide-white' : 'dashed-white'),
@@ -200,7 +206,12 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
       ]),
     ].filter((s) => s > 0.2 && s < curve.length - 0.2);
     const frames = sampleFrames(curve, joints, structure ? 5 : 12);
-    const lines = markings ? corridorLines(c, frames.map((f) => f.s)) : [];
+    const lines = markings
+      ? corridorLines(
+          c,
+          frames.map((f) => f.s),
+        )
+      : [];
     const barriers = structure ? corridorBarriers(c, use) : [];
     const cuts = [0, ...sectorCrossings(curve), curve.length];
     for (let i = 1; i < cuts.length; i++) {
@@ -360,7 +371,8 @@ export function crossings(list: Corridor[], cell = 2.5): Conflict[] {
         for (const t of [0, b.curve.length]) {
           const p = a.curve.sample(s).position;
           const q = b.curve.sample(t).position;
-          if (Math.hypot(p.x - q.x, p.z - q.z) < 25 && Math.abs(p.y - q.y) < 1.5) link(a.id, b.id, p);
+          if (Math.hypot(p.x - q.x, p.z - q.z) < 25 && Math.abs(p.y - q.y) < 1.5)
+            link(a.id, b.id, p);
         }
       }
     }
@@ -386,4 +398,3 @@ export function crossings(list: Corridor[], cell = 2.5): Conflict[] {
   }
   return [...worst.values()].sort((a, b) => a.separation - b.separation);
 }
-

@@ -22,7 +22,7 @@ import {
 import { parseManifest, parseSectorTile, type SectorTile } from '../../src/world/worldFormat';
 
 const tile = (id: string): SectorTile => ({
-  formatVersion: 1,
+  formatVersion: 2,
   id,
   groundElevation: 0,
   roads: [],
@@ -264,7 +264,7 @@ describe('SectorStreamer', () => {
 describe('world files', () => {
   afterEach(() => vi.unstubAllGlobals());
   const manifest = {
-    formatVersion: 1,
+    formatVersion: 2,
     worldId: 't',
     title: 't',
     geographicStatus: 'synthetic',

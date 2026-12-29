@@ -10,7 +10,7 @@ import type {
   VehicleState,
 } from './types';
 
-const SURFACE_GRIP: Record<SurfaceKind, { dry: number; wet: number }> = {
+export const SURFACE_GRIP: Record<SurfaceKind, { dry: number; wet: number }> = {
   asphalt: { dry: 1, wet: 0.72 },
   concrete: { dry: 0.96, wet: 0.68 },
   ground: { dry: 0.55, wet: 0.35 },

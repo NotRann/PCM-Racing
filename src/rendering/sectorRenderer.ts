@@ -15,12 +15,15 @@ import { SECTOR_SIZE, parseSectorId, sectorOrigin, type SectorId } from '../worl
 import type { SectorConsumer } from '../world/sectorStreamer';
 import type { SectorTile } from '../world/worldFormat';
 import type { FloatingOrigin } from './floatingOrigin';
+import { areaGeometry, buildingGeometry } from './cityMesh';
 import type { WorldMaterials } from './materials';
+import type { PropLibrary, PropMeshes } from './props';
 
 interface RenderedSector {
   root: Group;
   geometries: BufferGeometry[];
   origin: { x: number; z: number };
+  props: PropMeshes['meshes'];
 }
 
 /** Distance from the sector centre at which reduced geometry takes over. */
@@ -28,8 +31,8 @@ const REDUCED_DETAIL_DISTANCE = 850;
 const HYSTERESIS = 0.08;
 
 /**
- * Turns active sector tiles into GPU meshes. Geometry is merged per material, so a sector costs at
- * most four draw calls whatever it contains.
+ * Turns active sector tiles into GPU meshes. Geometry is merged per material and street
+ * furniture is instanced, so the number of draw calls hardly depends on what a sector contains.
  */
 export class SectorRenderer implements SectorConsumer {
   private readonly sectors = new Map<SectorId, RenderedSector>();
@@ -42,6 +45,9 @@ export class SectorRenderer implements SectorConsumer {
     private readonly scene: Scene,
     private readonly materials: WorldMaterials,
     private readonly origin: FloatingOrigin,
+    private readonly library: PropLibrary,
+    /** Scales the distance at which small things appear. */
+    private readonly detail: number,
   ) {
     this.groundGeometry = createGroundGeometry();
     this.boundaryGeometry = createBoundaryGeometry();
@@ -81,12 +87,32 @@ export class SectorRenderer implements SectorConsumer {
       root.add(lod);
     }
 
+    let props: PropMeshes['meshes'] = [];
+    if (tile.scenery) {
+      const s = tile.scenery;
+      const add = (geometry: BufferGeometry | null, material: Material, shadow: boolean) => {
+        if (!geometry) return;
+        geometries.push(geometry);
+        const mesh = new Mesh(geometry, material);
+        mesh.castShadow = shadow;
+        mesh.receiveShadow = true;
+        root.add(mesh);
+      };
+      add(buildingGeometry(s.buildings, tile.groundElevation), this.materials.wall, true);
+      for (const kind of ['green', 'bare', 'track', 'water'] as const) {
+        add(areaGeometry(s.areas, kind, tile.groundElevation), this.materials[kind], false);
+      }
+      const furniture = this.library.populate(s, tile.groundElevation, root);
+      props = furniture.meshes;
+      geometries.push(...furniture.geometries);
+    }
+
     const boundary = new LineSegments(this.boundaryGeometry, this.boundaryMaterial);
     boundary.name = 'boundary';
     boundary.visible = this.boundariesVisible;
     root.add(boundary);
 
-    const sector = { root, geometries, origin: sectorOrigin(parseSectorId(tile.id)) };
+    const sector = { root, geometries, props, origin: sectorOrigin(parseSectorId(tile.id)) };
     this.place(sector);
     this.scene.add(root);
     this.sectors.set(tile.id, sector);
@@ -98,6 +124,16 @@ export class SectorRenderer implements SectorConsumer {
     this.scene.remove(sector.root);
     sector.geometries.forEach((g) => g.dispose());
     this.sectors.delete(id);
+  }
+
+  /** Hides small things in sectors that are far away. Camera in world coordinates. */
+  updateDetail(x: number, z: number): void {
+    for (const { origin, props } of this.sectors.values()) {
+      const dx = Math.max(origin.x - x, 0, x - origin.x - SECTOR_SIZE);
+      const dz = Math.max(origin.z - z, 0, z - origin.z - SECTOR_SIZE);
+      const distance = Math.hypot(dx, dz);
+      for (const p of props) p.mesh.visible = distance < p.range * this.detail;
+    }
   }
 
   /** Call after the floating origin has moved. */
@@ -135,6 +171,9 @@ export class SectorRenderer implements SectorConsumer {
       group.add(mesh);
     };
     add(meshes.pavement, this.materials.pavement, true);
+    add(meshes.slab, this.materials.slab, false);
+    add(meshes.metal, this.materials.metal, false);
+    add(meshes.paint, this.materials.paint, true);
     add(meshes.concrete, this.materials.concrete, true);
     add(meshes.markings, this.materials.markings, false);
     return group;

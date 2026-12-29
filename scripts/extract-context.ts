@@ -52,9 +52,9 @@ const REACH = 320;
 const known = new Set<string>();
 for (let i = 1; i <= 70; i++) {
   const id = `LOC-BKK-DDM-${String(i).padStart(4, '0')}`;
-  const loc = JSON.parse(
-    await readFile(new URL(`references/loc/${id}.json`, root), 'utf8'),
-  ) as { sourceWays: string[] };
+  const loc = JSON.parse(await readFile(new URL(`references/loc/${id}.json`, root), 'utf8')) as {
+    sourceWays: string[];
+  };
   loc.sourceWays.forEach((w) => known.add(w));
 }
 const line = (e: Element) => e.geometry!.map((g) => [+g.lon.toFixed(6), +g.lat.toFixed(6)]);

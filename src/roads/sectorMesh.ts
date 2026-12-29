@@ -1,5 +1,6 @@
 import { quantize } from '../world/sectorGrid';
-import { FRAME_STRIDE, type RoadPiece, type SectorTile } from '../world/worldFormat';
+import { FRAME_STRIDE, type Pier, type RoadPiece, type SectorTile } from '../world/worldFormat';
+import { addCorridorPiece, addWall } from './corridorMesh';
 import { decimateFrames, sliceFrames } from './frames';
 import { laneMarkings, sectionEdges, type MarkingStyle } from './model';
 import { rightOf } from './referenceCurve';
@@ -15,8 +16,13 @@ export interface MeshData {
 
 export interface SectorMeshes {
   pavement: MeshData | null;
+  /** Paved strips of concrete: minor lanes and rail decks. */
+  slab: MeshData | null;
   concrete: MeshData | null;
   markings: MeshData | null;
+  metal: MeshData | null;
+  /** Small painted objects with their colour per vertex. */
+  paint: MeshData | null;
 }
 
 export type MeshDetail = 'full' | 'reduced';
@@ -30,23 +36,41 @@ const MARKING_WIDTH = 0.12;
 /** Test pattern only. Thai Department of Highways values must be confirmed before v0.5. */
 const DASH = { length: 3, period: 12 };
 
+/** No deck joints and no lamps: see addCorridorPiece for the meaning of the channels. */
+const PLAIN = [0, 0, 1] as const;
+
 const WHITE = [0.82, 0.82, 0.8] as const;
 const YELLOW = [0.85, 0.58, 0.05] as const;
 
 type ProfilePoint = readonly [lateral: number, height: number];
 
-class MeshBuilder {
+export class MeshBuilder {
   private readonly positions: number[] = [];
   private readonly normals: number[] = [];
   private readonly uvs: number[] = [];
   private readonly colors: number[] = [];
   private readonly indices: number[] = [];
 
-  private vertex(p: readonly number[], n: readonly number[], uv: readonly number[]): number {
+  vertex(
+    p: readonly number[],
+    n: readonly number[],
+    uv: readonly number[],
+    color?: readonly number[],
+  ): number {
+    if (color) this.colors.push(color[0], color[1], color[2]);
     this.positions.push(quantize(p[0]), quantize(p[1]), quantize(p[2]));
     this.normals.push(n[0], n[1], n[2]);
     this.uvs.push(uv[0], uv[1]);
     return this.positions.length / 3 - 1;
+  }
+
+  /** Two triangles, counter-clockwise seen from the visible side: a, b, c, d around the outline. */
+  quad(a: number, b: number, c: number, d: number): void {
+    this.indices.push(a, b, c, a, c, d);
+  }
+
+  triangle(a: number, b: number, c: number): void {
+    this.indices.push(a, b, c);
   }
 
   /**
@@ -93,7 +117,7 @@ class MeshBuilder {
     const count = outline.length / 3;
     for (let i = 0; i < count; i++) {
       const p = outline.slice(i * 3, i * 3 + 3);
-      this.vertex(p, [0, 1, 0], [p[0], -p[2]]);
+      this.vertex(p, [0, 1, 0], [p[0], -p[2]], PLAIN);
     }
     for (let i = 1; i < count - 1; i++) this.indices.push(first, first + i, first + i + 1);
   }
@@ -134,11 +158,20 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
   const pavement = new MeshBuilder();
   const concrete = new MeshBuilder();
   const markings = new MeshBuilder();
+  const slab = new MeshBuilder();
+  const metal = new MeshBuilder();
+  const paint = new MeshBuilder();
+  const corridor = { pavement, concrete, markings, metal, paint };
 
   for (const piece of tile.roads) {
+    if (piece.edges) {
+      const target = piece.surface === 'concrete' ? { ...corridor, pavement: slab } : corridor;
+      addCorridorPiece(piece, target, tile.groundElevation, detail === 'full');
+      continue;
+    }
     const frames = detail === 'full' ? piece.frames : decimateFrames(piece.frames, 4);
     const { left, right } = sectionEdges(piece.section);
-    pavement.sweep(frames, [left, 0], [right, 0]);
+    pavement.sweep(frames, [left, 0], [right, 0], PLAIN);
     if (piece.structure === 'elevated' || piece.structure === 'bridge') {
       concrete.sweepProfile(frames, [
         [right, 0],
@@ -156,10 +189,70 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
     if (detail === 'full') addMarkings(markings, piece);
   }
   for (const j of tile.junctions) pavement.convexPatch(j.outline);
+  for (const w of tile.scenery?.walls ?? []) addWall(corridor, w);
   for (const p of tile.piers) {
+    if (p.cap) {
+      addCappedColumn(concrete, p, p.cap);
+      continue;
+    }
     concrete.column(p.x, p.z, p.bottom, p.top - DECK_THICKNESS / 2, p.heading, PIER_WIDTH);
   }
-  return { pavement: pavement.build(), concrete: concrete.build(), markings: markings.build() };
+  return {
+    pavement: pavement.build(),
+    slab: slab.build(),
+    concrete: concrete.build(),
+    markings: markings.build(),
+    metal: metal.build(),
+    paint: paint.build(),
+  };
+}
+
+/** A column with a tapering cross beam that carries the deck. */
+function addCappedColumn(out: MeshBuilder, p: Pier, [left, right]: [number, number]): void {
+  const width = p.width ?? PIER_WIDTH;
+  const beam = 1.5;
+  out.column(p.x, p.z, p.bottom, p.top - beam * 0.6, p.heading, width);
+  const f = [Math.sin(p.heading), 0, -Math.cos(p.heading)];
+  const r = [Math.cos(p.heading), 0, Math.sin(p.heading)];
+  const half = width * 0.55;
+  const l = Math.min(left, -width / 2);
+  const q = Math.max(right, width / 2);
+  // Outline seen facing along the road, clockwise from the lower left of the column.
+  const outline: [number, number][] = [
+    [-width / 2, -beam],
+    [l, -0.55],
+    [l, 0.02],
+    [q, 0.02],
+    [q, -0.55],
+    [width / 2, -beam],
+  ];
+  const at = ([o, h]: [number, number], d: number) => [
+    p.x + r[0] * o + f[0] * d,
+    p.top + h,
+    p.z + r[2] * o + f[2] * d,
+  ];
+  for (const side of [-1, 1]) {
+    const n = f.map((v) => v * side);
+    const v = outline.map((c) => out.vertex(at(c, half * side), n, c));
+    for (let i = 1; i < v.length - 1; i++) {
+      if (side < 0) out.triangle(v[0], v[i + 1], v[i]);
+      else out.triangle(v[0], v[i], v[i + 1]);
+    }
+  }
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i];
+    const b = outline[(i + 1) % outline.length];
+    const l2 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const nl = -(b[1] - a[1]) / l2;
+    const nu = (b[0] - a[0]) / l2;
+    const n = [r[0] * nl, nu, r[2] * nl];
+    out.quad(
+      out.vertex(at(a, -half), n, [0, a[0]]),
+      out.vertex(at(b, -half), n, [0, b[0]]),
+      out.vertex(at(b, half), n, [2 * half, b[0]]),
+      out.vertex(at(a, half), n, [2 * half, a[0]]),
+    );
+  }
 }
 
 function addBarriers(out: MeshBuilder, piece: RoadPiece, frames: readonly number[]): void {

@@ -12,6 +12,17 @@ export interface DebugPanelActions {
   time(hours: number): void;
 }
 
+/** What is known about the place where the vehicle is. */
+export interface EvidenceHere {
+  road: string;
+  station: string;
+  lanes: string;
+  height: string;
+  line: string;
+  /** Assumptions behind these values. */
+  assumptions: string;
+}
+
 const MB = 1024 * 1024;
 const megabytes = (bytes: number | null) =>
   bytes === null ? 'not available' : `${(bytes / MB).toFixed(1)} MB`;
@@ -20,8 +31,7 @@ const ms = (v: number | null) => (v === null ? 'not available' : `${v.toFixed(2)
 /** Developer overlay: live engine state, compared with the performance budgets. */
 export class DebugPanel {
   private readonly panel = document.createElement('aside');
-  private readonly speed = document.createElement('div');
-  private readonly gear = document.createElement('div');
+  private readonly root = document.createElement('div');
   private readonly cells = new Map<string, HTMLTableCellElement>();
   private readonly map: SectorMap;
   private readonly cameraSelect: HTMLSelectElement;
@@ -50,9 +60,27 @@ export class DebugPanel {
       'JS heap',
     ]);
     this.section('World', ['Position', 'Lat, lon', 'Elevation', 'Road', 'Origin shifts']);
+    if (manifest.evidence) {
+      this.section('Evidence here', [
+        'Road record',
+        'Station',
+        'Lanes',
+        'Height',
+        'Line',
+        'Assumptions',
+      ]);
+    }
     this.section('Streaming', ['Sectors', 'Sector data', 'Cache', 'Last load', 'Last error']);
     this.panel.append(this.map.canvas);
-    this.section('Vehicle', ['Model', 'Engine', 'Acceleration', 'Tyre loads', 'Surface']);
+    this.section('Vehicle', [
+      'Model',
+      'Engine',
+      'Acceleration',
+      'Tyre loads',
+      'Tyre slip',
+      'Surface',
+      'Traffic',
+    ]);
     this.section('System', ['Backend', 'Depth buffer', 'Physics dropped']);
 
     this.select(
@@ -70,6 +98,7 @@ export class DebugPanel {
       [
         ['chase', 'Third person'],
         ['cockpit', 'Driver eye point'],
+        ['hood', 'Bonnet'],
         ['free', 'Free (debug)'],
       ],
       (mode) => actions.camera(mode as CameraMode),
@@ -93,29 +122,23 @@ export class DebugPanel {
     title.textContent = manifest.title;
     notice.append(title, manifest.notice, ...manifest.attribution.map((a) => ` ${a}`));
 
-    const drive = document.createElement('div');
-    drive.className = 'drive';
-    this.speed.className = 'speed';
-    drive.append(this.speed, this.gear);
-
-    const keys = document.createElement('div');
-    keys.className = 'keys';
-    keys.textContent =
-      'WASD or arrows: drive   Space: handbrake   C: camera   [ ]: distance   R: reset   B: sector lines   H: hide panel';
-    root.replaceChildren(this.panel, notice, drive, keys);
+    this.root.append(this.panel, notice);
+    root.append(this.root);
   }
 
-  toggle(): void {
-    this.panel.hidden = !this.panel.hidden;
+  get visible(): boolean {
+    return !this.root.hidden;
+  }
+
+  set visible(on: boolean) {
+    this.root.hidden = !on;
   }
 
   update(s: AppSnapshot): void {
     const v = s.vehicle;
-    this.speed.textContent = String(Math.round(Math.abs(v.speed) * 3.6));
     const gear = v.gear < 0 ? 'R' : v.gear === 0 ? 'N' : `D${v.gear}`;
-    this.gear.textContent = `km/h  ${gear}  ${Math.round(v.engineRpm)} rpm`;
     if (this.cameraSelect.value !== s.camera) this.cameraSelect.value = s.camera;
-    if (this.panel.hidden) return;
+    if (!this.visible) return;
 
     const p = s.performance;
     this.set('Frame rate', `${p.fps.toFixed(0)} fps`, 'frameMs', 1000 / p.fps);
@@ -142,6 +165,17 @@ export class DebugPanel {
     this.set('Elevation', `${y.toFixed(2)} m`);
     this.set('Road', v.roadId ?? 'none');
     this.set('Origin shifts', String(s.render.originShifts));
+
+    if (s.evidence) {
+      this.set('Road record', s.evidence.road);
+      this.set('Station', s.evidence.station);
+      this.set('Lanes', s.evidence.lanes);
+      this.set('Height', s.evidence.height);
+      this.set('Line', s.evidence.line);
+      this.set('Assumptions', s.evidence.assumptions);
+    }
+    this.set('Tyre slip', (v.wheels ?? []).map((x) => x.slip.toFixed(2)).join(' / ') || 'none');
+    this.set('Traffic', `${s.traffic} vehicles`);
 
     const w = s.streaming;
     this.set(

@@ -174,11 +174,19 @@ export class Corridor {
   }
 
   toSource(s: number): number {
-    return this.interpolateSource((i) => this.curve.station(i), (i) => this.source[i], s);
+    return this.interpolateSource(
+      (i) => this.curve.station(i),
+      (i) => this.source[i],
+      s,
+    );
   }
 
   fromSource(s: number): number {
-    return this.interpolateSource((i) => this.source[i], (i) => this.curve.station(i), s);
+    return this.interpolateSource(
+      (i) => this.source[i],
+      (i) => this.curve.station(i),
+      s,
+    );
   }
 
   private interpolateSource(x: (i: number) => number, y: (i: number) => number, v: number): number {
@@ -397,9 +405,7 @@ export function buildCorridors(
 
     if (spec.median) {
       const other = rawOf(byId.get(spec.median)!.line);
-      const curve = new PolylineCurve(
-        other.line.map(([e, n]) => ({ x: e, y: 0, z: -n })),
-      );
+      const curve = new PolylineCurve(other.line.map(([e, n]) => ({ x: e, y: 0, z: -n })));
       const limit = points.map((p) => {
         const { left } = curve.project(p.x, p.z);
         // The other road runs the other way, so this road is on its right.

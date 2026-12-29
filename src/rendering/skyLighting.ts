@@ -12,10 +12,8 @@ import {
 } from 'three/webgpu';
 import { clamp, lerp, type Vec3 } from '../core/math';
 
-const SHADOW_HALF_SIZE = 90;
-const SHADOW_MAP_SIZE = 2048;
-/** Just inside the streaming load radius, so sectors appear and vanish unseen. */
-const FAR = 1500;
+/** Changes smaller than these are not worth a new environment map. */
+const REFRESH = { sun: 0.004, cloud: 0.04 };
 
 /** Sun, sky, image-based lighting and distance haze, all driven by one sun direction. */
 export class SkyLighting {
@@ -28,62 +26,95 @@ export class SkyLighting {
   private readonly pmrem: PMREMGenerator;
   private environment: CubeRenderTarget | null = null;
   private readonly direction = new Vector3(0, 1, 0);
-  private readonly fog = new Fog(0xffffff, 400, FAR);
+  private readonly fog = new Fog(0xffffff, 300, 1500);
+  private drawn = { x: 9, y: 9, z: 9, cloud: -1 };
+  private readonly shadowSize: number;
+  /** 0 by day, 1 at night: drives lamps, windows and head lights. */
+  darkness = 0;
+  /** Exposure that suits the light outside. */
+  exposure = 1;
 
   constructor(
     private readonly scene: Scene,
     renderer: WebGPURenderer,
+    options: { shadowMap: number; shadowReach: number },
   ) {
+    this.shadowSize = options.shadowReach;
     this.pmrem = new PMREMGenerator(renderer);
     for (const sky of [this.sky, this.environmentSky]) {
       sky.scale.setScalar(8000);
       sky.rayleigh.value = 1.6;
       sky.mieCoefficient.value = 0.006;
-      sky.cloudCoverage.value = 0.35;
     }
     // The visible disc is drawn by the sky; in the environment map it would double the sunlight.
     this.environmentSky.showSunDisc.value = 0;
     this.environmentScene.add(this.environmentSky);
 
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
+    this.sun.shadow.mapSize.set(options.shadowMap, options.shadowMap);
     const camera = this.sun.shadow.camera;
-    camera.left = camera.bottom = -SHADOW_HALF_SIZE;
-    camera.right = camera.top = SHADOW_HALF_SIZE;
+    camera.left = camera.bottom = -this.shadowSize;
+    camera.right = camera.top = this.shadowSize;
     camera.near = 1;
     camera.far = 600;
-    this.sun.shadow.normalBias = 0.05;
+    this.sun.shadow.normalBias = 0.16;
     scene.fog = this.fog;
     scene.add(this.sky, this.sun, this.sun.target, this.night);
   }
 
-  /** Expensive (re-renders the environment map): call when the time of day changes. */
-  setSun(direction: Vec3): void {
+  /**
+   * Call when the sun or the weather has changed. The environment map, which is expensive, is only
+   * drawn again when the difference would be visible.
+   */
+  setSky(direction: Vec3, cloud: number, visibility: number): void {
     this.direction.set(direction.x, direction.y, direction.z).normalize();
     const height = this.direction.y;
+    const day = clamp((height + 0.05) / 0.3, 0, 1);
+    this.darkness = 1 - clamp((height + 0.09) / 0.16, 0, 1);
+    const veil = clamp((cloud - 0.45) / 0.5, 0, 1);
     for (const sky of [this.sky, this.environmentSky]) {
       sky.sunPosition.value.copy(this.direction);
+      sky.cloudCoverage.value = lerp(0.2, 1, cloud);
+      sky.cloudDensity.value = lerp(0.3, 0.95, cloud);
+      sky.rayleigh.value = lerp(1.6, 0.7, veil);
     }
-    const day = clamp((height + 0.05) / 0.3, 0, 1);
     // Sunlight reddens and weakens as it passes through more air near the horizon.
     this.sun.color.setRGB(1, lerp(0.52, 0.95, day), lerp(0.22, 0.87, day));
-    this.sun.intensity = 5 * clamp((height + 0.01) / 0.25, 0, 1);
+    this.sun.intensity = 5.2 * clamp((height + 0.01) / 0.25, 0, 1) * (1 - 0.96 * veil);
     this.sun.visible = height > -0.01;
-    this.night.intensity = lerp(0.9, 0, day);
-    this.fog.color.lerpColors(new Color(0.02, 0.025, 0.04), new Color(0.62, 0.7, 0.78), day);
+    // The glow of the city keeps the night from going black.
+    this.night.intensity = lerp(0.55, 0, clamp((height + 0.06) / 0.2, 0, 1)) + veil * 0.55 * day;
+    this.night.color.setRGB(lerp(0.62, 0.8, day), lerp(0.55, 0.86, day), lerp(0.56, 0.95, day));
+    const bright = new Color(0.6, 0.68, 0.76).lerp(new Color(0.55, 0.57, 0.6), veil);
+    const dusk = new Color(0.5, 0.31, 0.2).lerp(new Color(0.2, 0.2, 0.22), veil);
+    const dark = new Color(0.035, 0.03, 0.034);
+    const low = clamp(1 - Math.abs(height - 0.04) / 0.14, 0, 1);
+    this.fog.color
+      .copy(dark)
+      .lerp(bright, day)
+      .lerp(dusk, low * 0.7);
+    this.fog.near = visibility * lerp(0.3, 0.04, veil);
+    this.fog.far = visibility;
+    this.exposure =
+      lerp(1.15, 0.62, clamp((height + 0.06) / 0.35, 0, 1)) * lerp(1, 1.25, veil * day);
 
-    this.environment = this.pmrem.fromScene(this.environmentScene, 0, 1, 20000, {
-      renderTarget: this.environment,
-    });
-    this.scene.environment = this.environment.texture;
-    this.scene.environmentIntensity = lerp(0.12, 0.22, day);
+    const d = this.drawn;
+    const turned = Math.hypot(d.x - this.direction.x, d.y - height, d.z - this.direction.z);
+    if (turned > REFRESH.sun || Math.abs(d.cloud - cloud) > REFRESH.cloud) {
+      this.drawn = { x: this.direction.x, y: height, z: this.direction.z, cloud };
+      this.environment = this.pmrem.fromScene(this.environmentScene, 0, 1, 20000, {
+        renderTarget: this.environment,
+      });
+      this.scene.environment = this.environment.texture;
+    }
+    this.scene.environmentIntensity = lerp(0.1, 0.3, day) * lerp(1, 1.5, veil);
   }
 
   /** Keeps the sky centred and the shadow box around the point of interest (render space). */
   follow(camera: Vector3, focus: Vector3): void {
     this.sky.position.copy(camera);
     // Moving in whole shadow texels stops shadow edges from shimmering while driving.
-    const texel = (2 * SHADOW_HALF_SIZE) / SHADOW_MAP_SIZE;
+    const texel = (2 * this.shadowSize) / this.sun.shadow.mapSize.x;
     const right = new Vector3(0, 1, 0).cross(this.direction);
     if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
     right.normalize();

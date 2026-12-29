@@ -13,6 +13,8 @@ export interface TrafficLane {
   next: string[];
   /** True when the lane stops at a closed end or taper and vehicles have to leave it. */
   ends: boolean;
+  /** True when the lane stops at the edge of the area, where real traffic would drive on. */
+  leavesArea: boolean;
   /** Places where every vehicle slows down: [station, metres per second]. */
   slow: [number, number][];
 }

@@ -21,8 +21,7 @@ interface BuildingFeature {
   id: string;
   properties: { category: string; massing: string; footprint: number | null; zone: string };
   geometry:
-    | { type: 'Polygon'; coordinates: number[][][] }
-    | { type: 'Point'; coordinates: number[] };
+    { type: 'Polygon'; coordinates: number[][][] } | { type: 'Point'; coordinates: number[] };
 }
 interface Metadata {
   buildings: Record<string, { height?: { value: number | null } }>;
@@ -195,7 +194,14 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): string[]
 
   addLamps(uses, tiles, p, prop);
   if (density > 0) {
-    addPoles(minor, minorCorridors, tiles, free, distanceToDrive, prop);
+    addPoles(
+      minor,
+      minorCorridors,
+      tiles,
+      (e, n) => roads.at(e, n) === Infinity,
+      distanceToDrive,
+      prop,
+    );
     addBillboards(corridors, free, built, prop);
   }
   addRails(context, tiles, data, p, free, prop);
@@ -263,7 +269,8 @@ export function guessBuilding(
   if (/Office/.test(category)) return { height: storeys(16 + seed * 10), style: 'glass' };
   if (/Hotel/.test(category)) return { height: storeys(8 + seed * 10), style: 'office' };
   if (/high-rise/.test(category)) return { height: storeys(20), style: 'apartment' };
-  if (/Industrial|roof|carport/.test(category)) return { height: 6 + seed * 2, style: 'industrial' };
+  if (/Industrial|roof|carport/.test(category))
+    return { height: 6 + seed * 2, style: 'industrial' };
   if (/Shopping|Commercial/.test(category)) {
     return { height: storeys(4 + seed * 4), style: area > 900 ? 'office' : 'shophouse' };
   }
@@ -468,7 +475,12 @@ function addBillboards(
   prop: AddProp,
 ): void {
   let v = 0;
-  for (const [short, step] of [['0001', 330], ['0002', 410], ['0005', 380], ['0006', 360]] as const) {
+  for (const [short, step] of [
+    ['0001', 330],
+    ['0002', 410],
+    ['0005', 380],
+    ['0006', 360],
+  ] as const) {
     const c = corridors.get(longId(short))!;
     for (let s = 170; s < c.curve.length - 60; s += step) {
       for (const away of [15, 19, 24, 30]) {
@@ -527,7 +539,10 @@ function addRails(
 
 function addFootbridge(c: Corridor, prop: AddProp): void {
   const [e, n] = toPlan([100.5519418, 13.7708295]);
-  const s = stationOn(c.curve.points.map((q) => [q.x, -q.z] as const), [e, n]).station;
+  const s = stationOn(
+    c.curve.points.map((q) => [q.x, -q.z] as const),
+    [e, n],
+  ).station;
   const q = beside(c, s, 0);
   prop('footbridge', e, n, 0, q.heading, 88, 0);
 }

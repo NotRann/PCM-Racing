@@ -8,6 +8,11 @@ export interface DriverIntent {
   left: boolean;
   right: boolean;
   handbrake: boolean;
+  /** Analogue steering, -1 to 1; used instead of the keys when it is not 0. */
+  steer?: number;
+  /** Analogue pedals, 0 to 1. */
+  gas?: number;
+  brakePedal?: number;
 }
 
 /** Speed at which full keyboard steering is halved. */
@@ -25,18 +30,22 @@ export class DriverControls {
   private reverse = false;
 
   update(intent: DriverIntent, speed: number, dt: number): VehicleControls {
+    const forward = Math.max(Number(intent.forward), intent.gas ?? 0);
+    const back = Math.max(Number(intent.back), intent.brakePedal ?? 0);
     if (Math.abs(speed) < STANDSTILL) {
-      if (intent.back && !intent.forward) this.reverse = true;
-      if (intent.forward) this.reverse = false;
+      if (back > 0.1 && forward < 0.1) this.reverse = true;
+      if (forward > 0.1) this.reverse = false;
     }
-    const accelerate = this.reverse ? intent.back : intent.forward;
-    const slow = this.reverse ? intent.forward : intent.back;
+    const accelerate = this.reverse ? back : forward;
+    const slow = this.reverse ? forward : back;
     const approach = (value: number, target: number, timeConstant: number) =>
       value + (target - value) * smoothing(dt, timeConstant);
-    this.throttle = approach(this.throttle, accelerate ? 1 : 0, 0.12);
-    this.brake = approach(this.brake, slow ? 1 : 0, 0.08);
-    const wanted = Number(intent.right) - Number(intent.left);
-    this.steer = approach(this.steer, wanted, 0.1);
+    this.throttle = approach(this.throttle, accelerate, 0.12);
+    this.brake = approach(this.brake, slow, 0.08);
+    const keys = Number(intent.right) - Number(intent.left);
+    const wanted = intent.steer || keys;
+    // Letting go returns the wheel faster than a key turns it.
+    this.steer = approach(this.steer, wanted, wanted === 0 ? 0.08 : 0.13);
     return {
       throttle: this.throttle,
       brake: this.brake,

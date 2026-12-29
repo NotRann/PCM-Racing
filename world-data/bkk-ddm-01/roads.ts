@@ -146,10 +146,7 @@ export const MAIN_ROADS: Record<string, Row> = {
     rightLanes: 2.5,
     start: continues('0014'),
     end: continues('0018'),
-    lanes: (_, end, t) => [
-      ...[1, 2, 3, 4].map((i) => [i, 0, end, 0, 0]),
-      [5, 10, end, t, 0],
-    ],
+    lanes: (_, end, t) => [...[1, 2, 3, 4].map((i) => [i, 0, end, 0, 0]), [5, 10, end, t, 0]],
   },
   '0021': {
     use: 'drivable',
@@ -230,8 +227,7 @@ export function corridorSpec(
   const toLong = (e?: CorridorEnd): CorridorEnd =>
     !e || e.kind === 'free' ? { kind: 'free' } : { ...e, road: longId(e.road) };
   if (!row) {
-    const n =
-      road.taggedLanes ?? DEFAULT_LANES[road.role as keyof typeof DEFAULT_LANES] ?? 2;
+    const n = road.taggedLanes ?? DEFAULT_LANES[road.role as keyof typeof DEFAULT_LANES] ?? 2;
     return {
       id: road.id,
       line: road.line,

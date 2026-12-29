@@ -36,9 +36,18 @@ export interface VehicleSpec {
     /** Closed-throttle drag torque at redline, Nm. */
     brakingTorque: number;
   };
+  suspension: {
+    /** Body bounce frequency on each axle, Hz. */
+    frontFrequency: number;
+    rearFrequency: number;
+    /** Share of critical damping. */
+    damping: number;
+    /** Extra roll stiffness from anti-roll bars, as a share of the springs' own. */
+    antiRoll: number;
+  };
   drivetrain: {
     layout: 'fwd' | 'rwd' | 'awd';
-    /** Declared for the v0.4 wheel-level model; the preliminary model does not use it. */
+    /** Used by the wheel-level model only. */
     differential: 'open' | 'limited-slip' | 'locked';
     forwardRatios: number[];
     reverseRatio: number;
@@ -64,6 +73,12 @@ export function validateVehicleSpec(v: VehicleSpec): string[] {
   check(v.tyres.peakGrip > 0 && v.tyres.peakGrip < 2.5, 'peakGrip out of range');
   check(v.steering.maxAngle > 0 && v.steering.maxAngle < 1.2, 'steering angle out of range');
   check(v.brakes.maxForce > 0, 'brakes need force');
+  const { frontFrequency, rearFrequency, damping, antiRoll } = v.suspension;
+  check(
+    [frontFrequency, rearFrequency].every((f) => f > 0.7 && f < 4),
+    'suspension frequency out of range',
+  );
+  check(damping > 0.1 && damping < 1 && antiRoll >= 0, 'damping or roll stiffness out of range');
   const curve = v.engine.torqueCurve;
   check(
     curve.length >= 2 && curve.every((p, i) => i === 0 || p[0] > curve[i - 1][0]),

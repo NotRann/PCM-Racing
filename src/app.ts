@@ -1,25 +1,39 @@
+import { CarAudio } from './audio/carAudio';
 import {
+  CameraBlend,
   ChaseCamera,
   FreeCamera,
   cockpitView,
+  hoodView,
   type CameraMode,
   type CameraView,
+  type Look,
 } from './camera/rigs';
 import { FixedStepClock } from './core/fixedStepClock';
-import type { Vec3 } from './core/math';
+import { clamp, smoothing, type Vec3 } from './core/math';
 import { FrameProfiler } from './core/performance';
 import { sunDirection, sunPosition } from './environment/sun';
+import { Weather, type WeatherKind } from './environment/weather';
 import { DriverControls } from './gameplay/driverControls';
+import { Gamepads } from './gameplay/gamepad';
 import { Keyboard } from './gameplay/keyboard';
+import { TRAFFIC_SHARE, loadSettings, saveSettings, type GameSettings } from './gameplay/settings';
 import type { GeoPoint } from './geography/transverseMercator';
 import { WorldProjection } from './geography/worldProjection';
-import { PreliminaryPhysics } from './physics/preliminaryPhysics';
-import type { PhysicsSystem, VehiclePose, VehicleState } from './physics/types';
+import type { CollisionQuery, PhysicsSystem, VehiclePose, VehicleState } from './physics/types';
+import { WallIndex } from './physics/wallIndex';
+import { WheelPhysics } from './physics/wheelPhysics';
 import { RenderEngine, type RenderEngineOptions, type RenderStats } from './rendering/engine';
 import { RoadSurfaceIndex } from './roads/roadSurfaceIndex';
-import { DebugPanel } from './ui/debugPanel';
-import { COMPACT_SEDAN, VEHICLE_CATALOG } from './vehicles/catalog';
+import type { TrafficNetwork } from './traffic/network';
+import { DEFAULT_TRAFFIC, LaneTrack, TrafficSimulation } from './traffic/simulation';
+import { DebugPanel, type EvidenceHere } from './ui/debugPanel';
+import { GameUi } from './ui/gameUi';
+import { Hud } from './ui/hud';
+import { CONCEPT_COUPE, VEHICLE_CATALOG } from './vehicles/catalog';
 import type { VehicleSpec } from './vehicles/spec';
+import { assumption } from './world/data/assumptions/assumption-registry';
+import { stretchAt, type WorldEvidence } from './world/data/assumptions/world-evidence';
 import type { SectorCoord } from './world/sectorGrid';
 import { HttpSectorSource } from './world/sectorSource';
 import {
@@ -32,9 +46,14 @@ import {
 export interface AppOptions extends RenderEngineOptions {
   worldUrl: string;
   vehicleId: string | null;
+  /** Skip the menu and start driving at once, for tests and the engineering world. */
+  autostart: boolean;
 }
 
+export type GamePhase = 'menu' | 'driving' | 'paused';
+
 export interface AppSnapshot {
+  phase: GamePhase;
   performance: {
     fps: number;
     frameP95Ms: number;
@@ -54,15 +73,34 @@ export interface AppSnapshot {
   camera: CameraMode;
   focus: { position: Vec3; geo: GeoPoint; heading: number };
   droppedPhysicsSeconds: number;
+  traffic: number;
+  weather: WeatherKind;
+  hours: number;
+  evidence: EvidenceHere | null;
 }
 
 const PLAYER = 'player';
 const PHYSICS_HZ = 120;
 const MAX_STEPS_PER_FRAME = 12;
 const PANEL_INTERVAL_MS = 200;
-const CAMERA_ORDER: CameraMode[] = ['chase', 'cockpit', 'free'];
+const DRIVING_CAMERAS: CameraMode[] = ['chase', 'cockpit', 'hood'];
+const DEBUG_CAMERAS: CameraMode[] = ['chase', 'cockpit', 'hood', 'free'];
 const BANGKOK_UTC_OFFSET_HOURS = 7;
-const INITIAL_HOURS = 16;
+/** Turns of the steering wheel for each turn of the road wheels. */
+const STEERING_RATIO = 13;
+/** Where "change direction" leads. The road does not connect there: it is a jump in the game. */
+const TURN_AROUND: Record<string, string> = {
+  '0001': 'Phetchaburi, northbound',
+  '0002': 'Din Daeng, southbound',
+  '0005': 'Si Rat, westbound',
+  '0006': 'Si Rat, eastbound',
+};
+
+const fetchJson = async <T>(url: string): Promise<T> => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return (await response.json()) as T;
+};
 
 /** Composition root: wires the independent systems together and runs the frame loop. */
 export class App {
@@ -71,16 +109,37 @@ export class App {
   private readonly projection = new WorldProjection();
   private readonly controls = new DriverControls();
   private readonly freeCamera = new FreeCamera();
+  private readonly blend = new CameraBlend();
   private readonly chaseCamera: ChaseCamera;
   private readonly keyboard: Keyboard;
+  private readonly gamepads: Gamepads;
   private readonly panel: DebugPanel;
+  private readonly ui: GameUi;
+  private readonly hud: Hud;
+  private readonly weather: Weather;
+  private readonly lanes: LaneTrack[];
   private readonly cleanup = new AbortController();
+  private audio: CarAudio | null = null;
+  private phase: GamePhase = 'menu';
+  private settings: GameSettings;
   private spec: VehicleSpec;
   private spawn: VehiclePose;
   private cameraMode: CameraMode = 'chase';
   private view: CameraView | null = null;
   private vehicle: VehicleState;
   private focus: StreamingFocus & { y: number; heading: number };
+  private look: Look = { yaw: 0, pitch: 0 };
+  private lookIdle = 10;
+  private hours: number;
+  private sun: Vec3 = { x: 0, y: 1, z: 0 };
+  private headlights: 'auto' | 'on' | 'off' = 'auto';
+  private indicator = 0;
+  private shift: -1 | 0 | 1 = 0;
+  private brake = 0;
+  private throttle = 0;
+  private covered = false;
+  private menuTurn = 0.6;
+  private station: { road: string; s: number } | null = null;
   private lastFrame = 0;
   private lastPanel = 0;
   private frameHandle = 0;
@@ -91,20 +150,30 @@ export class App {
     private readonly source: HttpSectorSource,
     private readonly engine: RenderEngine,
     private readonly streamer: SectorStreamer,
-    surface: RoadSurfaceIndex,
+    private readonly surface: RoadSurfaceIndex,
     private readonly physics: PhysicsSystem,
+    private readonly traffic: TrafficSimulation,
+    network: TrafficNetwork,
+    private readonly evidence: WorldEvidence | null,
+    settings: GameSettings,
     options: AppOptions,
   ) {
+    this.settings = settings;
     this.profiler = new FrameProfiler(options.gpuTiming);
+    this.lanes = network.lanes.map((l) => new LaneTrack(l));
     this.chaseCamera = new ChaseCamera(surface);
-    this.spec = VEHICLE_CATALOG[options.vehicleId ?? ''] ?? COMPACT_SEDAN;
-    this.spawn = this.spawnPose(source.manifest.spawns[0].name);
+    this.weather = new Weather(settings.weather);
+    this.hours = settings.hours;
+    this.spec = VEHICLE_CATALOG[options.vehicleId ?? settings.vehicle] ?? CONCEPT_COUPE;
+    const { spawns } = source.manifest;
+    this.spawn = this.spawnPose((spawns.find((s) => s.name === settings.start) ?? spawns[0]).name);
     this.physics.addVehicle(PLAYER, this.spec, this.spawn);
-    this.engine.addVehicle(PLAYER, this.spec);
     this.vehicle = this.physics.interpolatedState(PLAYER, 1);
     this.focus = this.vehicleFocus();
-    this.setTime(INITIAL_HOURS);
+    this.updateSun();
 
+    this.hud = new Hud(ui);
+    this.hud.setVehicle(this.spec);
     this.panel = new DebugPanel(
       ui,
       source.manifest,
@@ -115,22 +184,64 @@ export class App {
         camera: (mode) => this.setCamera(mode),
         time: (hours) => this.setTime(hours),
       },
-      { vehicle: this.spec.id, hours: INITIAL_HOURS },
+      { vehicle: this.spec.id, hours: this.hours },
+    );
+    this.panel.visible = settings.developer;
+    this.ui = new GameUi(
+      ui,
+      source.manifest,
+      evidence,
+      Object.values(VEHICLE_CATALOG),
+      { ...settings, vehicle: this.spec.id },
+      {
+        start: () => this.startDriving(),
+        resume: () => this.setPhase('driving'),
+        menu: () => this.setPhase('menu'),
+        change: (change) => this.applySettings(change),
+        reload: () => location.reload(),
+      },
     );
     this.keyboard = new Keyboard(window, (code) => this.onKey(code));
+    this.gamepads = new Gamepads((action) => {
+      if (action === 'camera') this.nextCamera();
+      else if (action === 'reset') this.backOntoRoad();
+      else if (action === 'pause') this.togglePause();
+      else this.shift = action === 'up' ? 1 : -1;
+    });
     this.listen();
+    this.setPhase(options.autostart ? 'driving' : 'menu');
   }
 
   static async create(canvas: HTMLCanvasElement, ui: HTMLElement, options: AppOptions) {
-    const [source, engine] = await Promise.all([
-      HttpSectorSource.open(options.worldUrl),
-      RenderEngine.create(canvas, options),
+    const settings = loadSettings();
+    const source = await HttpSectorSource.open(options.worldUrl);
+    const { manifest } = source;
+    const extra = <T>(name: string | undefined, fallback: T): Promise<T> =>
+      name ? fetchJson<T>(`${options.worldUrl}/${name}`) : Promise.resolve(fallback);
+    const [engine, network, evidence] = await Promise.all([
+      RenderEngine.create(canvas, options, manifest),
+      extra<TrafficNetwork>(manifest.traffic, { worldId: manifest.worldId, lanes: [] }),
+      extra<WorldEvidence | null>(manifest.evidence, null),
     ]);
     const surface = new RoadSurfaceIndex();
+    const walls = new WallIndex();
+    const traffic = new TrafficSimulation(network, {
+      ...DEFAULT_TRAFFIC,
+      density: assumption('ASM-030').value * TRAFFIC_SHARE[settings.traffic],
+    });
+    const collisions: CollisionQuery = {
+      walls: (x, z, y, reach) => walls.near(x, z, y, reach),
+      obstacles: (x, z, y, reach) => traffic.obstacles(x, z, y, reach),
+      push: (id, x, z) => traffic.push(id, x, z),
+    };
     // Physics first: a sector must be drivable by the time it is visible.
-    const streamer = new SectorStreamer(source, [surface, engine.sectors]);
-    const physics = new PreliminaryPhysics(surface);
-    return new App(canvas, ui, source, engine, streamer, surface, physics, options);
+    const streamer = new SectorStreamer(source, [surface, walls, engine.sectors]);
+    const physics = new WheelPhysics(surface, collisions);
+    const app = new App(
+      canvas, ui, source, engine, streamer, surface, physics, traffic, network, evidence, settings, options,
+    ); // prettier-ignore
+    await engine.setVehicle(app.spec);
+    return app;
   }
 
   start(): void {
@@ -146,8 +257,66 @@ export class App {
     cancelAnimationFrame(this.frameHandle);
     this.cleanup.abort();
     this.keyboard.dispose();
+    this.audio?.dispose();
     this.streamer.dispose();
     this.engine.dispose();
+  }
+
+  private startDriving(): void {
+    const { spawns } = this.source.manifest;
+    const start = spawns.find((s) => s.name === this.settings.start) ?? spawns[0];
+    this.teleport(this.spawnPose(start.name));
+    this.setPhase('driving');
+    this.hud.say('W to drive, C for the camera, Esc to pause', 6);
+  }
+
+  setPhase(phase: GamePhase): void {
+    this.phase = phase;
+    const driving = phase === 'driving';
+    this.ui.sync({ ...this.settings, vehicle: this.spec.id, hours: this.hours });
+    this.ui.show(driving ? null : phase === 'menu' ? 'main' : 'pause');
+    this.hud.root.hidden = !driving;
+    if (driving) {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      this.startAudio();
+    }
+    this.audio?.setRunning(driving);
+  }
+
+  private togglePause(): void {
+    if (this.phase === 'driving') this.setPhase('paused');
+    else if (this.phase === 'paused' && this.ui.open === 'pause') this.setPhase('driving');
+  }
+
+  private startAudio(): void {
+    if (this.audio || typeof AudioContext === 'undefined') return;
+    try {
+      this.audio = new CarAudio();
+      this.audio.volume = this.settings.volume;
+    } catch (error) {
+      // Machines without a sound device can still drive.
+      console.warn('Sound is not available', error);
+    }
+  }
+
+  private applySettings(change: Partial<GameSettings>): void {
+    this.settings = { ...this.settings, ...change };
+    saveSettings(this.settings);
+    if (change.volume !== undefined && this.audio) this.audio.volume = change.volume;
+    if (change.traffic !== undefined) {
+      this.traffic.options = {
+        ...this.traffic.options,
+        density: assumption('ASM-030').value * TRAFFIC_SHARE[change.traffic],
+      };
+      this.traffic.clear();
+    }
+    if (change.weather !== undefined) this.weather.set(change.weather, this.phase === 'menu');
+    if (change.hours !== undefined) this.setTime(change.hours);
+    if (change.vehicle !== undefined) this.changeVehicle(change.vehicle);
+    if (change.developer !== undefined) this.panel.visible = change.developer;
+    if (change.start !== undefined && this.phase === 'menu') {
+      this.teleport(this.spawnPose(change.start));
+    }
   }
 
   teleport(pose: VehiclePose): void {
@@ -155,14 +324,61 @@ export class App {
     this.physics.resetVehicle(PLAYER, pose);
     this.controls.reset();
     this.chaseCamera.reset();
+    this.look = { yaw: 0, pitch: 0 };
+    this.indicator = 0;
+    this.traffic.clear();
     if (this.cameraMode === 'free') this.setCamera('chase');
     this.refreshVehicle();
   }
 
+  /** Puts the car in the middle of the nearest lane, facing along it. */
+  backOntoRoad(): void {
+    const { x, y, z } = this.vehicle.position;
+    let best: { d: number; pose: VehiclePose } | null = null;
+    for (const lane of this.lanes) {
+      const spot = lane.locate(x, y, z);
+      if (!spot) continue;
+      const p = lane.place(clamp(spot.s, 5, Math.max(5, lane.length - 12)));
+      const d = Math.hypot(p.x - x, p.z - z) + Math.abs(p.y - y) * 3;
+      if (!best || d < best.d) {
+        best = { d, pose: { position: { x: p.x, y: p.y + 0.02, z: p.z }, heading: p.heading } };
+      }
+    }
+    const pose = best?.pose ?? this.spawn;
+    this.physics.resetVehicle(PLAYER, pose);
+    this.controls.reset();
+    this.chaseCamera.reset();
+    // Somebody may be driving where the car is about to stand.
+    for (const v of [...this.traffic.vehicles.values()]) {
+      const d = Math.hypot(v.position.x - pose.position.x, v.position.z - pose.position.z);
+      if (d < 14 && Math.abs(v.position.y - pose.position.y) < 3) this.traffic.remove(v);
+    }
+    this.refreshVehicle();
+  }
+
+  private turnAround(): void {
+    const name = TURN_AROUND[this.vehicle.roadId?.slice(-4) ?? ''];
+    if (!name || !this.source.manifest.spawns.some((s) => s.name === name)) {
+      this.hud.say('Changing direction works on the main roads only');
+      return;
+    }
+    this.teleport(this.spawnPose(name));
+    this.hud.say(`${name}. A jump in the game: the real roads do not meet here`, 6);
+  }
+
   setCamera(mode: CameraMode): void {
+    if (mode === this.cameraMode) return;
     if (mode === 'free' && this.view) this.freeCamera.copyFrom(this.view);
+    if (this.view && mode !== 'free' && this.cameraMode !== 'free') {
+      this.blend.start(this.view, this.vehicle.position);
+    }
     if (mode === 'chase') this.chaseCamera.reset();
     this.cameraMode = mode;
+  }
+
+  private nextCamera(): void {
+    const order = this.panel.visible ? DEBUG_CAMERAS : DRIVING_CAMERAS;
+    this.setCamera(order[(order.indexOf(this.cameraMode) + 1) % order.length]);
   }
 
   changeVehicle(id: string): void {
@@ -170,18 +386,30 @@ export class App {
     if (!spec) throw new Error(`Unknown vehicle "${id}"`);
     const { position, heading } = this.vehicle;
     this.physics.removeVehicle(PLAYER);
-    this.engine.removeVehicle(PLAYER);
     this.spec = spec;
     this.physics.addVehicle(PLAYER, spec, { position, heading });
-    this.engine.addVehicle(PLAYER, spec);
+    this.hud.setVehicle(spec);
+    this.engine.setVehicle(spec).catch((error: unknown) => {
+      console.error(error);
+      this.hud.say('The vehicle model could not be loaded');
+    });
     this.refreshVehicle();
   }
 
-  /** Uses today's date, the given Bangkok clock time and the current map position. */
+  /** Bangkok clock time in hours after midnight. */
   setTime(hours: number): void {
+    this.hours = ((hours % 24) + 24) % 24;
+    this.updateSun();
+  }
+
+  setWeather(kind: WeatherKind, atOnce = false): void {
+    this.weather.set(kind, atOnce);
+  }
+
+  private updateSun(): void {
     const date = new Date();
-    date.setUTCHours(0, Math.round((hours - BANGKOK_UTC_OFFSET_HOURS) * 60), 0, 0);
-    this.engine.setSun(sunDirection(sunPosition(date, this.projection.toGeo(this.focus))));
+    date.setUTCHours(0, Math.round((this.hours - BANGKOK_UTC_OFFSET_HOURS) * 60), 0, 0);
+    this.sun = sunDirection(sunPosition(date, this.projection.toGeo(this.focus)));
   }
 
   spawnPose(name: string): VehiclePose {
@@ -201,6 +429,7 @@ export class App {
     const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory;
     const { x, y, z, heading } = this.focus;
     return {
+      phase: this.phase,
       performance: {
         fps: frame.mean > 0 ? 1000 / frame.mean : 0,
         frameP95Ms: frame.percentile(0.95),
@@ -222,6 +451,53 @@ export class App {
       camera: this.cameraMode,
       focus: { position: { x, y, z }, geo: this.projection.toGeo({ x, z }), heading },
       droppedPhysicsSeconds: this.clock.droppedSeconds,
+      traffic: this.traffic.vehicles.size,
+      weather: this.weather.kind,
+      hours: this.hours,
+      evidence: this.evidenceHere(),
+    };
+  }
+
+  /** Station of the car on its road, from the lane it is nearest to. */
+  private locate(): void {
+    const { position: p, roadId } = this.vehicle;
+    this.station = null;
+    let best = Infinity;
+    for (const lane of this.lanes) {
+      if (lane.data.roadId !== roadId) continue;
+      const spot = lane.locate(p.x, p.y, p.z);
+      if (!spot || Math.abs(spot.offset) >= best) continue;
+      best = Math.abs(spot.offset);
+      this.station = { road: lane.data.roadId, s: lane.stationAt(spot.s) };
+    }
+  }
+
+  private evidenceHere(): EvidenceHere | null {
+    const road = this.evidence?.roads.find((r) => r.id === this.vehicle.roadId);
+    if (!this.evidence) return null;
+    if (!road) {
+      const none = 'none';
+      return {
+        road: none,
+        station: none,
+        lanes: none,
+        height: none,
+        line: none,
+        assumptions: none,
+      };
+    }
+    const s = this.station?.s ?? null;
+    const stretch = s === null ? null : stretchAt(road, s);
+    const used = [road.line, road.height, ...(stretch ? [stretch.lanes] : [])]
+      .flatMap((e) => e.sources)
+      .filter((x) => x.startsWith('ASM-'));
+    return {
+      road: `${road.name} (${road.id.slice(-4)})`,
+      station: s === null ? 'unknown' : `${s.toFixed(0)} m`,
+      lanes: stretch ? `${stretch.lanes.value}, ${stretch.lanes.status}` : 'UNKNOWN',
+      height: road.height.status,
+      line: `${road.line.status}, moved up to ${road.moved} m`,
+      assumptions: [...new Set(used)].join(', ') || 'none',
     };
   }
 
@@ -235,45 +511,164 @@ export class App {
     const frameMs = now - this.lastFrame;
     this.lastFrame = now;
     const dt = Math.min(0.25, Math.max(0, frameMs / 1000));
+    const pad = this.gamepads.read();
 
-    this.profiler.measure('physics', () => {
-      const free = this.cameraMode === 'free';
-      const key = (...codes: string[]) => !free && this.keyboard.isDown(...codes);
-      const controls = this.controls.update(
-        {
-          forward: key('KeyW', 'ArrowUp'),
-          back: key('KeyS', 'ArrowDown'),
-          left: key('KeyA', 'ArrowLeft'),
-          right: key('KeyD', 'ArrowRight'),
-          handbrake: key('Space'),
-        },
-        this.vehicle.speed,
-        dt,
-      );
-      this.physics.setControls(PLAYER, controls);
-      const { alpha } = this.clock.advance(dt, (step) => this.physics.stepAll(step));
-      this.vehicle = this.physics.interpolatedState(PLAYER, alpha);
-    });
+    this.profiler.measure('physics', () => this.simulate(dt, pad));
+    this.updateLook(dt, pad);
+    if (this.phase !== 'paused' && this.settings.dayMinutes > 0) {
+      this.setTime(this.hours + (dt / (this.settings.dayMinutes * 60)) * 24);
+    }
+    const weather = this.phase === 'paused' ? this.weather.state : this.weather.update(dt);
+    this.physics.environment.wetness = weather.wetness;
 
     const view = this.updateCamera(dt);
     this.view = view;
+    const dark = this.sun.y < 0.05 || weather.rain > 0.3;
+    const lights = this.headlights === 'auto' ? dark : this.headlights === 'on';
+    const inside = this.cameraMode === 'cockpit' && this.phase !== 'menu' && !this.blend.active;
     this.profiler.measure('streaming', () => this.streamer.update(this.focus));
     this.profiler.measure('render', () =>
-      this.engine.render(
+      this.engine.render({
         view,
-        new Map([[PLAYER, this.vehicle]]),
-        this.cameraMode === 'cockpit' ? PLAYER : null,
-      ),
+        vehicle: {
+          state: this.vehicle,
+          signals: {
+            brake: this.brake,
+            headlights: lights,
+            indicator: this.indicator,
+            steeringRatio: STEERING_RATIO,
+            paint: this.settings.paint,
+          },
+          inside,
+        },
+        traffic: this.traffic.vehicles.values(),
+        sun: this.sun,
+        cloud: weather.cloud,
+        rain: weather.rain,
+        wetness: weather.wetness,
+        visibility: weather.visibility,
+        covered: this.covered,
+        dt,
+      }),
     );
     this.profiler.endFrame(frameMs);
 
+    const v = this.vehicle;
+    this.audio?.update(
+      {
+        rpm: v.engineRpm,
+        throttle: this.throttle,
+        speed: v.speed,
+        slip: Math.max(0, ...(v.wheels ?? []).map((w) => w.slip)),
+        impact: v.impact ?? 0,
+        wetness: weather.wetness,
+        rain: weather.rain,
+        inside: this.cameraMode === 'cockpit',
+        covered: this.covered,
+      },
+      this.spec,
+    );
+    if (this.phase === 'driving') {
+      this.hud.update(v, {
+        road: this.roadName(),
+        indicator: this.indicator,
+        manual: this.settings.gearbox === 'manual',
+        camera: this.cameraMode,
+      });
+    }
     if (now - this.lastPanel >= PANEL_INTERVAL_MS) {
       this.lastPanel = now;
-      this.panel.update(this.snapshot());
+      this.locate();
+      this.covered = this.isCovered();
+      this.warnAtEnd();
+      if (this.panel.visible) this.panel.update(this.snapshot());
     }
   }
 
+  private roadName(): string {
+    const road = this.evidence?.roads.find((r) => r.id === this.vehicle.roadId);
+    if (!road) return '';
+    return road.name === 'Ramp' ? 'Expressway ramp' : road.name;
+  }
+
+  private isCovered(): boolean {
+    const { x, y, z } = this.vehicle.position;
+    const over = this.surface.sample(x, z, y + 25);
+    return over !== null && over.height > y + 3;
+  }
+
+  private warnAtEnd(): void {
+    if (this.phase !== 'driving' || !this.station) return;
+    const last = this.lanes
+      .filter((l) => l.data.roadId === this.station!.road && l.data.leavesArea)
+      .reduce((m, l) => Math.max(m, l.data.stations[l.data.stations.length - 1]), 0);
+    if (last > 0 && last - this.station.s < 130) {
+      this.hud.say('End of the game area. T: change direction, Esc: menu', 1);
+    }
+  }
+
+  private simulate(dt: number, pad: ReturnType<Gamepads['read']>): void {
+    if (this.phase === 'paused') return;
+    const free = this.cameraMode === 'free' || this.phase === 'menu';
+    const key = (...codes: string[]) => !free && this.keyboard.isDown(...codes);
+    const controls = this.controls.update(
+      {
+        forward: key('KeyW', 'ArrowUp'),
+        back: key('KeyS', 'ArrowDown'),
+        left: key('KeyA', 'ArrowLeft'),
+        right: key('KeyD', 'ArrowRight'),
+        handbrake: key('Space') || this.phase === 'menu' || (!free && !!pad?.intent.handbrake),
+        steer: free ? 0 : (pad?.intent.steer ?? 0),
+        gas: free ? 0 : (pad?.intent.gas ?? 0),
+        brakePedal: free ? 0 : (pad?.intent.brakePedal ?? 0),
+      },
+      this.vehicle.speed,
+      dt,
+    );
+    this.brake = controls.brake;
+    this.throttle = controls.throttle;
+    this.physics.setControls(PLAYER, {
+      ...controls,
+      manual: this.settings.gearbox === 'manual',
+      shift: this.shift,
+    });
+    this.shift = 0;
+    const { alpha } = this.clock.advance(dt, (step) => {
+      this.physics.stepAll(step);
+      const s = this.physics.interpolatedState(PLAYER, 1);
+      this.traffic.step(step, {
+        position: s.position,
+        heading: s.heading,
+        speed: s.speed,
+        length: this.spec.dimensions.length,
+      });
+    });
+    this.vehicle = this.physics.interpolatedState(PLAYER, alpha);
+  }
+
+  private updateLook(dt: number, pad: ReturnType<Gamepads['read']>): void {
+    this.lookIdle += dt;
+    if (pad && (pad.lookX || pad.lookY)) {
+      this.turnHead(pad.lookX * dt * 2.6, -pad.lookY * dt * 1.6);
+    }
+    // Eyes return to the road after a moment.
+    if (this.lookIdle > 1.4 && this.phase === 'driving') {
+      const k = smoothing(dt, 0.35);
+      this.look = { yaw: this.look.yaw * (1 - k), pitch: this.look.pitch * (1 - k) };
+    }
+  }
+
+  private turnHead(yaw: number, pitch: number): void {
+    this.lookIdle = 0;
+    const most = this.cameraMode === 'chase' ? Math.PI : 2.2;
+    this.look = {
+      yaw: clamp(this.look.yaw + yaw * this.settings.look, -most, most),
+      pitch: clamp(this.look.pitch + pitch * this.settings.look, -0.7, 0.5),
+    };
+  }
+
   private updateCamera(dt: number): CameraView {
+    if (this.phase === 'menu') return this.menuView(dt);
     if (this.cameraMode === 'free') {
       const k = this.keyboard;
       const view = this.freeCamera.update(
@@ -290,9 +685,30 @@ export class App {
       return view;
     }
     this.focus = this.vehicleFocus();
-    return this.cameraMode === 'cockpit'
-      ? cockpitView(this.vehicle, this.spec)
-      : this.chaseCamera.update(this.vehicle, this.spec, dt);
+    const { vehicle, spec, look } = this;
+    const view =
+      this.cameraMode === 'cockpit'
+        ? cockpitView(vehicle, spec, look)
+        : this.cameraMode === 'hood'
+          ? hoodView(vehicle, spec, look)
+          : this.chaseCamera.update(vehicle, spec, dt, look);
+    return this.blend.apply(view, vehicle.position, dt);
+  }
+
+  /** Slow turn around the parked car behind the menu. */
+  private menuView(dt: number): CameraView {
+    this.focus = this.vehicleFocus();
+    this.menuTurn += dt * 0.045;
+    const { position: p, heading } = this.vehicle;
+    const a = heading + Math.PI + Math.sin(this.menuTurn) * 0.85;
+    const position = { x: p.x - Math.sin(a) * 6.4, y: p.y + 1.35, z: p.z + Math.cos(a) * 6.4 };
+    // The menu covers the left third, so the car stands to the right of the middle.
+    const side = 1.9;
+    return {
+      position,
+      target: { x: p.x - Math.cos(a) * side, y: p.y + 1.0, z: p.z - Math.sin(a) * side },
+      fov: 46,
+    };
   }
 
   private vehicleFocus() {
@@ -306,12 +722,28 @@ export class App {
   }
 
   private onKey(code: string): void {
-    if (code === 'KeyC') {
-      const next = (CAMERA_ORDER.indexOf(this.cameraMode) + 1) % CAMERA_ORDER.length;
-      this.setCamera(CAMERA_ORDER[next]);
-    } else if (code === 'KeyR') this.teleport(this.spawn);
-    else if (code === 'KeyH') this.panel.toggle();
-    else if (code === 'KeyB') {
+    if (code === 'Escape' && this.phase !== 'driving') {
+      if (this.ui.open === 'pause') this.setPhase('driving');
+      else if (this.ui.open !== 'main') this.ui.show(this.phase === 'menu' ? 'main' : 'pause');
+      return;
+    }
+    if (this.phase !== 'driving') return;
+    if (code === 'Escape' || code === 'KeyP') this.togglePause();
+    else if (code === 'KeyC') this.nextCamera();
+    else if (code === 'KeyR') this.backOntoRoad();
+    else if (code === 'KeyT') this.turnAround();
+    else if (code === 'KeyH') {
+      this.applySettings({ developer: !this.panel.visible });
+    } else if (code === 'KeyL') {
+      this.headlights = { auto: 'on', on: 'off', off: 'auto' }[this.headlights] as 'auto';
+      this.hud.say(`Headlights: ${this.headlights}`, 2);
+    } else if (code === 'KeyZ') this.shift = -1;
+    else if (code === 'KeyX') this.shift = 1;
+    else if (code === 'KeyQ' && this.cameraMode !== 'free') {
+      this.indicator = this.indicator === -1 ? 0 : -1;
+    } else if (code === 'KeyE' && this.cameraMode !== 'free') {
+      this.indicator = this.indicator === 1 ? 0 : 1;
+    } else if (code === 'KeyB' && this.panel.visible) {
       this.engine.sectors.showBoundaries = !this.engine.sectors.showBoundaries;
     } else if (code === 'BracketLeft') this.chaseCamera.distance -= 1;
     else if (code === 'BracketRight') this.chaseCamera.distance += 1;
@@ -323,12 +755,21 @@ export class App {
       this.engine.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     resize();
     window.addEventListener('resize', resize, { signal });
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (document.hidden && this.phase === 'driving') this.setPhase('paused');
+      },
+      { signal },
+    );
     this.canvas.addEventListener(
       'pointermove',
       (e) => {
-        if (this.cameraMode === 'free' && e.buttons & 1) {
+        if (!(e.buttons & 1)) return;
+        if (this.cameraMode === 'free') {
           this.freeCamera.look(e.movementX * 0.003, -e.movementY * 0.003);
-        }
+        } else if (this.phase === 'driving')
+          this.turnHead(e.movementX * 0.004, -e.movementY * 0.003);
       },
       { signal },
     );

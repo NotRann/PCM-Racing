@@ -132,7 +132,7 @@ function separate(specs: CorridorSpec[], p: WorldParameters) {
       (c) => c.separation > 2.4 && (drivable(c.upper) || drivable(c.lower)),
     );
   let corridors = buildCorridors(specs, settings);
-  let found: Conflict[] = [];
+  let found: Conflict[];
   for (let round = 0; round < 12; round++) {
     found = relevant(corridors);
     const tight = found.filter((c) => c.separation < least - 0.02);
@@ -295,7 +295,7 @@ function trafficNetwork(corridors: Map<string, Corridor>, p: WorldParameters): T
     const c = corridors.get(longId(short))!;
     const from = row.range ? c.fromSource(row.range[0]) + 8 : 0;
     const to = row.range ? c.fromSource(row.range[1]) - 8 : c.curve.length;
-    const steps = Math.ceil((to - from) / 4);
+    const steps = Math.ceil(to - from);
     const speed = (row.ramp ? p.rampSpeedKph : p.mainSpeedKph) * kph;
     for (let i = 1; i <= c.laneCount; i++) {
       let run: TrafficLane | null = null;
@@ -310,6 +310,9 @@ function trafficNetwork(corridors: Map<string, Corridor>, p: WorldParameters): T
           run = null;
           continue;
         }
+        let lateral = (b[i - 1] + b[i]) / 2;
+        if (short === '0001' && i <= 4) lateral = throughPlaza(c.toSource(s), lateral, i, p);
+        const q = beside(c, s, lateral);
         if (!run) {
           run = {
             id: `${short}-${i}${part++ ? `-${part}` : ''}`,
@@ -320,13 +323,17 @@ function trafficNetwork(corridors: Map<string, Corridor>, p: WorldParameters): T
             stations: [],
             next: [],
             ends: false,
+            leavesArea: false,
             slow: short === '0001' ? [[c.fromSource(PLAZA.booths), 5.5]] : [],
           };
           lanes.push(run);
         }
-        let lateral = (b[i - 1] + b[i]) / 2;
-        if (short === '0001' && i <= 4) lateral = throughPlaza(c.toSource(s), lateral, i, p);
-        const q = beside(c, s, lateral);
+        // A point every 4 m, and the exact end: the newest point moves along until it is due.
+        const kept = run.stations.length;
+        if (kept > 1 && run.stations[kept - 1] - run.stations[kept - 2] < 3.9) {
+          run.points.length -= 3;
+          run.stations.pop();
+        }
         run.points.push(round(q.x), round(q.y), round(q.z));
         run.stations.push(round(s));
       }
@@ -346,6 +353,10 @@ function trafficNetwork(corridors: Map<string, Corridor>, p: WorldParameters): T
     });
     l.next = found.map((n) => n.id);
     l.ends = found.length === 0;
+    const c = corridors.get(l.roadId)!;
+    const range = MAIN_ROADS[shortId(l.roadId)].range;
+    l.leavesArea =
+      l.ends && !!range && l.stations[l.stations.length - 1] > c.fromSource(range[1]) - 12;
   }
   return { worldId: WORLD_ID, lanes: usable };
 }
@@ -358,7 +369,8 @@ function throughPlaza(u: number, lateral: number, lane: number, p: WorldParamete
     const t = Math.min(1, Math.max(0, (u - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
-  const w = ease(PLAZA.widens + 20, PLAZA.booths - 25) * (1 - ease(PLAZA.booths + 20, PLAZA.narrow));
+  const w =
+    ease(PLAZA.widens + 20, PLAZA.booths - 25) * (1 - ease(PLAZA.booths + 20, PLAZA.narrow));
   return lateral + (booth - lateral) * w;
 }
 
