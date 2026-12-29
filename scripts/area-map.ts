@@ -4,6 +4,9 @@ interface AreaMap {
   ring: Point[];
   roads: { record: RoadRecord; points: Point[] }[];
   context: Point[][];
+  /** Work package 3: numbered connection points, and toll plazas. */
+  connections?: { id: string; point: Point; status: 'mapped' | 'mapped-doubtful' }[];
+  tolls?: Point[];
 }
 interface Panel {
   title: string;
@@ -22,6 +25,8 @@ const COLOURS = {
   'surface-reached': '#1f5fbf',
   'surface-other': '#6f86a6',
 } as const;
+/** Verified is listed so the legend can say that none is. */
+const STATUS = { verified: '#2e7d32', mapped: '#ffd54f', 'mapped-doubtful': '#d81b9a' } as const;
 const OVERVIEW: Panel = {
   title: 'Whole area',
   x: 40,
@@ -67,11 +72,11 @@ const DETAILS: Panel[] = [
     title: 'Detail D: closed stub at Phetchaburi',
     x: 880,
     y: 1720,
-    scale: 0.86,
-    west: -330,
+    scale: 1.35,
+    west: -210,
     south: -145,
-    east: 220,
-    north: 270,
+    east: 130,
+    north: 180,
   },
 ];
 
@@ -79,9 +84,9 @@ const escape = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 /** A self-contained SVG for human review. Every inventoried road carries its id in `data-id`. */
-export function renderAreaMap({ ring, roads, context }: AreaMap): string {
+export function renderAreaMap({ ring, roads, context, connections, tolls = [] }: AreaMap): string {
   const width = 1860;
-  const height = 2130;
+  const height = 2210;
   const out: string[] = [];
   const text = (x: number, y: number, s: string, size = 13, extra = '') =>
     out.push(
@@ -131,7 +136,7 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
     }
     for (const { record, points } of roads) {
       const ends = [points[0], points.at(-1)!];
-      if (record.role === 'ramp') {
+      if (record.role === 'ramp' && !connections) {
         for (const q of ends) {
           const [x, y] = at(q);
           out.push(
@@ -155,6 +160,19 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
           `<rect x="${(x - 3).toFixed(1)}" y="${(y - 3).toFixed(1)}" width="6" height="6" fill="#111"/>`,
         );
       });
+    }
+    for (const c of connections ?? []) {
+      const [x, y] = at(c.point);
+      const id = overview ? ` data-connection="${c.id}"` : '';
+      out.push(
+        `<circle${id} cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${overview ? 3.5 : 5.5}" fill="${STATUS[c.status]}" stroke="#222" stroke-width="1.2"><title>${c.id}</title></circle>`,
+      );
+    }
+    for (const q of tolls) {
+      const [x, y] = at(q);
+      out.push(
+        `<path d="M${x.toFixed(1)} ${(y - 6).toFixed(1)}l6 6l-6 6l-6 -6Z" fill="#00838f" stroke="#fff"/>`,
+      );
     }
     out.push('</g>');
     if (!overview) {
@@ -219,6 +237,16 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
         }
       }
     }
+    if (!overview && connections) {
+      for (const c of connections.filter(({ point }) => visible(point))) {
+        const [x, y] = at(c.point);
+        // Alternate sides, so that neighbouring numbers do not overlap.
+        const [dx, dy] = Number(c.id.slice(-2)) % 2 === 0 ? [7, -5] : [-24, 15];
+        for (const style of ['stroke="#fff" stroke-width="3"', 'fill="#4a148c"']) {
+          text(x + dx, y + dy, `C${c.id.slice(-2)}`, 10, `font-weight="700" ${style}`);
+        }
+      }
+    }
     const metres = overview ? 500 : 200;
     const [bx, by] = [p.x + 12, p.y + h - 14];
     out.push(`<path d="M${bx} ${by}h${metres * p.scale}" stroke="#111" stroke-width="3"/>`);
@@ -233,14 +261,16 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
   text(
     40,
     42,
-    'Bangkok Prototype 01: Din Daeng–Makkasan. Proposed boundary and road inventory',
+    connections
+      ? 'Bangkok Prototype 01: Din Daeng–Makkasan. Ramp connections shown by the map'
+      : 'Bangkok Prototype 01: Din Daeng–Makkasan. Boundary and road inventory',
     24,
     'font-weight="700"',
   );
   text(
     40,
     68,
-    'For review. Nothing is verified. Ids are the last four digits of LOC-BKK-DDM-nnnn. North is up.',
+    'For review. Nothing is verified. Road ids are the last four digits of LOC-BKK-DDM-nnnn; C01 is CON-BKK-DDM-0001. North is up.',
     14,
   );
   const at = panel(OVERVIEW, true);
@@ -284,12 +314,9 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
     (colour: string, dash = '') =>
     (v: number) =>
       `<path d="M40 ${v}h56" stroke="${colour}" stroke-width="3"${dash}/>`;
-  legend(line('#2e7d32'), 'Proposed boundary');
+  legend(line('#2e7d32'), 'Study boundary');
   legend(line(COLOURS.expressway), 'Expressway or tollway carriageway');
-  legend(
-    line(COLOURS.ramp, ' stroke-dasharray="7 3"'),
-    'Ramp: every connection UNRESOLVED until package 3 (none verified)',
-  );
+  legend(line(COLOURS.ramp, ' stroke-dasharray="7 3"'), 'Ramp: no connection is verified');
   legend(
     line(COLOURS['surface-reached']),
     'Surface road sharing a map node with an expressway or ramp',
@@ -298,10 +325,22 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
     line(COLOURS['surface-other']),
     'Other main street inside the boundary (not numbered on the map)',
   );
-  legend(
-    (v) => `<circle cx="68" cy="${v}" r="4" fill="#fff" stroke="#333" stroke-width="1.4"/>`,
-    'Ramp end: apparent merge, split or street junction, unconfirmed',
-  );
+  const dot = (fill: string) => (v: number) =>
+    `<circle cx="68" cy="${v}" r="5.5" fill="${fill}" stroke="#222" stroke-width="1.2"/>`;
+  if (connections) {
+    legend(dot(STATUS.verified), 'Connection VERIFIED: none yet');
+    legend(dot(STATUS.mapped), 'Connection shown by the map, UNCONFIRMED');
+    legend(dot(STATUS['mapped-doubtful']), 'Connection shown by the map, but a mapper doubted it');
+    legend(
+      (v) => `<path d="M68 ${v - 6}l6 6l-6 6l-6 -6Z" fill="#00838f"/>`,
+      'Toll plaza shown by the map',
+    );
+  } else {
+    legend(
+      (v) => `<circle cx="68" cy="${v}" r="4" fill="#fff" stroke="#333" stroke-width="1.4"/>`,
+      'Ramp end: apparent merge, split or street junction, unconfirmed',
+    );
+  }
   legend(
     (v) => `<rect x="65" y="${v - 3}" width="6" height="6" fill="#111"/>`,
     'Road continues outside the boundary',
@@ -315,7 +354,7 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
   text(
     40,
     height - 20,
-    'Map data © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright), as of 2026-12-29. Drawn from REF-BKK-DDM-0001.',
+    `Map data © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright), as of 2026-12-29. Drawn from ${connections ? 'REF-BKK-DDM-0003' : 'REF-BKK-DDM-0001'}.`,
     12,
   );
   out.push('</svg>');

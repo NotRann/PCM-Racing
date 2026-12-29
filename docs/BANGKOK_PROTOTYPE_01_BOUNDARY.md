@@ -122,7 +122,7 @@ OpenStreetMap does not say when each road was last surveyed. A reviewer may reas
 
 ## Needed for package 3
 
-A further extract with turn restrictions, signals, toll booths and barriers. It was obtained on 2026-12-29 for the box 13.742–13.785 N, 100.541–100.561 E, and will be recorded with package 3.
+A further extract with turn restrictions, signals, toll booths and barriers. It was obtained on 2026-12-29 for the box 13.742–13.785 N, 100.541–100.561 E, and is recorded as `REF-BKK-DDM-0003`.
 
 It is still the same source. Confirming a connection also needs an independent one: our own drive video or EXAT drawings.
 

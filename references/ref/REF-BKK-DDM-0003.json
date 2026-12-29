@@ -1,0 +1,25 @@
+{
+  "id": "REF-BKK-DDM-0003",
+  "type": "map-data",
+  "title": "OpenStreetMap roads, restrictions, signals and toll booths, Prototype 01, as of 2026-12-29T09:20:50Z",
+  "source": "Overpass API, overpass-api.de; query: [out:json][timeout:120][bbox:13.742,100.541,13.785,100.561];(way[highway];relation[type=restriction];node[highway~\"^(traffic_signals|stop|give_way|motorway_junction)$\"];node[barrier];);out body geom;",
+  "url": "https://overpass-api.de/query_form.html",
+  "creator": "OpenStreetMap contributors",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": { "lon": 100.551, "lat": 13.7635, "heading": null },
+  "accuracy": "Varies by mapper; not checked",
+  "licence": {
+    "name": "ODbL 1.0",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "© OpenStreetMap contributors",
+    "proof": "https://osmfoundation.org/wiki/Licence_and_Legal_FAQ"
+  },
+  "file": {
+    "storage": "osm-prototype-01-connections-2026-12-29.json (outside Git)",
+    "sha256": "7a5b3d6d0ef18b2529a16414d43ada2c4abc661ee068f616ede86cd8e8410718"
+  },
+  "derivedFrom": ["REF-BKK-DDM-0001"],
+  "limitations": "Same database as REF-BKK-DDM-0001 and -0002, so NOT independent evidence. Coverage point is the centre of the query box. No heights or buildings. Survey dates of individual features are not recorded, so 'captured' is null."
+}
