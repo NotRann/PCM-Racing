@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0007",
+  "type": "video",
+  "title": "Driving in Bangkok 2022 | North to East - Don Muang to Sri Nakarindra",
+  "source": "YouTube, channel: Bangkok Drives Eye View",
+  "url": "https://www.youtube.com/watch?v=EDRdIwJeFV8",
+  "creator": "Bangkok Drives Eye View",
+  "published": "2022-05-01",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "Visual only; no measurements taken",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "Bangkok Drives Eye View",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; watched online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Cuts and side views leave gaps. A billboard advertises an event of March to April 2022, which suggests spring 2022. Sampled as stills."
+}

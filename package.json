@@ -19,6 +19,7 @@
     "area:build": "tsx scripts/build-area.ts",
     "research:osm": "tsx scripts/osm-report.ts",
     "connections:build": "tsx scripts/build-connections.ts",
+    "video:report": "tsx scripts/video-report.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

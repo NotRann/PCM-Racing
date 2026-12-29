@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0009",
+  "type": "video",
+  "title": "Sirat Expy (Toll road) from Phaholyothin to Rama 9 | Thailand Drive 4K",
+  "source": "YouTube, channel: Drive So far",
+  "url": "https://www.youtube.com/watch?v=pZ09RW5X6T0",
+  "creator": "Drive So far",
+  "published": "2025-09-23",
+  "captured": "2025-09",
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "Visual only; no measurements taken",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "Drive So far",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; watched online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Recording month is from the uploader's description. Sampled as stills."
+}

@@ -1,0 +1,948 @@
+{
+  "boundary": "BKK-DDM-BOUNDARY-02",
+  "method": "Videos were opened on YouTube on 2026-12-29 and sampled as still moments. None was watched in full, downloaded or copied.",
+  "videos": [
+    {
+      "reference": "REF-BKK-DDM-0004",
+      "youtubeId": "wxbfhgbuv0U",
+      "seconds": 1524,
+      "route": "Chaloem Mahanakhon northbound, Vibhavadi Rangsit, Don Mueang Tollway",
+      "direction": "Northbound",
+      "quality": "Clear, daytime, overcast. Speed, compass and a live map are shown on screen",
+      "continuity": "Looks continuous in the part reviewed (13:00 to 21:00)",
+      "usefulness": "Best single reference: the on-screen map gives the position",
+      "roads": ["LOC-BKK-DDM-0002", "LOC-BKK-DDM-0004", "LOC-BKK-DDM-0009", "LOC-BKK-DDM-0062"],
+      "observations": [
+        {
+          "at": 780,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "Three lanes with a lane merging or ending on the left behind a hatched area; concrete barriers both sides; double-armed lights in the median (probably just south of the study area)",
+          "seen": "high",
+          "location": "uncertain"
+        },
+        {
+          "at": 792,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "A steel gantry spans the carriageway; a tall tower stands to the left (probably just south of the study area)",
+          "seen": "high",
+          "location": "uncertain"
+        },
+        {
+          "at": 828,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "Road bends right with chevron signs on the left; an elevated structure crosses ahead",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 840,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "An overpass crosses above, ahead of a right-hand bend",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 848,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": ["CON-BKK-DDM-0015"],
+          "text": "A road joins from the left behind a painted hatched area; an overpass is ahead",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 858,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "Four lanes; tall noise barrier on the left; a tower crane beside the road",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 884,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "Four lanes; an elevated road runs parallel on the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 903,
+          "roads": ["LOC-BKK-DDM-0062"],
+          "connections": [],
+          "text": "The road is now at ground level and wide, with grass and a metal guardrail on the right and an elevated road on pillars beyond it; power lines on the left",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 920,
+          "roads": ["LOC-BKK-DDM-0062"],
+          "connections": [],
+          "text": "A concrete divider separates two sets of northbound lanes; buildings and trees at street level on the left",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 960,
+          "roads": ["LOC-BKK-DDM-0004", "LOC-BKK-DDM-0009"],
+          "connections": [],
+          "text": "Stopped in a toll booth lane: narrow lane, barrier arm, yellow and black protection",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 990,
+          "roads": ["LOC-BKK-DDM-0004", "LOC-BKK-DDM-0009"],
+          "connections": [],
+          "text": "Two lanes past the toll plaza at low level, with the elevated tollway on the right; a footbridge ahead",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 1020,
+          "roads": [],
+          "connections": [],
+          "text": "On the elevated tollway: three lanes, concrete parapets, low-rise city below",
+          "seen": "high",
+          "location": "uncertain"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0005",
+      "youtubeId": "rkRGlQXJxkI",
+      "seconds": 2094,
+      "route": "Si Rat westbound, Makkasan ramps, Chaloem Mahanakhon northbound, Din Daeng",
+      "direction": "Westbound, then northbound",
+      "quality": "Clear, daytime. Date, clock and speed are shown on screen",
+      "continuity": "Edited: replays from other cameras are inserted. The on-screen clock shows the true order",
+      "usefulness": "Most recent view of the east-to-north ramps, and evidence of works at Din Daeng",
+      "roads": [
+        "LOC-BKK-DDM-0002",
+        "LOC-BKK-DDM-0006",
+        "LOC-BKK-DDM-0018",
+        "LOC-BKK-DDM-0020",
+        "LOC-BKK-DDM-0022",
+        "LOC-BKK-DDM-0062"
+      ],
+      "observations": [
+        {
+          "at": 1470,
+          "roads": ["LOC-BKK-DDM-0006"],
+          "connections": [],
+          "text": "Three lanes, slow traffic; dark red high-rise blocks on the right",
+          "seen": "high",
+          "location": "uncertain"
+        },
+        {
+          "at": 1560,
+          "roads": ["LOC-BKK-DDM-0006", "LOC-BKK-DDM-0022"],
+          "connections": ["CON-BKK-DDM-0024"],
+          "text": "The carriageway splits: the car keeps left into two lanes; a sign, chevrons and cones stand at the nose on the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 1562,
+          "roads": ["LOC-BKK-DDM-0022"],
+          "connections": [],
+          "text": "Two-lane ramp with concrete parapets both sides; another road runs lower on the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 1648,
+          "roads": ["LOC-BKK-DDM-0020"],
+          "connections": [],
+          "text": "The ramp is wider, about four lanes, with heavy traffic",
+          "seen": "estimated",
+          "location": "probable"
+        },
+        {
+          "at": 1660,
+          "roads": ["LOC-BKK-DDM-0020"],
+          "connections": ["CON-BKK-DDM-0020"],
+          "text": "Overhead signs assign lanes: Sukhumvit and Bang Na/Dao Khanong on blue to the left, Din Daeng on green to the right",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 1663,
+          "roads": ["LOC-BKK-DDM-0018", "LOC-BKK-DDM-0020"],
+          "connections": ["CON-BKK-DDM-0020"],
+          "text": "The ramp splits. Two lanes go right towards Din Daeng; several lanes of queued traffic go left",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 1672,
+          "roads": ["LOC-BKK-DDM-0018"],
+          "connections": [],
+          "text": "Two-lane ramp; the uploader's caption calls it the Makkasan ring interchange",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 1720,
+          "roads": ["LOC-BKK-DDM-0018"],
+          "connections": ["CON-BKK-DDM-0015"],
+          "text": "Two-lane ramp bends right past yellow and black chevron barriers and runs down towards a wider road",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 1740,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "Four lanes; tall noise barrier on the left",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 1759,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": ["CON-BKK-DDM-0010"],
+          "text": "Coming down towards Din Daeng. An orange construction sign and tower cranes are on the right",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 1775,
+          "roads": ["LOC-BKK-DDM-0062"],
+          "connections": [],
+          "text": "Street level: site hoarding and red-and-white barriers line the right side. The uploader's caption says this is the underground Orange Line works",
+          "seen": "high",
+          "location": "strong"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0006",
+      "youtubeId": "9zjl9yBNx0Q",
+      "seconds": 1097,
+      "route": "Si Rat eastbound, Makkasan ramps, Chaloem Mahanakhon southbound",
+      "direction": "Eastbound, then southbound",
+      "quality": "Fair, daytime, hazy",
+      "continuity": "Mostly continuous; one cross-fade seen near 10:00",
+      "usefulness": "Shows the west-to-south ramps and their signs",
+      "roads": [
+        "LOC-BKK-DDM-0001",
+        "LOC-BKK-DDM-0005",
+        "LOC-BKK-DDM-0014",
+        "LOC-BKK-DDM-0019",
+        "LOC-BKK-DDM-0020"
+      ],
+      "observations": [
+        {
+          "at": 505,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": [],
+          "text": "Several lanes, a gantry and green signs ahead",
+          "seen": "high",
+          "location": "uncertain"
+        },
+        {
+          "at": 539,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": ["CON-BKK-DDM-0016"],
+          "text": "A gantry sign shows a left fork ahead, with another direction straight on",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 576,
+          "roads": ["LOC-BKK-DDM-0005", "LOC-BKK-DDM-0014"],
+          "connections": ["CON-BKK-DDM-0016"],
+          "text": "The road splits at a nose marked with orange barriers; the car takes the left side. An overpass is ahead",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 588,
+          "roads": ["LOC-BKK-DDM-0014"],
+          "connections": [],
+          "text": "Two-lane ramp bending right beside a very large billboard; chevrons along the left barrier",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 598,
+          "roads": ["LOC-BKK-DDM-0014"],
+          "connections": ["CON-BKK-DDM-0021"],
+          "text": "A tight right-hand bend with a 40 km/h sign, chevrons and a wide hatched area on the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 600,
+          "roads": ["LOC-BKK-DDM-0020"],
+          "connections": ["CON-BKK-DDM-0020"],
+          "text": "Overhead signs: Sukhumvit, then Bang Na/Dao Khanong, then Din Daeng on the right",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 622,
+          "roads": ["LOC-BKK-DDM-0019"],
+          "connections": ["CON-BKK-DDM-0025"],
+          "text": "A two-lane ramp with a merge warning sign and black and yellow barriers joins a road on the left",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 636,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "Four lanes pass under a concrete overpass",
+          "seen": "high",
+          "location": "probable"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0007",
+      "youtubeId": "EDRdIwJeFV8",
+      "seconds": 315,
+      "route": "Don Mueang Tollway southbound, direct ramp, Makkasan, Si Rat eastbound",
+      "direction": "Southbound, then eastbound",
+      "quality": "Clear, daytime; often zoomed in or filmed sideways",
+      "continuity": "Edited highlights with captions; parts of the drive are missing",
+      "usefulness": "Only reference found for the direct tollway-to-Si Rat ramp",
+      "roads": [
+        "LOC-BKK-DDM-0003",
+        "LOC-BKK-DDM-0005",
+        "LOC-BKK-DDM-0008",
+        "LOC-BKK-DDM-0015",
+        "LOC-BKK-DDM-0016"
+      ],
+      "observations": [
+        {
+          "at": 118,
+          "roads": ["LOC-BKK-DDM-0003"],
+          "connections": ["CON-BKK-DDM-0002"],
+          "text": "Tollway gantry: the left lane is for Din Daeng, the two right lanes for Port, Bang Na and Dao Khanong. A lane-drop or fork warning sign is on the left",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 133,
+          "roads": ["LOC-BKK-DDM-0003", "LOC-BKK-DDM-0008"],
+          "connections": ["CON-BKK-DDM-0003"],
+          "text": "An airport sign points to the left; the uploader's caption announces the end of the tollway",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 141,
+          "roads": ["LOC-BKK-DDM-0008"],
+          "connections": [],
+          "text": "Toll plaza with Easy Pass/M-Pass lanes for four-wheel vehicles and a height limit sign",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 162,
+          "roads": ["LOC-BKK-DDM-0015"],
+          "connections": ["CON-BKK-DDM-0019"],
+          "text": "A sign shows a fork: Chaeng Watthana to the left, Rama IX Road to the right",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 172,
+          "roads": ["LOC-BKK-DDM-0015", "LOC-BKK-DDM-0016"],
+          "connections": [],
+          "text": "Left-hand bend with chevron signs, high above the surroundings",
+          "seen": "high",
+          "location": "uncertain"
+        },
+        {
+          "at": 191,
+          "roads": ["LOC-BKK-DDM-0016"],
+          "connections": ["CON-BKK-DDM-0023"],
+          "text": "A two-lane ramp passes under a structure and bends left; a merge sign faces it; the main expressway is alongside on the right",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 198,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": [],
+          "text": "On the main expressway heading east, with several lanes",
+          "seen": "high",
+          "location": "probable"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0008",
+      "youtubeId": "2S9P7JxN4As",
+      "seconds": 1840,
+      "route": "Chaloem Mahanakhon northbound, Makkasan ramps, Si Rat westbound",
+      "direction": "Northbound, then westbound",
+      "quality": "Fair, daytime, blue tint; many signs cannot be read",
+      "continuity": "Looks continuous in the part reviewed (14:00 to 19:00)",
+      "usefulness": "Only reference found for the south-to-west ramps",
+      "roads": [
+        "LOC-BKK-DDM-0002",
+        "LOC-BKK-DDM-0006",
+        "LOC-BKK-DDM-0015",
+        "LOC-BKK-DDM-0017",
+        "LOC-BKK-DDM-0021"
+      ],
+      "observations": [
+        {
+          "at": 858,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "Lane signs ahead: blue on the left, green on the right; an elevated road is on the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 872,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "A long overpass crosses from left to right above the road",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 886,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": ["CON-BKK-DDM-0022"],
+          "text": "Wide carriageway with a blue sign over the left side and a green sign over the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 900,
+          "roads": ["LOC-BKK-DDM-0021"],
+          "connections": [],
+          "text": "Two-lane ramp with billboards on the left and trees on the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 914,
+          "roads": ["LOC-BKK-DDM-0021"],
+          "connections": [],
+          "text": "Right-hand bend; a blue sign with a fork diagram is ahead",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 950,
+          "roads": ["LOC-BKK-DDM-0015"],
+          "connections": ["CON-BKK-DDM-0019"],
+          "text": "Two blue signs side by side show different directions at a split",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 972,
+          "roads": ["LOC-BKK-DDM-0006"],
+          "connections": ["CON-BKK-DDM-0017"],
+          "text": "A lane joins on the left behind a hatched area on a wide expressway",
+          "seen": "high",
+          "location": "probable"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0009",
+      "youtubeId": "pZ09RW5X6T0",
+      "seconds": 744,
+      "route": "Si Rat eastbound, straight through Makkasan",
+      "direction": "Eastbound",
+      "quality": "Clear and bright, daytime",
+      "continuity": "Looks continuous in the part reviewed (1:00 to 9:30)",
+      "usefulness": "Clean view of Si Rat eastbound and the ramps above it",
+      "roads": ["LOC-BKK-DDM-0005"],
+      "observations": [
+        {
+          "at": 330,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": ["CON-BKK-DDM-0016"],
+          "text": "Two gantry signs side by side assign lanes before a split",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 356,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": [],
+          "text": "Three lanes; an overpass is visible far ahead",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 366,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": [],
+          "text": "A curved ramp on tall piers crosses above from left to right",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 376,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": [],
+          "text": "Directly under a second overhead structure; green signs ahead",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 402,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": [],
+          "text": "Three lanes, a gantry with two green signs, dense high-rise skyline",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 450,
+          "roads": ["LOC-BKK-DDM-0005"],
+          "connections": [],
+          "text": "Dark red high-rise blocks stand on the left",
+          "seen": "high",
+          "location": "uncertain"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0010",
+      "youtubeId": "GCj8IFJeALE",
+      "seconds": 963,
+      "route": "Si Rat westbound, straight through Makkasan",
+      "direction": "Westbound",
+      "quality": "Clear, daytime, cloudy",
+      "continuity": "Looks continuous in the part reviewed (4:00 to 8:00)",
+      "usefulness": "Newest reference; road arrows and lane signs are clear",
+      "roads": ["LOC-BKK-DDM-0006"],
+      "observations": [
+        {
+          "at": 270,
+          "roads": [],
+          "connections": [],
+          "text": "A wide toll plaza with Easy Pass lanes, outside the study area to the east",
+          "seen": "high",
+          "location": "uncertain"
+        },
+        {
+          "at": 328,
+          "roads": ["LOC-BKK-DDM-0006"],
+          "connections": ["CON-BKK-DDM-0024"],
+          "text": "Gantry: the left sign names Din Daeng, Bang Na and Dao Khanong; the right sign is for the other direction",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 340,
+          "roads": ["LOC-BKK-DDM-0006"],
+          "connections": ["CON-BKK-DDM-0024"],
+          "text": "Painted arrows in the lanes: a turn arrow on the left and straight arrows beside it; about four lanes",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 364,
+          "roads": ["LOC-BKK-DDM-0006"],
+          "connections": [],
+          "text": "An overhead ramp curves across ahead; concrete parapets both sides",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 376,
+          "roads": ["LOC-BKK-DDM-0006"],
+          "connections": [],
+          "text": "A second overhead ramp on tall concrete piers crosses above",
+          "seen": "high",
+          "location": "strong"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0011",
+      "youtubeId": "bh6Uh5G_pSE",
+      "seconds": 1028,
+      "route": "Chaloem Mahanakhon southbound from Din Daeng",
+      "direction": "Southbound",
+      "quality": "Clear and sunny, daytime; wide lens",
+      "continuity": "Looks continuous in the part reviewed (0:05 to 3:35)",
+      "usefulness": "Best southbound view of the whole prototype section",
+      "roads": ["LOC-BKK-DDM-0001"],
+      "observations": [
+        {
+          "at": 5,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "Din Daeng toll plaza: dark canopy, green lane lights, an elevated road passing over it",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 29,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "Leaving the plaza at low level; an elevated road on pillars runs beside it on the left",
+          "seen": "high",
+          "location": "strong"
+        },
+        {
+          "at": 50,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "Two to three lanes between concrete barriers; the road on the left is still higher",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 70,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "Three lanes, noise barrier on the right, an overpass ahead",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 90,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "Right-hand bend with trees on the left; an overpass crosses ahead with a tall tower behind it",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 110,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "Left-hand bend with chevron signs on the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 130,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "A high concrete ramp passes close overhead on the left",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 150,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": ["CON-BKK-DDM-0030"],
+          "text": "Gantry: the left lane is for Sukhumvit, the two right lanes for Dao Khanong",
+          "seen": "high",
+          "location": "probable"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0012",
+      "youtubeId": "fnq0kjkq97o",
+      "seconds": 1209,
+      "route": "Vibhavadi Rangsit southbound, Chaloem Mahanakhon southbound",
+      "direction": "Southbound",
+      "quality": "Clear, daytime, overcast",
+      "continuity": "Not checked closely",
+      "usefulness": "Shows the approach from Vibhavadi Rangsit Road at ground level",
+      "roads": ["LOC-BKK-DDM-0001", "LOC-BKK-DDM-0060"],
+      "observations": [
+        {
+          "at": 420,
+          "roads": ["LOC-BKK-DDM-0001", "LOC-BKK-DDM-0060"],
+          "connections": [],
+          "text": "Two lanes at ground level between elevated roads: one overhead on the left on tall pillars, one rising on the right",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 480,
+          "roads": ["LOC-BKK-DDM-0001"],
+          "connections": [],
+          "text": "Right-hand bend; a dark overpass crosses ahead with a tall tower behind it",
+          "seen": "high",
+          "location": "probable"
+        }
+      ]
+    },
+    {
+      "reference": "REF-BKK-DDM-0013",
+      "youtubeId": "N8RrgeWK2TI",
+      "seconds": 3586,
+      "route": "Chaloem Mahanakhon northbound, Vibhavadi Rangsit northbound",
+      "direction": "Northbound",
+      "quality": "Clear and sunny, daytime",
+      "continuity": "Not checked closely",
+      "usefulness": "Second, independent 2026 view of the works at Din Daeng",
+      "roads": ["LOC-BKK-DDM-0002", "LOC-BKK-DDM-0062"],
+      "observations": [
+        {
+          "at": 1600,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "An overpass crosses above from right to left; billboards both sides",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 1640,
+          "roads": ["LOC-BKK-DDM-0002"],
+          "connections": [],
+          "text": "Hatched area on the left; an overpass is ahead",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 1680,
+          "roads": ["LOC-BKK-DDM-0002", "LOC-BKK-DDM-0062"],
+          "connections": ["CON-BKK-DDM-0010"],
+          "text": "Near Din Daeng: site hoarding and red-and-white barriers line the right side of the road",
+          "seen": "high",
+          "location": "probable"
+        },
+        {
+          "at": 1720,
+          "roads": ["LOC-BKK-DDM-0062"],
+          "connections": [],
+          "text": "Ground-level road with a concrete divider; three gantry signs ahead; an elevated road on the right",
+          "seen": "high",
+          "location": "probable"
+        }
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "youtubeId": "IZOqfzLtJW4",
+      "title": "ทางด่วนดาวคะนองดินแดง หรือ ทางพิเศษเฉลิมมหานคร",
+      "channel": "GoGo ไปเที่ยวกัน",
+      "note": "Northbound to Din Daeng; only its first seconds were opened"
+    },
+    {
+      "youtubeId": "eiYaDAN5-qY",
+      "title": "@บรรยากาศการเดินทางขึ้นทางด่วน ดินแดง-บางนา",
+      "channel": "@ผาซาน ชาแนล",
+      "note": "Southbound from Din Daeng"
+    },
+    {
+      "youtubeId": "qP8sF_cyYpc",
+      "title": "Expressway Drive Review: Vibhavadi Road, Din Daeng to Bang Na-Trat",
+      "channel": "Bao rin",
+      "note": "Southbound, 2026"
+    },
+    {
+      "youtubeId": "AyG_eluvphU",
+      "title": "4K THAILAND Driving on the expressway from Din Daeng to the outbound Bangna Expressway Rest Area",
+      "channel": "See Thailand",
+      "note": "Southbound"
+    },
+    {
+      "youtubeId": "_cBc0nbHfyE",
+      "title": "Driving in bangkok,thailand | Expressway ด่านดินแดง-ด่านบางนา",
+      "channel": "JuRo Channel",
+      "note": "Southbound"
+    },
+    {
+      "youtubeId": "TnLplpn3ZSc",
+      "title": "บรรยากาศทางด่วนจากด่านดินแดง ไปด่านบางนา ช่วงเทศกาลปีใหม่ พ.ศ.2565",
+      "channel": "ท้องถิ่นไทย Thailand Locals",
+      "note": "Southbound"
+    },
+    {
+      "youtubeId": "vpveW4voUgE",
+      "title": "ถนนพหลโยธิน ขึ้นทางด่วนพิเศษเฉลิมมหานคร (ด่านดินแดง) ลงบางนา",
+      "channel": "ท้องถิ่นไทย Thailand Locals",
+      "note": "Streets to Din Daeng on-ramp, southbound"
+    },
+    {
+      "youtubeId": "kFwUoqLOuhI",
+      "title": "สนามบินดอนเมือง - เมกาบางนา [ Driving Expressway through Bangkok Downtown]",
+      "channel": "THman Drive",
+      "note": "Southbound, late 2026"
+    },
+    {
+      "youtubeId": "r6BdjsMH3tM",
+      "title": "@บรรยากาศ ทางด่วน บางนาตราด-ดินแดง",
+      "channel": "@ผาซาน ชาแนล",
+      "note": "Northbound to Din Daeng"
+    },
+    {
+      "youtubeId": "fdqXGdMWhMs",
+      "title": "บรรยากาศ ขึ้นทางด่วน จากพระรามที่๒ ถึงดินแดง วิภาวดีรังสิต26/12/64",
+      "channel": "Bao rin",
+      "note": "Northbound to Din Daeng"
+    },
+    {
+      "youtubeId": "oGbYcKXk9u8",
+      "title": "[Evening].DinDaeng :: Donmueang Tollway expressway Bangkok Thailand",
+      "channel": "PaPa Everything",
+      "note": "Evening, northbound on the tollway"
+    },
+    {
+      "youtubeId": "ec31s87cuy8",
+      "title": "Driving in Bangkok 26 - Don Muang Tollway (Din Daeng to Rangsit)",
+      "channel": "Numplus",
+      "note": "Northbound on the tollway, about 2015"
+    },
+    {
+      "youtubeId": "0q6VjYPgTPo",
+      "title": "Night Driving Tour Bangkok: Chaengwattana to Phetchaburi Road via Sirat Expressway",
+      "channel": "Fluke3Kids",
+      "note": "Night, Si Rat eastbound, recorded 18 March 2026"
+    },
+    {
+      "youtubeId": "GqaS_-B84sc",
+      "title": "Motorway M7 - Sirat Expy Midnight from Suvarnabhumi Airport to Prachachuen",
+      "channel": "Drive So far",
+      "note": "Midnight, Si Rat westbound"
+    },
+    {
+      "youtubeId": "UEGbbG3z34M",
+      "title": "[4K] ขับรถบนทางด่วน นนทบุรี - พระราม9 - มอเตอร์เวย์ พัฒนาการ",
+      "channel": "THman Drive",
+      "note": "Si Rat eastbound"
+    },
+    {
+      "youtubeId": "qr0BHqSZsYY",
+      "title": "ทางด่วนงามวงศ์วาน-บางนา ทางพิเศษศรีรัช และ เฉลิมมหานคร",
+      "channel": "ธัญพิสิษฐ์ เกมเมอร์ (ThanyapisitGaming)",
+      "note": "West to south"
+    },
+    {
+      "youtubeId": "CCcI0BbOcFw",
+      "title": "[4K] Driving on the expressway in Bangkok (ศรีรัช - เฉลิมมหานคร - ฉลองรัช)",
+      "channel": "Thailand City 4K",
+      "note": "Si Rat and Chaloem Mahanakhon"
+    },
+    {
+      "youtubeId": "x0G9Kdn2NL4",
+      "title": "[4K]เมกาบางนา - เมืองทองธานี [Driving Through Bangkok Downtown]",
+      "channel": "THman Drive",
+      "note": "May use the south-to-west ramps"
+    },
+    {
+      "youtubeId": "S6NQSEox41c",
+      "title": "กทพ. เปิดการจราจร ด่านฯ ดินแดง ทางพิเศษเฉลิมมหานคร",
+      "channel": "Not recorded",
+      "note": "News: Din Daeng ramps reopened, about spring 2025"
+    },
+    {
+      "youtubeId": "pIDKNQQtWMI",
+      "title": "ทางด่วนดินแดง ยังปิดทางขึ้น-ลง รถไม่สามารถใช้บริการได้",
+      "channel": "Not recorded",
+      "note": "News: Din Daeng ramps closed, 29 March 2025"
+    }
+  ],
+  "coverage": {
+    "useful": [
+      {
+        "roads": ["LOC-BKK-DDM-0001"],
+        "section": "0001 southbound, from the toll plaza to Phetchaburi",
+        "videos": "0011, 0012"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0002"],
+        "section": "0002 northbound, whole section",
+        "videos": "0004, 0013"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0005"],
+        "section": "0005 Si Rat eastbound through the junction",
+        "videos": "0009"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0006"],
+        "section": "0006 Si Rat westbound through the junction",
+        "videos": "0010"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0018", "LOC-BKK-DDM-0020", "LOC-BKK-DDM-0022"],
+        "section": "0022, 0020, 0018: Asok to Din Daeng",
+        "videos": "0005"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0062"],
+        "section": "0062 Vibhavadi Rangsit northbound at Din Daeng",
+        "videos": "0004, 0005, 0013"
+      }
+    ],
+    "partial": [
+      {
+        "roads": ["LOC-BKK-DDM-0014", "LOC-BKK-DDM-0019"],
+        "section": "0014, 0019: Phaya Thai to Phloen Chit",
+        "videos": "0006, from 2020"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0015", "LOC-BKK-DDM-0017", "LOC-BKK-DDM-0021"],
+        "section": "0021, 0015, 0017: Phloen Chit to Phaya Thai",
+        "videos": "0008, low sharpness"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0008", "LOC-BKK-DDM-0016"],
+        "section": "0008, 0016: tollway to Asok",
+        "videos": "0007, edited"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0003"],
+        "section": "0003 tollway southbound",
+        "videos": "0007, a few seconds"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0004", "LOC-BKK-DDM-0009"],
+        "section": "0004 or 0009: toll plaza up to the tollway. The video does not settle which",
+        "videos": "0004"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0060"],
+        "section": "0060 Vibhavadi Rangsit southbound",
+        "videos": "0012, one moment"
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0012"],
+        "section": "0012: drives pass it, but no reviewed moment can be placed on it",
+        "videos": "0007"
+      }
+    ],
+    "none": [
+      {
+        "roads": ["LOC-BKK-DDM-0007", "LOC-BKK-DDM-0024", "LOC-BKK-DDM-0025"],
+        "section": "0007, 0024, 0025: tollway exit to Vibhavadi Rangsit. Only its sign was seen",
+        "videos": ""
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0010"],
+        "section": "0010: on-ramp from Vibhavadi Rangsit southbound",
+        "videos": ""
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0011", "LOC-BKK-DDM-0013"],
+        "section": "0011, 0013: the two southbound exits to Si Rat",
+        "videos": ""
+      },
+      {
+        "roads": [
+          "LOC-BKK-DDM-0063",
+          "LOC-BKK-DDM-0064",
+          "LOC-BKK-DDM-0065",
+          "LOC-BKK-DDM-0066",
+          "LOC-BKK-DDM-0067",
+          "LOC-BKK-DDM-0068"
+        ],
+        "section": "0063 to 0068: Phetchaburi ramps. Only the sign before 0064 was seen",
+        "videos": ""
+      },
+      {
+        "roads": ["LOC-BKK-DDM-0059", "LOC-BKK-DDM-0046", "LOC-BKK-DDM-0047", "LOC-BKK-DDM-0048"],
+        "section": "0059 and Din Daeng Road: frontage road and junction at street level",
+        "videos": ""
+      }
+    ]
+  }
+}

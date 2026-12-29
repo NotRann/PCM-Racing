@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0005",
+  "type": "video",
+  "title": "#แนะนำขึ้นทางด่วน #ต่างระดับศรีนครินทร์ขึ้นด่วนศรีรัชไปลงแยกดินแดงไปสิ้นสุดที่ถนนสุทธิสารวินิจฉัย",
+  "source": "YouTube, channel: WutChaiRealLife",
+  "url": "https://www.youtube.com/watch?v=rkRGlQXJxkI",
+  "creator": "WutChaiRealLife",
+  "published": "2026-06-02",
+  "captured": "2026-05-18",
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "Visual only; no measurements taken",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "WutChaiRealLife",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; watched online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Inserted replays interrupt the drive. Thai captions cover part of the picture. Sampled as stills."
+}

@@ -62,7 +62,7 @@ Until every road passes, the world stays `unverified` and the app says so.
 1. Done 2026-12-29: download a dated Overpass extract (`REF-BKK-DDM-0001`).
 2. Done 2026-12-29: run `importOverpassRoads` and [list the gaps](OSM_GAPS_PROTOTYPE_01.md).
 3. Confirm the south edge of the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md).
-4. Check each [candidate connection](BANGKOK_PROTOTYPE_01_RAMP_CONNECTIONS.md) against a second source.
+4. Check each [candidate connection](BANGKOK_PROTOTYPE_01_RAMP_CONNECTIONS.md) against a second source. [Public videos](BANGKOK_PROTOTYPE_01_ROAD_LEVEL_OBSERVATIONS.md) show some of them.
 5. Ask the Expressway Authority of Thailand (EXAT) whether drawings, chainages or clearances are available.
 6. Confirm marking and sign standards with the Department of Highways.
 7. Record a drive on site: lanes, signs, clearances and sound.

@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0006",
+  "type": "video",
+  "title": "ROAD TRIP - SIRAT EXPRESSWAY - CHALERM MAHA NAKHON EXPRESSWAY (Gateway Bangsue to Gateway Ekamai)",
+  "source": "YouTube, channel: Mieder Jan Van Loggerenberg",
+  "url": "https://www.youtube.com/watch?v=9zjl9yBNx0Q",
+  "creator": "Mieder Jan Van Loggerenberg",
+  "published": "2020-05-12",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "Visual only; no measurements taken",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "Mieder Jan Van Loggerenberg",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; watched online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Published in May 2020, so it is old. Signs may have changed. Sampled as stills."
+}

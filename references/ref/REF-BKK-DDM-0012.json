@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0012",
+  "type": "video",
+  "title": "[4K]สนามบินดอนเมือง - บางนา [ทางด่วนเฉลิมมหานคร]",
+  "source": "YouTube, channel: THman Drive",
+  "url": "https://www.youtube.com/watch?v=fnq0kjkq97o",
+  "creator": "THman Drive",
+  "published": "2022-11-13",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "Visual only; no measurements taken",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "THman Drive",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; watched online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Only six moments reviewed in the relevant part."
+}
