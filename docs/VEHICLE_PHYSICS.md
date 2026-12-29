@@ -43,6 +43,8 @@ Two generic specs with plausible values, not measurements of any product. Their 
 
 Rest, acceleration, top speed, braking distance, grip limits, wet braking, reverse, hills, load conservation, difference between vehicles, frozen state over unloaded ground, and a full 13 km lap by an automatic driver in both vehicles without leaving the road.
 
+Vehicle visuals are separate from these specs; see the [vehicle asset pipeline](VEHICLE_ASSET_PIPELINE.md).
+
 ## v0.4 plan
 
 1. Rigid body with four wheels, each with spring, damper, spin and its own surface sample.
