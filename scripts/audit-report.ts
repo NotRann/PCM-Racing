@@ -39,6 +39,8 @@ Audited on ${r.audited}. Three of six gates fail. Nothing in the project is VERI
 
 **The owner's four decisions of 2026-12-29 are included.** Rann Teva approved the south edge, signed the movement list as documented, set the world in 2026 and made ordinary streets scenery. They closed two gaps and raised no confidence level. See [owner decisions](${doc('OWNER_DECISIONS')}).
 
+**Package 10.2 is included too.** It compared road positions with published expressway lines and counted lanes on video. See its [results](${doc('PACKAGE_10_2_RESULTS')}).
+
 ${MAP}
 
 ${KEYS}
@@ -127,7 +129,7 @@ This is a reading of the published terms, not legal advice.
 
 ## Recommendation
 
-Do not start modelling any real road. Close the two gaps ${r.recommendation.limitedArea.needs.map(gap).join(' and ')} of the [next phase plan](${doc('NEXT_PHASE_PLAN')}) first. They unlock ${r.recommendation.limitedArea.roads.length} roads and ramps, ${(r.recommendation.limitedArea.metres / 1000).toFixed(1)} km of carriageway.
+Do not start modelling any real road. Close gaps ${r.recommendation.limitedArea.needs.map(gap).join(', ')} of the [next phase plan](${doc('NEXT_PHASE_PLAN')}) first. They unlock ${r.recommendation.limitedArea.roads.length} roads and ramps, ${(r.recommendation.limitedArea.metres / 1000).toFixed(1)} km of carriageway.
 `;
 }
 
@@ -152,7 +154,7 @@ ${table(
 
 ## B. Conditional
 
-**These wait for a position check (G2). Roads 0001, 0002, 0018, 0019 and 0021 also wait for a lane count (G12).** After that they can be built from documented estimates.
+**These wait for four gaps: a line to build from (G2, G33), new heights (G32), and for 0001 the rest of its lane count (G12).** After that they can be built from documented estimates.
 
 ${r.conditional
   .map(
@@ -177,16 +179,17 @@ ${table(
 
 ## Road by road
 
-A main road is judged on driving straight on; its exits are judged on their own. "Drivable" is the plan once the open checks pass; nothing is drivable yet.
+A main road is judged on driving straight on; its exits are judged on their own. "Drivable" is the plan once the open checks pass; nothing is drivable yet. "Map line" is the level of the original record. "Position check" and lanes come from [package 10.2](${doc('PACKAGE_10_2_RESULTS')}). A road with a good position and lane count can still wait for its height.
 
 ${table(
   [
     'Road',
     'Name',
     'Direction',
-    'Line',
-    'Connections',
+    'Map line',
+    'Position check',
     'Lanes',
+    'Connections',
     'Height',
     'Status',
     'First version',
@@ -195,9 +198,14 @@ ${table(
   r.features.map((f) => [
     road(f.feature),
     f.name ?? '',
-    ...['direction', 'alignment', 'connections', 'laneCount', 'elevation'].map((k) =>
-      sentence(f.properties[k]),
-    ),
+    sentence(f.properties.direction),
+    sentence(f.properties.alignment),
+    sentence(f.position),
+    f.lanes
+      ? `${sentence(f.lanes.confidence)}: ${f.lanes.summary}`
+      : `${sentence(f.properties.laneCount)}, map only`,
+    sentence(f.properties.connections),
+    sentence(f.properties.elevation),
     sentence(f.status),
     sentence(f.firstVersion.toUpperCase()),
     f.blockers.map(gap).join(', '),
@@ -446,7 +454,9 @@ ${PKG}
 
 **Next milestone: Makkasan first slice, evidence complete.** It covers roads ${roads(area.roads)}. Everything below can be done from a desk except the last height check. The owner does not have to visit or photograph anything.
 
-The owner's questions are answered: see [owner decisions](${doc('OWNER_DECISIONS')}).
+The owner's first four questions are answered: see [owner decisions](${doc('OWNER_DECISIONS')}).
+
+**One new decision is needed:** may the expressway lines published by the Ministry of Transport become a project source? They come from EXAT, and package 5 was closed without EXAT data. Without them, the map line stays unproven and the heights stay contradicted.
 
 ${KEYS}
 
@@ -455,9 +465,9 @@ ${KEYS}
 | # | Step | First version | Later | Done when |
 | --- | --- | --- | --- | --- |
 | 1 | Connections | List signed. Look for 2026 drives of the three movements last seen in 2025 | Find drives for 0008, 0010, 0011, 0012, 0013, 0016 and the tollway (G4 to G8). Record street junctions (G10) | Every road is confirmed, closed or scenery |
-| 2 | Boundary | South edge approved. Check the corner coordinates together with step 4 (G2) | Move the north edge past the tollway climb (G16) | The boundary file says verified |
-| 3 | Vertical data | Scale Chaturathit Road from a picture (G15). Add the railways (G17). Recalculate | Underpass depth (G19) | Every included deck has a range and a method |
-| 4 | Road and structure references | **Compare the map line with an independent position source (G2). Count lanes on 0001, 0002, 0018, 0019 and 0021 (G12).** Count columns (G18). Views of the streets below (G20) | Night and rain (G23) | Position error is stated in metres |
+| 2 | Boundary | South edge approved, and it fits the published lines. Corners stay approximate until a line is chosen (G2) | Move the north edge past the tollway climb (G16) | The boundary file says verified |
+| 3 | Vertical data | **Find the datum of the published heights and rebuild the profile from them (G32).** Add the railways (G17). Check Chaturathit Road (G15) | Underpass depth (G19) | Every included deck has a height, a range and a method |
+| 4 | Road and structure references | **Done in [package 10.2](${doc('PACKAGE_10_2_RESULTS')}): position compared, lanes counted. Now choose the line to build from (G2, G33), and count the last two stretches of 0001 (G12).** Count columns (G18). Views of the streets below (G20) | Night and rain (G23) | One line is chosen and its uncertainty is stated in metres |
 | 5 | Buildings | Match the towers seen in the confirmed drives to outlines (G26) | Front row, then the rest (G25, G27) | The front row has floors, category and a picture |
 | 6 | Signs and markings | Read each gantry in the confirmed drives (G29). Count dashes (G30). Look for dated 2026 views of the Orange Line works (G28) | Ask for permission for symbols and letters (G31) | Each sign has a road, a place along it and a date |
 | 7 | Datasets | Agree one spelling of confidence (X13). Turn the confirmed roads into a road network file, with closed ends | Extend the connection file to streets | \`world:validate\` accepts it with every estimate listed |
@@ -465,9 +475,9 @@ ${KEYS}
 
 ## When may step 8 begin?
 
-**After step 4 for the ${area.roads.length} roads**, with heights from step 3 kept as ESTIMATED. That is the project's own [rule for modelling](BANGKOK_REFERENCE_PIPELINE.md#work-packages). The result would then be Outcome 2: limited reconstruction only.
+**After steps 3 and 4 for the ${area.roads.length} roads.** Heights may stay ESTIMATED, but not from the present estimate, which published data contradict. That is the project's own [rule for modelling](BANGKOK_REFERENCE_PIPELINE.md#work-packages). The result would then be Outcome 2: limited reconstruction only.
 
-If the position check shows errors above the 1 m tolerance, the lines must be redrawn from a better source before step 8.
+The position check of package 10.2 found a typical gap of 1.65 m between the map and the published lines, over the 1 m tolerance. So the lines must be redrawn from the better source before step 8. Which source is better is the open question.
 
 ## Is a survey needed?
 

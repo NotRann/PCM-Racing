@@ -19,7 +19,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 | Evidence     | Level   | Why                                              |
 | ------------ | ------- | ------------------------------------------------ |
 | Geography    | Partial | One map source; one street without direction     |
-| Alignment    | Partial | Map line only; error not measured                |
+| Alignment    | Partial | Map line only; no independent line to compare    |
 | Connections  | Missing | Street junctions have no records                 |
 | Heights      | Missing | Underpass depth is a guess                       |
 | Buildings    | Partial | 133 outlines inside, 20 with floors              |
@@ -37,7 +37,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 | Evidence     | Level   | Why                                                                         |
 | ------------ | ------- | --------------------------------------------------------------------------- |
 | Geography    | Partial | One map source; one side street without direction                           |
-| Alignment    | Partial | Map line only; error not measured                                           |
+| Alignment    | Partial | Map line only; no independent line to compare                               |
 | Connections  | Missing | Expressway ends confirmed; street junctions have no records                 |
 | Heights      | Partial | Assumed at street level                                                     |
 | Buildings    | Partial | 74 outlines inside, none with floors                                        |
@@ -55,7 +55,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 | Evidence     | Level   | Why                                                   |
 | ------------ | ------- | ----------------------------------------------------- |
 | Geography    | Partial | One map source                                        |
-| Alignment    | Partial | Map line only; error not measured                     |
+| Alignment    | Partial | Map line only; no independent line to compare         |
 | Connections  | Missing | No fork or merge confirmed by recent video            |
 | Heights      | Missing | Estimate contradicts the map at the north edge        |
 | Buildings    | Partial | Shares the buildings of zone 2                        |
@@ -67,15 +67,15 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 13.7497 to 13.7718 N, expressway 0001 and 0002. Roads 0001, 0002, 0010, 0011, 0013.
 
 - **Known:** Two main roads, both directions, with signs read in 2025 and 2026.
-- **Missing:** Position check, lane counts, heights, three ramps
-- **Next:** Position check, then count the lanes. Gaps G2, G4, G8, G12, G14, G17.
+- **Missing:** Position to 1 m, two lane counts, heights, three ramps
+- **Next:** Choose the line, rebuild the heights. Gaps G2, G32, G4, G8, G12, G14, G17.
 
 | Evidence     | Level   | Why                                                                                |
 | ------------ | ------- | ---------------------------------------------------------------------------------- |
 | Geography    | Partial | Map and recent video agree on both main roads; ramp 0010 is unseen                 |
-| Alignment    | Partial | Map line only; error not measured                                                  |
+| Alignment    | Partial | Compared with the published lines: typical gap 1 to 3 m. 1 m is not shown          |
 | Connections  | Missing | Main roads driven end to end in 2026; exits 0011 and 0013 only signed, 0010 unseen |
-| Heights      | Partial | Estimate only; rail link missing from it                                           |
+| Heights      | Partial | Estimate about 1 m below the published heights; rail link missing from it          |
 | Buildings    | Partial | 268 outlines inside, 2 with floors                                                 |
 | Street views | Partial | Many recent views, none free to copy                                               |
 | Standards    | Partial | Highway rules; EXAT's own unknown                                                  |
@@ -86,32 +86,32 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 - **Known:** Eight ramps, their forks and merges, stacking order and most signs.
 - **Missing:** Ramps 0012 and 0016, heights, columns, streets below
-- **Next:** Find drives to Rama IX from the north; scale Chaturathit Road. Gaps G2, G4, G5, G14, G15, G18, G20.
+- **Next:** Find drives to Rama IX from the north; scale Chaturathit Road. Gaps G2, G32, G4, G5, G14, G15, G18, G20.
 
-| Evidence     | Level   | Why                                                              |
-| ------------ | ------- | ---------------------------------------------------------------- |
-| Geography    | Partial | Map and recent video agree on 8 of 10 ramps                      |
-| Alignment    | Partial | Map line only; error not measured                                |
-| Connections  | Missing | 7 of 12 movements driven end to end; 5 not                       |
-| Heights      | Partial | Order known; heights are estimates resting on one street viaduct |
-| Buildings    | Partial | 85 outlines inside, 2 with floors                                |
-| Street views | Partial | Good views from the ramps; hardly any below them                 |
-| Standards    | Partial | Highway rules; EXAT's own unknown                                |
+| Evidence     | Level   | Why                                                                       |
+| ------------ | ------- | ------------------------------------------------------------------------- |
+| Geography    | Partial | Map and recent video agree on 8 of 10 ramps                               |
+| Alignment    | Partial | Compared with the published lines: typical gap 1 to 3 m. 1 m is not shown |
+| Connections  | Missing | 7 of 12 movements driven end to end; 5 not                                |
+| Heights      | Missing | The estimate is contradicted: published heights are 3 to 7 m higher       |
+| Buildings    | Partial | 85 outlines inside, 2 with floors                                         |
+| Street views | Partial | Good views from the ramps; hardly any below them                          |
+| Standards    | Partial | Highway rules; EXAT's own unknown                                         |
 
 ## 6. Si Rat Expressway: conditional
 
 Through Makkasan from 100.5432 to 100.5571 E, expressway 0005 and 0006. Roads 0005, 0006.
 
 - **Known:** Both main roads, lane counts from the map, gantry texts.
-- **Missing:** Position check, heights, columns
-- **Next:** Position check. The best first piece. Gaps G2, G14, G18.
+- **Missing:** Position to 1 m, heights, columns
+- **Next:** Choose the line, rebuild the heights. The best first piece. Gaps G2, G32, G14, G18.
 
 | Evidence     | Level   | Why                                                                                            |
 | ------------ | ------- | ---------------------------------------------------------------------------------------------- |
 | Geography    | Enough  | Map and recent video agree on existence and direction                                          |
-| Alignment    | Partial | Map line only; error not measured                                                              |
+| Alignment    | Partial | Compared with the published lines: typical gap 1 to 3 m. 1 m is not shown                      |
 | Connections  | Partial | Both directions driven straight through in 2025 and 2026; the merge from 0016 is not confirmed |
-| Heights      | Partial | Estimate only                                                                                  |
+| Heights      | Missing | The estimate is contradicted: published heights are 3 to 7 m higher                            |
 | Buildings    | Partial | Shares the buildings of zone 5                                                                 |
 | Street views | Partial | Recent views in both directions, none free to copy                                             |
 | Standards    | Partial | Highway rules; EXAT's own unknown                                                              |
@@ -127,7 +127,7 @@ Through Makkasan from 100.5432 to 100.5571 E, expressway 0005 and 0006. Roads 00
 | Evidence     | Level   | Why                                                             |
 | ------------ | ------- | --------------------------------------------------------------- |
 | Geography    | Missing | All six ramps doubted by mappers; the road has no direction tag |
-| Alignment    | Partial | Map line only; error not measured                               |
+| Alignment    | Partial | Map line only; no independent line to compare                   |
 | Connections  | Missing | Nothing confirmed but the expressway straight on                |
 | Heights      | Partial | Estimate only                                                   |
 | Buildings    | Partial | 23 outlines inside, 1 with floors                               |
@@ -145,7 +145,7 @@ The south edge, and Chaturathit, Nikhom Makkasan and Din Daeng Tatmai roads. Roa
 | Evidence     | Level   | Why                                              |
 | ------------ | ------- | ------------------------------------------------ |
 | Geography    | Partial | One map source; two streets without direction    |
-| Alignment    | Partial | Map line only; error not measured                |
+| Alignment    | Partial | Map line only; no independent line to compare    |
 | Connections  | Missing | No records at all                                |
 | Heights      | Partial | Chaturathit Road is assumed at 4 m, range 0 to 7 |
 | Buildings    | Partial | Many outlines, few facts                         |

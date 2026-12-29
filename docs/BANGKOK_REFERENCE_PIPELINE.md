@@ -129,19 +129,20 @@ Every elevation record therefore needs: value, datum, method, date and expected 
 
 ## 5. From sources to game
 
-| #   | Step                 | Input to output                                          | Gate                                               | Today           |
-| --- | -------------------- | -------------------------------------------------------- | -------------------------------------------------- | --------------- |
-| 1   | Acquire              | Source to dated, unmodified file with checksum           | Licence recorded and allows our use                | Manual          |
-| 2   | Check coordinates    | Confirm horizontal and vertical datum with known points  | Control points agree                               | Projection only |
-| 3   | Clean                | Remove duplicates, split at real changes, flag conflicts | Original kept; every edit logged                   | Not built       |
-| 4   | Extract road network | Source features to draft `RoadNetwork`                   | All `gaps` listed                                  | Importer only   |
-| 5   | Elevation            | Heights and clearances to a smooth profile               | Datum stated; grades plausible; clearances kept    | Not built       |
-| 6   | Road geometry        | Network to lanes, ramps and surfaces                     | `validateNetwork` passes; connection review signed | Basic           |
-| 7   | Building footprints  | Footprints and height classes to building records        | No overlap with roads; confidence set              | Not built       |
-| 8   | Terrain              | Heights to ground surface matching road edges            | No gaps or steps at roads                          | Flat only       |
-| 9   | Environment          | References to structures, buildings, street objects      | Realism checklist, and evidence linked             | Not built       |
-| 10  | Validate             | Compare result with references                           | Section 9                                          | Not built       |
-| 11  | Export               | `compileNetwork` to sector tiles                         | `npm run world:validate`                           | Working         |
+| #    | Step                 | Input to output                                          | Gate                                                      | Today           |
+| ---- | -------------------- | -------------------------------------------------------- | --------------------------------------------------------- | --------------- |
+| 1    | Acquire              | Source to dated, unmodified file with checksum           | Licence recorded and allows our use                       | Manual          |
+| 2    | Check coordinates    | Confirm horizontal and vertical datum with known points  | Control points agree                                      | Projection only |
+| 3    | Clean                | Remove duplicates, split at real changes, flag conflicts | Original kept; every edit logged                          | Not built       |
+| 4    | Extract road network | Source features to draft `RoadNetwork`                   | All `gaps` listed                                         | Importer only   |
+| 5    | Elevation            | Heights and clearances to a smooth profile               | Datum stated; grades plausible; clearances kept           | Not built       |
+| 6    | Road geometry        | Network to lanes, ramps and surfaces                     | `validateNetwork` passes; connection review signed        | Basic           |
+| 7    | Building footprints  | Footprints and height classes to building records        | No overlap with roads; confidence set                     | Not built       |
+| 8    | Terrain              | Heights to ground surface matching road edges            | No gaps or steps at roads                                 | Flat only       |
+| 9    | Environment          | References to structures, buildings, street objects      | Realism checklist, and evidence linked                    | Not built       |
+| 10   | Validate             | Compare result with references                           | Section 9                                                 | Not built       |
+| 10.2 | Position and lanes   | Independent position check; lanes on six roads           | **Complete.** 1 m not shown; five of six lane counts done | 10              |
+| 11   | Export               | `compileNetwork` to sector tiles                         | `npm run world:validate`                                  | Working         |
 
 Source data never reaches the browser. Raw files live outside Git (size and licence), in dated folders with checksums. The reference records live in Git.
 
@@ -326,20 +327,20 @@ Someone who knows the area should do at least one full review.
 
 Known facts, conflicts and the proposed boundary are in the [prototype brief](BANGKOK_PROTOTYPE_01.md). In this document's terms, today's position is:
 
-| Property                                                | Level                              | Why                                                                                                                                                                      |
-| ------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The expressway runs from Din Daeng to Makkasan Junction | HIGH CONFIDENCE                    | Consistent secondary sources; not yet two independent ones                                                                                                               |
-| Makkasan joins two expressways                          | HIGH CONFIDENCE                    | Same                                                                                                                                                                     |
-| Distances between interchanges                          | ESTIMATED                          | The source's own figures do not add up                                                                                                                                   |
-| Alignment and coordinates                               | ESTIMATED                          | OSM extract only; position error never measured                                                                                                                          |
-| Ramp movements                                          | 7 of 12 HIGH CONFIDENCE, 5 UNKNOWN | Map and dated video agree on 7 at Makkasan; [movement list](BANGKOK_PROTOTYPE_01_CROSS_PACKAGE_AUDIT.md#movements), signed as documented                                 |
-| Stacking order at Makkasan                              | ESTIMATED                          | OSM layer tags                                                                                                                                                           |
-| Lane counts                                             | 20 roads ESTIMATED, 50 UNKNOWN     | Map tags; two contradict themselves                                                                                                                                      |
-| Lane widths                                             | UNKNOWN                            | Never measured                                                                                                                                                           |
-| Heights, gradients                                      | ESTIMATED                          | [Design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md); [no measured height found](BANGKOK_PROTOTYPE_01_VERTICAL_REFERENCE.md)                                     |
-| Clearances                                              | UNKNOWN                            | Two rough picture estimates only                                                                                                                                         |
-| Connections to ground streets                           | UNKNOWN                            | Two ends at Din Daeng seen in video; street junctions were never recorded                                                                                                |
-| Buildings, shops, signs, poles, lights                  | UNKNOWN                            | [Seen in public pictures](BANGKOK_PROTOTYPE_01_VISUAL_COVERAGE.md); building outlines are [catalogued](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md), most heights are not |
+| Property                                                | Level                                                                                                     | Why                                                                                                                                                                      |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The expressway runs from Din Daeng to Makkasan Junction | HIGH CONFIDENCE                                                                                           | Consistent secondary sources; not yet two independent ones                                                                                                               |
+| Makkasan joins two expressways                          | HIGH CONFIDENCE                                                                                           | Same                                                                                                                                                                     |
+| Distances between interchanges                          | ESTIMATED                                                                                                 | The source's own figures do not add up                                                                                                                                   |
+| Alignment and coordinates                               | ESTIMATED; 9 roads HIGH CONFIDENCE in the [position check](BANGKOK_PROTOTYPE_01_POSITION_VERIFICATION.md) | Compared with published expressway lines: typical gap 1.65 m. 1 m is not shown for any road                                                                              |
+| Ramp movements                                          | 7 of 12 HIGH CONFIDENCE, 5 UNKNOWN                                                                        | Map and dated video agree on 7 at Makkasan; [movement list](BANGKOK_PROTOTYPE_01_CROSS_PACKAGE_AUDIT.md#movements), signed as documented                                 |
+| Stacking order at Makkasan                              | ESTIMATED                                                                                                 | OSM layer tags                                                                                                                                                           |
+| Lane counts                                             | 5 roads HIGH CONFIDENCE, the rest ESTIMATED or UNKNOWN                                                    | [Counted on video](BANGKOK_PROTOTYPE_01_LANE_COUNT_VERIFICATION.md): 0002, 0018, 0019, 0020, 0021; 0001 in part                                                          |
+| Lane widths                                             | UNKNOWN                                                                                                   | Never measured                                                                                                                                                           |
+| Heights, gradients                                      | ESTIMATED, contradicted                                                                                   | [Design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md); published expressway heights are 3 to 7 m higher at Makkasan                                               |
+| Clearances                                              | UNKNOWN                                                                                                   | Two rough picture estimates only                                                                                                                                         |
+| Connections to ground streets                           | UNKNOWN                                                                                                   | Two ends at Din Daeng seen in video; street junctions were never recorded                                                                                                |
+| Buildings, shops, signs, poles, lights                  | UNKNOWN                                                                                                   | [Seen in public pictures](BANGKOK_PROTOTYPE_01_VISUAL_COVERAGE.md); building outlines are [catalogued](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md), most heights are not |
 
 **By the level rules above, no part of this area can be modelled yet.** The [final audit](BANGKOK_PROTOTYPE_01_FINAL_RESEARCH_AUDIT.md) confirmed this on 2026-12-29 and names the part that is closest.
 
@@ -366,7 +367,9 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 
 **Package 9 has a remote part, for review, and is not complete:** [Thai road standards](BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md) lists 20 sources with licences and conflicts, and links the documents on signs, markings, signals, equipment and expressways. Highway and signal manuals were read in part. EXAT and city rules were not found; see [coverage and gaps](BANGKOK_PROTOTYPE_01_STANDARDS_COVERAGE.md). Nothing in it places a device at a real spot.
 
-**Package 10 is complete. v0.5 cannot start yet.** Gates for geography, heights and visual fidelity fail; the other three pass with conditions. Twelve expressway roads and ramps at Makkasan come closest. They still need a position check, and five of them a lane count. See the [final audit](BANGKOK_PROTOTYPE_01_FINAL_RESEARCH_AUDIT.md), [readiness](BANGKOK_PROTOTYPE_01_RECONSTRUCTION_READINESS.md), [zones](BANGKOK_PROTOTYPE_01_RECONSTRUCTION_ZONES.md) and [gaps](BANGKOK_PROTOTYPE_01_EVIDENCE_GAP_REGISTER.md).
+**Package 10 is complete. v0.5 cannot start yet.** Gates for geography, heights and visual fidelity fail; the other three pass with conditions. Twelve expressway roads and ramps at Makkasan come closest. They need a line to build from, new heights, and the rest of one lane count. See the [final audit](BANGKOK_PROTOTYPE_01_FINAL_RESEARCH_AUDIT.md), [readiness](BANGKOK_PROTOTYPE_01_RECONSTRUCTION_READINESS.md), [zones](BANGKOK_PROTOTYPE_01_RECONSTRUCTION_ZONES.md) and [gaps](BANGKOK_PROTOTYPE_01_EVIDENCE_GAP_REGISTER.md).
+
+**Package 10.2 is complete.** Public expressway lines from the Ministry of Transport served as an independent check. The gap is 1.65 m at the median, and no road is shown to be within 1 m. The same lines contradict our heights. The recommendation stays at Outcome 3. See the [results](BANGKOK_PROTOTYPE_01_PACKAGE_10_2_RESULTS.md).
 
 **First version, decided on 2026-12-29:** the world shows 2026, documented main routes are drivable, and ordinary streets are scenery. See [owner decisions](BANGKOK_PROTOTYPE_01_OWNER_DECISIONS.md).
 

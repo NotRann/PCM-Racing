@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0033",
+  "type": "map-data",
+  "title": "เส้นทางด่วน_กทพ (EXAT_Road_OpenData): expressway carriageways and ramps",
+  "source": "Ministry of Transport geoportal, ArcGIS feature service, layer 0",
+  "url": "https://giportal.mot.go.th/arcgis/rest/services/Hosted/%E0%B9%80%E0%B8%AA%E0%B9%89%E0%B8%99%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%94%E0%B9%88%E0%B8%A7%E0%B8%99_%E0%B8%81%E0%B8%97%E0%B8%9E/FeatureServer/0/query?where=1%3D1&geometry=100.541,13.745,100.561,13.785&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnZ=true&f=json",
+  "creator": "Expressway Authority of Thailand; published by the Ministry of Transport",
+  "published": "2022-12",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.551,
+    "lat": 13.765,
+    "heading": null
+  },
+  "accuracy": "Not published. The catalogue gives a scale of 1:4,000 for the whole group of layers and leaves positional accuracy blank",
+  "licence": {
+    "name": "Open Data Common (as written in the catalogue; no version named)",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "Expressway Authority of Thailand, Ministry of Transport",
+    "proof": "https://datagov.mot.go.th/dataset/transportgis"
+  },
+  "file": {
+    "storage": "exat-clip.json (outside Git): the answer of the service, cut to 100.538-100.564 E, 13.742-13.788 N. The full answer had sha256 1ae2e8af5961337cccfa0265efa533d06a6bbe119e91036a7a1c2d605198d333",
+    "sha256": "b72a407450ad54e16194e26bb780dc7e5885155fe322c1e7ac574addb9233f7d"
+  },
+  "derivedFrom": [],
+  "limitations": "The layer says \"data as of December 2022\". No survey method, accuracy or height datum is stated. Lines carry heights, which are recorded here as a lead only. The licence wording should be confirmed before any of its geometry is shipped. Nothing was requested from EXAT."
+}

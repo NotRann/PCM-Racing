@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0034",
+  "type": "map-data",
+  "title": "เส้นทางหลวงแผ่นดิน_ทล (DOH_Road_OpenData): national highway centre lines",
+  "source": "Ministry of Transport geoportal, ArcGIS feature service, layer 0",
+  "url": "https://giportal.mot.go.th/arcgis/rest/services/Hosted/เส้นทางหลวงแผ่นดิน_ทล/FeatureServer",
+  "creator": "Department of Highways; published by the Ministry of Transport",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.5546,
+    "lat": 13.7755,
+    "heading": null
+  },
+  "accuracy": "Not published. Catalogue scale 1:4,000",
+  "licence": {
+    "name": "Open Data Common (as written in the catalogue; no version named)",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "Department of Highways, Ministry of Transport",
+    "proof": "https://datagov.mot.go.th/dataset/transportgis"
+  },
+  "file": {
+    "storage": "Not stored; read in the browser",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "One line stands for both directions of Vibhavadi Rangsit Road. The tollway line is a shifted copy of it."
+}

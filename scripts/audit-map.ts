@@ -133,7 +133,7 @@ export function renderReadinessMap(data: AuditData, ring: [number, number][]): s
   y += 175;
   side += text(tx, y, `Result: ${recommendation.title.toLowerCase()}`, 19, BOLD);
   wrap(recommendation.summary, 104).forEach((l, i) => (side += text(tx, y + 24 + i * 19, l, 14)));
-  y += 125;
+  y += 145;
   side += text(tx, y, 'Colours', 19, BOLD);
   const key: [string, string][] = [
     ['green', 'Enough evidence. No road has reached this'],
@@ -161,7 +161,7 @@ export function renderReadinessMap(data: AuditData, ring: [number, number][]): s
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial, Helvetica, sans-serif" fill="#222">
 <rect width="${width}" height="${height}" fill="#f7f7f5"/>
 ${text(50, 46, 'Bangkok Prototype 01: reconstruction readiness', 27, BOLD)}
-${text(50, 74, 'Din Daeng to Makkasan, audited 2026-12-29. Real map coordinates, but the position error of the lines has never been measured.', 15)}
+${text(50, 74, 'Din Daeng to Makkasan, audited 2026-12-29. Real map coordinates. No line is shown to be within 1 m.', 15)}
 <clipPath id="in"><path d="${outline}"/></clipPath>
 <clipPath id="frame"><rect x="40" y="95" width="630" height="${height - 180}"/></clipPath>
 <g clip-path="url(#frame)" fill="none" stroke-linejoin="round" stroke-linecap="round">${faint}</g>

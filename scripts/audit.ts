@@ -75,6 +75,9 @@ export interface RoadReadiness {
   evidence: string[];
   properties: Record<string, string>;
   confidence: string;
+  /** From package 10.2: the position check and the lanes counted on video. */
+  position: string;
+  lanes: { confidence: string; summary: string } | null;
   status: string;
   firstVersion: string;
   blockers: string[];
@@ -218,6 +221,8 @@ export interface Context {
   };
   estimated: Set<string>;
   permissionNeeded: Set<string>;
+  positions: Map<string, string>;
+  lanes: Map<string, { confidence: string; summary: string }>;
 }
 
 const readJson = <T>(root: URL, path: string) =>
@@ -286,6 +291,18 @@ export function loadContext(root: URL): Context {
         root,
         'references/elevation/BKK-DDM-ESTIMATED-PROFILE.json',
       ).roads.map((r) => r.id),
+    ),
+    positions: new Map(
+      readJson<{ roads: { road: string; classification: string }[] }>(
+        root,
+        'references/verification/BKK-DDM-POSITION-VERIFICATION.json',
+      ).roads.map((r) => [r.road, r.classification]),
+    ),
+    lanes: new Map(
+      readJson<{ roads: { road: string; confidence: string; summary: string }[] }>(
+        root,
+        'references/verification/BKK-DDM-LANE-OBSERVATIONS.json',
+      ).roads.map((r) => [r.road, r]),
     ),
     permissionNeeded: new Set(
       devices.filter((i) => i.artwork === 'PERMISSION_REQUIRED').map((i) => i.id),
@@ -448,6 +465,11 @@ export function auditProblems(data: AuditData, context: Context): string[] {
         out.push(
           `${f.id}: ${p} is ${f.properties[p]}, the record says ${r.properties[p].confidence}`,
         );
+    if (f.position !== context.positions.get(r.id))
+      out.push(`${f.id}: position ${f.position} disagrees with the position check`);
+    const counted = context.lanes.get(r.id);
+    if (f.lanes?.confidence !== counted?.confidence || f.lanes?.summary !== counted?.summary)
+      out.push(`${f.id}: lanes disagree with the lane count`);
     const street = r.role !== 'expressway' && r.role !== 'ramp';
     const use = street ? 'scenery' : f.status === 'BLOCKED' ? 'closed' : 'drivable';
     if (f.firstVersion !== use)
@@ -473,6 +495,8 @@ export function auditProblems(data: AuditData, context: Context): string[] {
     if (f.status === 'READY')
       for (const p of essential)
         if (f.properties[p] === 'ESTIMATED') out.push(`${f.id}: ready with an estimated ${p}`);
+    if (f.status === 'READY' && !['VERIFIED', 'HIGH CONFIDENCE'].includes(f.position))
+      out.push(`${f.id}: ready without a position check`);
     if (f.status !== 'BLOCKED' && !(touching(f.feature, 'from') && touching(f.feature, 'to')))
       out.push(`${f.id}: no confirmed way in and out`);
   }
