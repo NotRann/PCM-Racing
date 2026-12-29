@@ -2,7 +2,7 @@
 
 ## Technology
 
-three.js r188 with `WebGPURenderer`. It uses WebGPU where available and WebGL 2 elsewhere, from the same materials. Both paths are covered by browser tests. Avoid features that only exist in WebGPU, such as compute shaders, unless there is a WebGL 2 alternative.
+three.js r188 with `WebGPURenderer`. It uses WebGPU where available and WebGL 2 elsewhere, from the same materials. Browser tests exist for both. The WebGL 2 tests must pass in CI. The WebGPU test passes locally with a software adapter, but on GitHub's GPU-less runners Chrome loses the WebGPU device while reading pixels back, so there it is reported without blocking. WebGPU has not yet been tried on a physical GPU. Avoid features that only exist in WebGPU, such as compute shaders, unless there is a WebGL 2 alternative.
 
 ## Working now
 
