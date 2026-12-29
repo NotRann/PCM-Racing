@@ -27,7 +27,11 @@ export default defineConfig({
     {
       name: 'webgpu',
       testMatch: /webgpu/,
-      use: { launchOptions: { args: softwareWebGpu, executablePath } },
+      use: {
+        // The default headless shell has no WebGPU adapter; the full browser does.
+        channel: executablePath ? undefined : 'chromium',
+        launchOptions: { args: softwareWebGpu, executablePath },
+      },
     },
     {
       name: 'dev-server',

@@ -81,6 +81,25 @@ test('streaming releases GPU memory: repeated trips do not accumulate', async ({
   expectNoErrors();
 });
 
+test('a teleport or vehicle change takes effect before the next frame', async ({ page }) => {
+  await page.goto(URL);
+  await waitForWorld(page);
+  const result = await page.evaluate(() => {
+    const app = window.__PCM__!;
+    const pose = app.spawnPose('Arterial');
+    app.teleport(pose);
+    const moved = app.snapshot();
+    app.changeVehicle('double-cab-pickup');
+    const changed = app.snapshot();
+    const load = changed.vehicle.wheelLoads.reduce((a, b) => a + b);
+    return { pose, moved, load };
+  });
+  expect(result.moved.vehicle.position).toEqual(result.pose.position);
+  expect(result.moved.focus.position).toEqual(result.pose.position);
+  expect(result.moved.vehicle.grounded).toBe(false);
+  expect(result.load).toBeGreaterThan(19000);
+});
+
 test('changing vehicle and time of day keeps running', async ({ page }) => {
   const expectNoErrors = watchForErrors(page);
   await page.goto(URL);

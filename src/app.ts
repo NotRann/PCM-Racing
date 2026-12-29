@@ -156,6 +156,7 @@ export class App {
     this.controls.reset();
     this.chaseCamera.reset();
     if (this.cameraMode === 'free') this.setCamera('chase');
+    this.refreshVehicle();
   }
 
   setCamera(mode: CameraMode): void {
@@ -173,6 +174,7 @@ export class App {
     this.spec = spec;
     this.physics.addVehicle(PLAYER, spec, { position, heading });
     this.engine.addVehicle(PLAYER, spec);
+    this.refreshVehicle();
   }
 
   /** Uses today's date, the given Bangkok clock time and the current map position. */
@@ -221,6 +223,12 @@ export class App {
       focus: { position: { x, y, z }, geo: this.projection.toGeo({ x, z }), heading },
       droppedPhysicsSeconds: this.clock.droppedSeconds,
     };
+  }
+
+  /** Replaces state cached from the last frame, which describes the vehicle before a reset. */
+  private refreshVehicle(): void {
+    this.vehicle = this.physics.interpolatedState(PLAYER, 1);
+    if (this.cameraMode !== 'free') this.focus = this.vehicleFocus();
   }
 
   private frame(now: number): void {
