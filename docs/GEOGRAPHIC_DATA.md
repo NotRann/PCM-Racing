@@ -27,7 +27,7 @@ The code agrees with PROJ to within 1 mm at every reference point tested, in UTM
 
 Source data and game geometry never share a format. Steps 3 to 5 run on the synthetic test network today.
 
-**OpenStreetMap importer.** `importOverpassRoads` reads Overpass JSON (`out tags geom`). It keeps the original tags and lists what is missing in `gaps`: elevation (always), and lanes, direction, lane widths or layer when untagged. It never fills in a guess. OSM `layer` gives stacking order, not height. It has only been tested on invented samples.
+**OpenStreetMap importer.** `importOverpassRoads` reads Overpass JSON (`out tags geom`). It keeps the original tags and lists what is missing in `gaps`: elevation (always), and lanes, direction, lane widths or layer when untagged. It never fills in a guess. OSM `layer` gives stacking order, not height. Its unit tests use invented samples; it has also been run on one real extract ([results](OSM_GAPS_PROTOTYPE_01.md)).
 
 **Licence.** OpenStreetMap data is under the ODbL: attribution is required, and derived databases carry share-alike duties. The manifest has an attribution field and the UI displays it. Review the obligations before publishing derived tiles. Satellite and map imagery providers usually restrict tracing, so check terms before using any as a reference.
 

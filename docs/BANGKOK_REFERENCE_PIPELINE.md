@@ -2,7 +2,7 @@
 
 Milestone v0.1.3. This defines how real Bangkok is researched, recorded, rebuilt and checked.
 
-**No Bangkok data has been collected and nothing has been reconstructed.** Examples below use placeholder values, never real coordinates. Source terms were checked in December 2026 and must be checked again before use. This is not legal advice.
+**One OpenStreetMap extract has been collected ([gap list](OSM_GAPS_PROTOTYPE_01.md)). Nothing has been reconstructed.** Examples below use placeholder values, never real coordinates. Source terms were checked in December 2026 and must be checked again before use. This is not legal advice.
 
 Related: [geographic data formats](GEOGRAPHIC_DATA.md), [prototype brief](BANGKOK_PROTOTYPE_01.md), [visual realism standard](REALISM_STANDARD.md), [vehicle asset pipeline](VEHICLE_ASSET_PIPELINE.md).
 
@@ -331,11 +331,11 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 | The expressway runs from Din Daeng to Makkasan Junction | HIGH CONFIDENCE | Consistent secondary sources; not yet two independent ones |
 | Makkasan joins two expressways                          | HIGH CONFIDENCE | Same                                                       |
 | Distances between interchanges                          | ESTIMATED       | The source's own figures do not add up                     |
-| Alignment and coordinates                               | UNKNOWN         | Not acquired                                               |
-| Ramp movements and stacking                             | UNKNOWN         | Not acquired                                               |
-| Lane counts and widths                                  | UNKNOWN         | Not acquired                                               |
+| Alignment and coordinates                               | UNKNOWN         | In OSM extract, unreviewed                                 |
+| Ramp movements and stacking                             | UNKNOWN         | In OSM extract, unreviewed                                 |
+| Lane counts and widths                                  | UNKNOWN         | In OSM extract, unreviewed                                 |
 | Heights, gradients, clearances                          | UNKNOWN         | No source found yet                                        |
-| Connections to ground streets                           | UNKNOWN         | Not acquired                                               |
+| Connections to ground streets                           | UNKNOWN         | In OSM extract, unreviewed                                 |
 | Buildings, shops, signs, poles, lights                  | UNKNOWN         | Not acquired                                               |
 
 **By the level rules above, no part of this area can be modelled yet.**
@@ -354,6 +354,8 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 | 8   | Buildings          | Footprints, height classes, priority list                         | 2                                        |
 | 9   | Standards          | Current sign and marking manuals                                  | Department of Highways                   |
 | 10  | Review             | Research report; decision on whether v0.5 can start               | All                                      |
+
+**Package 1 was completed on 2026-12-29:** see the [gap list](OSM_GAPS_PROTOTYPE_01.md).
 
 Start 1, 5 and 9 first. 1 unlocks most of the rest, and 5 has the longest wait.
 

@@ -1,0 +1,25 @@
+{
+  "id": "REF-BKK-DDM-0001",
+  "type": "map-data",
+  "title": "OpenStreetMap roads, Din Daeng–Makkasan, as of 2026-12-29T08:15:49Z",
+  "source": "Overpass API, overpass-api.de; query: [out:json][timeout:120];way[highway](13.735,100.530,13.780,100.570);out body geom;",
+  "url": "https://overpass-api.de/query_form.html",
+  "creator": "OpenStreetMap contributors",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": { "lon": 100.55, "lat": 13.7575, "heading": null },
+  "accuracy": "Varies by mapper; not checked",
+  "licence": {
+    "name": "ODbL 1.0",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "© OpenStreetMap contributors",
+    "proof": "https://osmfoundation.org/wiki/Licence_and_Legal_FAQ"
+  },
+  "file": {
+    "storage": "osm-din-daeng-makkasan-2026-12-29.json (outside Git)",
+    "sha256": "58bb5b5fe67d385c83f868bbc0ae55e962f5340dfd2853004c327685082eb922"
+  },
+  "derivedFrom": [],
+  "limitations": "Coverage point is the centre of the query box. Share-alike applies to derived databases. Roads only: no turn restrictions, signals, toll booths or buildings. No heights. Survey dates of individual roads are not recorded, so 'captured' is null."
+}

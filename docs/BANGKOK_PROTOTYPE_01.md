@@ -30,7 +30,7 @@ Start with the expressway from Din Daeng to just south of Makkasan Junction, rou
 
 ## Not known
 
-- Coordinates and alignment. OpenStreetMap could not be downloaded in the environment where v0.1 was built.
+- Checked coordinates and alignment. A dated OpenStreetMap extract now exists, but its accuracy is unchecked; see the [gap list](OSM_GAPS_PROTOTYPE_01.md).
 - Which Makkasan movements exist, and how the ramps stack.
 - Lane counts, lane and shoulder widths, deck heights, gradients.
 - Toll plaza positions and layouts.
@@ -55,8 +55,8 @@ Until every road passes, the world stays `unverified` and the app says so.
 
 ## Next steps
 
-1. Download an Overpass extract covering the area with some margin, and store it with its date and licence.
-2. Run `importOverpassRoads` and list the gaps.
+1. Done 2026-12-29: download a dated Overpass extract (`REF-BKK-DDM-0001`).
+2. Done 2026-12-29: run `importOverpassRoads` and [list the gaps](OSM_GAPS_PROTOTYPE_01.md).
 3. Draw the connection diagram for Makkasan and check each movement against a second source.
 4. Ask the Expressway Authority of Thailand (EXAT) whether drawings, chainages or clearances are available.
 5. Confirm marking and sign standards with the Department of Highways.
