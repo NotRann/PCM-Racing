@@ -1,0 +1,25 @@
+{
+  "id": "REF-BKK-DDM-0001",
+  "type": "map-data",
+  "title": "OpenStreetMap roads, Din Daeng–Makkasan and surroundings",
+  "source": "OpenStreetMap via Overpass API (overpass-turbo.eu export)",
+  "url": "https://overpass-turbo.eu",
+  "creator": "OpenStreetMap contributors",
+  "captured": "2026-12-29",
+  "obtained": "2026-12-29",
+  "coverage": { "south": 13.735, "west": 100.535, "north": 13.775, "east": 100.575 },
+  "accuracy": "Not stated by the source. Not yet compared with an independent reference.",
+  "licence": {
+    "name": "ODbL 1.0",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "© OpenStreetMap contributors",
+    "proof": "https://www.openstreetmap.org/copyright"
+  },
+  "file": {
+    "storage": "Kept outside Git by the project owner (export.json)",
+    "sha256": "33bd4b43db998c981e6fef9877dc4cc3fdc4e0265649ab46b1b0da46eb95c163"
+  },
+  "derivedFrom": [],
+  "limitations": "No heights or lane widths. Railways and buildings were not requested. Several Phetchaburi–Phloen Chit ways carry the mapper note 'to be confirmed on the ground'."
+}

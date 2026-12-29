@@ -2,7 +2,7 @@
 
 Milestone v0.1.3. This defines how real Bangkok is researched, recorded, rebuilt and checked.
 
-**No Bangkok data has been collected and nothing has been reconstructed.** Examples below use placeholder values, never real coordinates. Source terms were checked in December 2026 and must be checked again before use. This is not legal advice.
+**One OpenStreetMap road extract has been collected and analysed. Nothing has been reconstructed.** Examples below use placeholder values, never real coordinates. Source terms were checked in December 2026 and must be checked again before use. This is not legal advice.
 
 Related: [geographic data formats](GEOGRAPHIC_DATA.md), [prototype brief](BANGKOK_PROTOTYPE_01.md), [visual realism standard](REALISM_STANDARD.md), [vehicle asset pipeline](VEHICLE_ASSET_PIPELINE.md).
 
@@ -326,26 +326,28 @@ Someone who knows the area should do at least one full review.
 
 Known facts, conflicts and the proposed boundary are in the [prototype brief](BANGKOK_PROTOTYPE_01.md). In this document's terms, today's position is:
 
-| Property                                                | Level           | Why                                                        |
-| ------------------------------------------------------- | --------------- | ---------------------------------------------------------- |
-| The expressway runs from Din Daeng to Makkasan Junction | HIGH CONFIDENCE | Consistent secondary sources; not yet two independent ones |
-| Makkasan joins two expressways                          | HIGH CONFIDENCE | Same                                                       |
-| Distances between interchanges                          | ESTIMATED       | The source's own figures do not add up                     |
-| Alignment and coordinates                               | UNKNOWN         | Not acquired                                               |
-| Ramp movements and stacking                             | UNKNOWN         | Not acquired                                               |
-| Lane counts and widths                                  | UNKNOWN         | Not acquired                                               |
-| Heights, gradients, clearances                          | UNKNOWN         | No source found yet                                        |
-| Connections to ground streets                           | UNKNOWN         | Not acquired                                               |
-| Buildings, shops, signs, poles, lights                  | UNKNOWN         | Not acquired                                               |
+| Property                               | Level           | Why                                                                                   |
+| -------------------------------------- | --------------- | ------------------------------------------------------------------------------------- |
+| Which roads exist, and their direction | HIGH CONFIDENCE | OpenStreetMap, dated 2026-12-29, no conflicts found                                   |
+| Makkasan ramp movements                | HIGH CONFIDENCE | All 12 movements are in OpenStreetMap; needs a second source                          |
+| Which ramp passes over which           | HIGH CONFIDENCE | Layer order is tagged and no two crossing roads share a layer. Order only, not height |
+| Connections to ground streets          | HIGH CONFIDENCE | Shared points in OpenStreetMap; time limits and bans unknown                          |
+| Alignment                              | ESTIMATED       | Mapped, but its accuracy has not been compared with anything                          |
+| Lane counts                            | ESTIMATED       | Tagged on 74% of expressway length in the proposed area; UNKNOWN on the rest          |
+| Lane widths, markings, barriers        | UNKNOWN         | Not in the data                                                                       |
+| Heights, gradients, clearances         | UNKNOWN         | No source found yet                                                                   |
+| Buildings, shops, signs, poles, lights | UNKNOWN         | Not acquired                                                                          |
 
-**By the level rules above, no part of this area can be modelled yet.**
+Details: [OpenStreetMap report](research/BKK-DDM-osm-report.md).
+
+**No part of this area can be modelled yet.** The remaining blockers are heights, and an accuracy check of the alignment.
 
 ### Work packages
 
 | #   | Package            | Result                                                            | Needs                                    |
 | --- | ------------------ | ----------------------------------------------------------------- | ---------------------------------------- |
-| 1   | Map extract        | Dated OSM extract, importer run, list of gaps                     | Access to an OSM server                  |
-| 2   | Boundary           | Exact polygon and list of included roads                          | 1                                        |
+| 1   | Map extract        | **Done 2026-12-29**: extract, importer run, gaps, movement list   | -                                        |
+| 2   | Boundary           | **Proposed**, see the OpenStreetMap report; needs approval        | 1                                        |
 | 3   | Connections        | Movement list for Makkasan and each ramp                          | 1, 4                                     |
 | 4   | Drive survey       | Video in every direction, day and night, dry and wet              | A car, cameras, a driver and an operator |
 | 5   | Official data      | Request to EXAT for drawings, chainage, clearances, sign standard | Letter in Thai; may take a long time     |
@@ -355,7 +357,7 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 | 9   | Standards          | Current sign and marking manuals                                  | Department of Highways                   |
 | 10  | Review             | Research report; decision on whether v0.5 can start               | All                                      |
 
-Start 1, 5 and 9 first. 1 unlocks most of the rest, and 5 has the longest wait.
+Next: 5 and 9, which only need letters, and 4. 5 has the longest wait.
 
 **Modelling may start** when boundary, connections, direction and alignment are at least HIGH CONFIDENCE for every included road, and heights are at least ESTIMATED with a stated method.
 

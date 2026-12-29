@@ -26,16 +26,21 @@ From secondary sources (Wikipedia), read in December 2026. Good enough to plan w
 
 ## Candidate boundary
 
-Start with the expressway from Din Daeng to just south of Makkasan Junction, roughly 2.5 km, and the streets its ramps reach. This is a proposal. The exact boundary should follow the ramp connections once they are confirmed, so the edge does not cut an interchange in half.
+Phase A, proposed: latitude 13.7525 to 13.7725, longitude 100.5434 to 100.5567. It holds the expressway from Din Daeng and every ramp of Makkasan Junction, and it meets ground streets at Din Daeng. The other three sides cross the expressways between interchanges.
+
+Phase B would extend south to the Phetchaburi and Phloen Chit ramps. It should wait: OpenStreetMap marks part of Phetchaburi Road as under construction, and mappers have flagged several ways there "to be confirmed on the ground".
+
+## What OpenStreetMap shows
+
+An extract dated 2026-12-29 has been analysed: see the [report and map](research/BKK-DDM-osm-report.md). It contains all 12 movements between the two expressways. It is a single source and unverified.
 
 ## Not known
 
-- Coordinates and alignment. OpenStreetMap could not be downloaded in the environment where v0.1 was built.
-- Which Makkasan movements exist, and how the ramps stack.
-- Lane counts, lane and shoulder widths, deck heights, gradients.
-- Toll plaza positions and layouts.
-- Which ground streets connect to which ramps, and their one-way rules.
-- Any construction or closures that change the present layout.
+- Heights, gradients and clearances.
+- Whether the mapped alignment is accurate enough.
+- Lane counts on about a quarter of the area's expressway length, and all lane and shoulder widths.
+- Toll plaza layouts.
+- Time limits, vehicle bans and current closures on ramps and streets.
 - Sign faces, marking dimensions, building footprints and heights.
 
 ## Verification gate
@@ -55,9 +60,8 @@ Until every road passes, the world stays `unverified` and the app says so.
 
 ## Next steps
 
-1. Download an Overpass extract covering the area with some margin, and store it with its date and licence.
-2. Run `importOverpassRoads` and list the gaps.
-3. Draw the connection diagram for Makkasan and check each movement against a second source.
-4. Ask the Expressway Authority of Thailand (EXAT) whether drawings, chainages or clearances are available.
-5. Confirm marking and sign standards with the Department of Highways.
-6. Record a drive on site: lanes, signs, clearances and sound.
+1. Approve or change the Phase A boundary.
+2. Ask the Expressway Authority of Thailand (EXAT) for drawings, chainages and clearances.
+3. Get current sign and marking manuals from the Department of Highways, and ask which standard EXAT uses.
+4. Film a drive through all 12 Makkasan movements. This gives the second source for connections and lane counts.
+5. Compare the mapped alignment with licensed imagery or a survey.

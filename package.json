@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "world:build": "tsx scripts/build-world.ts",
     "world:validate": "tsx scripts/validate-world.ts",
+    "research:osm": "tsx scripts/osm-report.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
