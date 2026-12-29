@@ -1,0 +1,56 @@
+{
+  "id": "LOC-BKK-DDM-0065",
+  "name": { "en": null, "th": null },
+  "kind": "ramp",
+  "role": "ramp",
+  "classification": ["motorway_link"],
+  "position": { "lon": 100.5495168, "lat": 13.7494818, "height": null, "verticalDatum": null },
+  "end": { "lon": 100.5496656, "lat": 13.749776 },
+  "metresInside": 421,
+  "properties": {
+    "existence": {
+      "value": true,
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "direction": {
+      "value": "one-way, start to end",
+      "confidence": "high",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": null
+    },
+    "alignment": {
+      "value": "source way geometry",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "OpenStreetMap geometry as mapped; position error not measured"
+    },
+    "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "structure": {
+      "value": "bridge, layer 2; bridge, layer 1; untagged, layer -",
+      "confidence": "estimated",
+      "references": ["REF-BKK-DDM-0001"],
+      "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
+    },
+    "connections": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "laneWidths": { "value": null, "confidence": "unknown", "references": [], "method": null },
+    "elevation": { "value": null, "confidence": "unknown", "references": [], "method": null }
+  },
+  "candidates": {
+    "start": [
+      { "road": "LOC-BKK-DDM-0066", "name": "unnamed ramp" },
+      { "road": "LOC-BKK-DDM-0067", "name": "unnamed ramp" }
+    ],
+    "end": [{ "road": "LOC-BKK-DDM-0069", "name": "Phetchaburi Road" }]
+  },
+  "signedDestination": null,
+  "sourceWays": ["way/27768948", "way/156937465", "way/156937469"],
+  "missing": ["laneCount", "connections", "laneWidths", "elevation"],
+  "conflicts": [],
+  "questions": ["Mapper note: to be confirmed on the ground"],
+  "deliberateChanges": [],
+  "roads": [],
+  "assets": [],
+  "review": { "by": null, "date": null }
+}

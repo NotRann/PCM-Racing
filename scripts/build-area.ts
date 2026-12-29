@@ -6,6 +6,7 @@ import { renderAreaMap } from './area-map';
 import { renderInventory } from './area-inventory';
 import {
   clip,
+  closureAt,
   distanceToRing,
   lengthOf,
   ringArea,
@@ -39,7 +40,8 @@ const reference = await readJson<{ file: { sha256: string } }>(`references/ref/$
 if (createHash('sha256').update(bytes).digest('hex') !== reference.file.sha256) {
   throw new Error(`The extract is not the file recorded in ${REFERENCE}`);
 }
-const boundary = await readJson<BoundaryFile>('references/areas/BKK-DDM-BOUNDARY-01.geojson');
+const boundary = await readJson<BoundaryFile>('references/areas/BKK-DDM-BOUNDARY-02.geojson');
+const closures = boundary.features[0].properties.closures ?? [];
 const ring = boundary.features[0].geometry.coordinates[0].map(([lon, lat]) =>
   toLocal({ lon, lat }),
 );
@@ -115,16 +117,13 @@ const roads: Road[] = listed
     return { id: '', group: group(first), pieces: chain, points };
   });
 
-// Ids never change: a road keeps its id while it is made of the same source ways.
+// Ids never change: a road keeps the id of the earlier record it shares most source ways with.
 const directory = new URL('references/loc/', root);
 await mkdir(directory, { recursive: true });
-const old = new Map<string, RoadRecord>();
-for (const file of await readdir(directory)) {
-  const record = await readJson<RoadRecord>(`references/loc/${file}`);
-  old.set(record.sourceWays.join(), record);
-}
+const old: RoadRecord[] = [];
+for (const file of await readdir(directory)) old.push(await readJson(`references/loc/${file}`));
 const waysOf = (r: Road) => r.pieces.map((p) => p.way.sourceId);
-let serial = Math.max(0, ...[...old.values()].map((r) => Number(r.id.slice(PREFIX.length))));
+let serial = Math.max(0, ...old.map((r) => Number(r.id.slice(PREFIX.length))));
 const ORDER = ['expressway', 'ramp', 'surface'];
 roads.sort(
   (a, b) =>
@@ -132,11 +131,23 @@ roads.sort(
     (a.group === 'ramp' ? 0 : nameOf(a.pieces[0]).localeCompare(nameOf(b.pieces[0]))) ||
     b.points[0][1] - a.points[0][1],
 );
-for (const road of roads) {
-  const known = old.get(waysOf(road).join());
-  if (known?.review.by) throw new Error(`${known.id} has been reviewed; edit it by hand`);
-  road.id = known?.id ?? `${PREFIX}${String(++serial).padStart(4, '0')}`;
+const shared = (road: Road, record: RoadRecord) =>
+  waysOf(road).filter((w) => record.sourceWays.includes(w)).length;
+const matches = roads
+  .flatMap((road) => old.map((record) => ({ road, record, score: shared(road, record) })))
+  .filter((m) => m.score > 0)
+  .sort((a, b) => b.score - a.score || a.record.id.localeCompare(b.record.id));
+const taken = new Set<string>();
+for (const { road, record } of matches) {
+  if (road.id || taken.has(record.id)) continue;
+  if (record.review.by) throw new Error(`${record.id} has been reviewed; edit it by hand`);
+  road.id = record.id;
+  taken.add(record.id);
 }
+for (const road of roads) road.id ||= `${PREFIX}${String(++serial).padStart(4, '0')}`;
+const retired = old.filter((r) => !taken.has(r.id)).map((r) => r.id);
+if (retired.length > 0) throw new Error(`These ids would disappear: ${retired.join(', ')}`);
+roads.sort((a, b) => a.id.localeCompare(b.id));
 
 const roadsAt = new Map<number, Set<Road>>();
 for (const road of roads) {
@@ -246,7 +257,13 @@ const records = roads.map((road): RoadRecord => {
     missing: Object.keys(properties).filter((k) => properties[k].confidence === 'unknown'),
     conflicts,
     questions: unique(questions),
-    deliberateChanges: [],
+    deliberateChanges: [
+      { meets: start, point: road.points[0] },
+      { meets: end, point: road.points.at(-1)! },
+    ].flatMap(({ meets, point }) => {
+      const closure = meets[0]?.road === 'boundary' && closureAt(closures, toGeo(point));
+      return closure ? [`${closure.name}: ${closure.treatment}`] : [];
+    }),
     roads: [],
     assets: [],
     review: { by: null, date: null },
@@ -254,9 +271,15 @@ const records = roads.map((road): RoadRecord => {
 });
 
 const ramps = roads.filter((r) => r.group === 'ramp');
-const cutRamps = ramps.filter((r) => r.pieces.some((p) => p.nodes.includes(null)));
+// A ramp may be cut only where the owner has asked for a closure.
+const cutRamps = ramps.filter((r) =>
+  r.pieces.some((p) =>
+    p.nodes.some((n, i) => n === null && !closureAt(closures, toGeo(p.points[i]))),
+  ),
+);
 if (cutRamps.length > 0) throw new Error(`Boundary cuts ramps: ${cutRamps.flatMap(waysOf).join()}`);
-const clearance = Math.min(...ramps.flatMap((r) => r.points.map((p) => distanceToRing(ring, p))));
+const whole = ramps.filter((r) => r.pieces.every((p) => !p.nodes.includes(null)));
+const clearance = Math.min(...whole.flatMap((r) => r.points.map((p) => distanceToRing(ring, p))));
 
 const options = await resolveConfig(new URL('package.json', root).pathname);
 const save = async (path: string, text: string, parser: 'json' | 'markdown') =>
@@ -283,7 +306,9 @@ console.log(
   `${records.length} records: ${count('expressway')} expressway, ${count('ramp')} ramps, ` +
     `${count('surface-reached')} surface roads touching them, ${count('surface-other')} other`,
 );
-console.log(`No ramp is cut. Nearest ramp point to the boundary: ${clearance.toFixed(0)} m`);
+console.log(
+  `${ramps.length - whole.length} ramps cut, all at agreed closures. Nearest whole ramp to the boundary: ${clearance.toFixed(0)} m`,
+);
 console.log(
   `Not inventoried: ${new Set(minor.map((p) => p.way.sourceId)).size} local and service ways`,
 );

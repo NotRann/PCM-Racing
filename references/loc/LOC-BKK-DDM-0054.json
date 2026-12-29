@@ -5,8 +5,8 @@
   "role": "surface-other",
   "classification": ["tertiary"],
   "position": { "lon": 100.544871, "lat": 13.7542911, "height": null, "verticalDatum": null },
-  "end": { "lon": 100.5484139, "lat": 13.7531916 },
-  "metresInside": 404,
+  "end": { "lon": 100.5484604, "lat": 13.7531829 },
+  "metresInside": 409,
   "properties": {
     "existence": {
       "value": true,

@@ -6,13 +6,13 @@
       "id": "BKK-DDM-BOUNDARY-01",
       "properties": {
         "title": "Bangkok Prototype 01: proposed study boundary",
-        "status": "proposed",
+        "status": "approved, then superseded by BKK-DDM-BOUNDARY-02",
         "crs": "WGS84 longitude, latitude (OGC:CRS84)",
         "drawn": "2026-12-29",
         "references": ["REF-BKK-DDM-0001"],
         "review": {
-          "by": null,
-          "date": null
+          "by": "NotRann (project owner)",
+          "date": "2026-12-29"
         }
       },
       "geometry": {

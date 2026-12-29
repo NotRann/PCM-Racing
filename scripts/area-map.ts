@@ -28,7 +28,7 @@ const OVERVIEW: Panel = {
   y: 110,
   scale: 0.42,
   west: -900,
-  south: 130,
+  south: -170,
   east: 1000,
   north: 3400,
 };
@@ -63,6 +63,16 @@ const DETAILS: Panel[] = [
     east: 910,
     north: 3340,
   },
+  {
+    title: 'Detail D: closed stub at Phetchaburi',
+    x: 880,
+    y: 1720,
+    scale: 0.86,
+    west: -330,
+    south: -145,
+    east: 220,
+    north: 270,
+  },
 ];
 
 const escape = (s: string) =>
@@ -71,7 +81,7 @@ const escape = (s: string) =>
 /** A self-contained SVG for human review. Every inventoried road carries its id in `data-id`. */
 export function renderAreaMap({ ring, roads, context }: AreaMap): string {
   const width = 1860;
-  const height = 1770;
+  const height = 2130;
   const out: string[] = [];
   const text = (x: number, y: number, s: string, size = 13, extra = '') =>
     out.push(
@@ -132,6 +142,15 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
       ends.forEach((q, i) => {
         if (record.candidates[i ? 'end' : 'start'][0]?.road !== 'boundary') return;
         const [x, y] = at(q);
+        if (record.deliberateChanges.length > 0) {
+          const r = overview ? 5 : 8;
+          const [cx, cy] = [x.toFixed(1), y.toFixed(1)];
+          out.push(
+            `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#d50000" stroke="#fff"/>`,
+            `<path d="M${(x - r * 0.6).toFixed(1)} ${cy}h${(r * 1.2).toFixed(1)}" stroke="#fff" stroke-width="${r * 0.4}"/>`,
+          );
+          return;
+        }
         out.push(
           `<rect x="${(x - 3).toFixed(1)}" y="${(y - 3).toFixed(1)}" width="6" height="6" fill="#111"/>`,
         );
@@ -237,7 +256,7 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
   note(-20, 1690, 'Din Daeng junction');
   note(-800, 980, 'Makkasan', 'start');
   note(-800, 935, 'Junction', 'start');
-  note(-130, 230, 'END: south of Makkasan');
+  note(110, -60, 'END: closed stub at Phetchaburi');
   note(790, 540, 'Si Rat', 'start');
   note(-880, 1390, 'Si Rat', 'start');
   for (let lat = 13.755; lat < 13.78; lat += 0.005) {
@@ -253,7 +272,7 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
   }
   DETAILS.forEach((p) => panel(p, false));
 
-  let y = 1540;
+  let y = 1690;
   const legend = (draw: (y: number) => string, label: string) => {
     out.push(draw(y - 4));
     text(110, y, label, 13);
@@ -286,6 +305,11 @@ export function renderAreaMap({ ring, roads, context }: AreaMap): string {
   legend(
     (v) => `<rect x="65" y="${v - 3}" width="6" height="6" fill="#111"/>`,
     'Road continues outside the boundary',
+  );
+  legend(
+    (v) =>
+      `<circle cx="68" cy="${v}" r="7" fill="#d50000"/><path d="M64 ${v}h8" stroke="#fff" stroke-width="3"/>`,
+    'Planned no-entry barrier (in the game only, not a real closure)',
   );
   legend(line('#dcdcdc'), 'Context, not in the inventory');
   text(

@@ -1,0 +1,65 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "BKK-DDM-BOUNDARY-02",
+      "properties": {
+        "title": "Bangkok Prototype 01: study boundary with a closed stub at Phetchaburi",
+        "status": "extension requested by the owner; exact south edge awaits confirmation",
+        "crs": "WGS84 longitude, latitude (OGC:CRS84)",
+        "drawn": "2026-12-29",
+        "references": ["REF-BKK-DDM-0001"],
+        "replaces": "BKK-DDM-BOUNDARY-01",
+        "closures": [
+          {
+            "name": "Phetchaburi interchange",
+            "treatment": "No-entry barrier in the game, not a real closure.",
+            "box": [100.5475, 13.7485, 100.5512, 13.7521]
+          }
+        ],
+        "review": {
+          "by": null,
+          "date": null
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [100.55777, 13.7799],
+            [100.55555, 13.7799],
+            [100.54991, 13.76934],
+            [100.54639, 13.76455],
+            [100.54639, 13.76338],
+            [100.54556, 13.76225],
+            [100.54464, 13.76112],
+            [100.54316, 13.75949],
+            [100.54316, 13.75768],
+            [100.54482, 13.75434],
+            [100.54732, 13.75194],
+            [100.54824, 13.75054],
+            [100.54861, 13.74887],
+            [100.55074, 13.74887],
+            [100.55074, 13.75027],
+            [100.54945, 13.7523],
+            [100.54843, 13.75321],
+            [100.54769, 13.75506],
+            [100.55092, 13.75488],
+            [100.55684, 13.75375],
+            [100.55712, 13.75538],
+            [100.5537, 13.75615],
+            [100.55176, 13.75696],
+            [100.55102, 13.75832],
+            [100.5488, 13.75913],
+            [100.54723, 13.76067],
+            [100.54861, 13.76265],
+            [100.54954, 13.76283],
+            [100.54954, 13.76446],
+            [100.55777, 13.7799]
+          ]
+        ]
+      }
+    }
+  ]
+}

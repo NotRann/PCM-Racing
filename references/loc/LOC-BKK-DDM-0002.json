@@ -4,9 +4,9 @@
   "kind": "road",
   "role": "expressway",
   "classification": ["motorway"],
-  "position": { "lon": 100.5479723, "lat": 13.7526863, "height": null, "verticalDatum": null },
+  "position": { "lon": 100.549696, "lat": 13.74887, "height": null, "verticalDatum": null },
   "end": { "lon": 100.549542, "lat": 13.7673807 },
-  "metresInside": 1905,
+  "metresInside": 2382,
   "properties": {
     "existence": {
       "value": true,
@@ -28,7 +28,7 @@
     },
     "laneCount": { "value": null, "confidence": "unknown", "references": [], "method": null },
     "structure": {
-      "value": "bridge, layer 2; untagged, layer -",
+      "value": "bridge, layer 1; bridge, layer 2; untagged, layer -",
       "confidence": "estimated",
       "references": ["REF-BKK-DDM-0001"],
       "method": "Copied from OpenStreetMap tags; survey date not recorded. Layer is order, not height"
@@ -43,6 +43,8 @@
   },
   "signedDestination": "Din Daeng",
   "sourceWays": [
+    "way/156936805",
+    "way/156936803",
     "way/32046587",
     "way/782177341",
     "way/782177340",
@@ -54,7 +56,9 @@
   "missing": ["laneCount", "connections", "laneWidths", "elevation"],
   "conflicts": [],
   "questions": [],
-  "deliberateChanges": [],
+  "deliberateChanges": [
+    "Phetchaburi interchange: No-entry barrier in the game, not a real closure."
+  ],
   "roads": [],
   "assets": [],
   "review": { "by": null, "date": null }

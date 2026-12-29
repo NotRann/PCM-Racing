@@ -342,20 +342,20 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 
 ### Work packages
 
-| #   | Package            | Result                                                                 | Needs                                    |
-| --- | ------------------ | ---------------------------------------------------------------------- | ---------------------------------------- |
-| 1   | Map extract        | Dated OSM extract, importer run, list of gaps                          | Access to an OSM server                  |
-| 2   | Boundary           | Exact polygon and list of included roads. **Proposed, needs approval** | 1                                        |
-| 3   | Connections        | Movement list for Makkasan and each ramp                               | 1, 4                                     |
-| 4   | Drive survey       | Video in every direction, day and night, dry and wet                   | A car, cameras, a driver and an operator |
-| 5   | Official data      | Request to EXAT for drawings, chainage, clearances, sign standard      | Letter in Thai; may take a long time     |
-| 6   | Heights            | Deck and street profiles with stated datum                             | 5, or a hired survey                     |
-| 7   | Ground photography | Shot list for pillars, shops, poles, signs                             | Permission where private                 |
-| 8   | Buildings          | Footprints, height classes, priority list                              | 2                                        |
-| 9   | Standards          | Current sign and marking manuals                                       | Department of Highways                   |
-| 10  | Review             | Research report; decision on whether v0.5 can start                    | All                                      |
+| #   | Package            | Result                                                                        | Needs                                    |
+| --- | ------------------ | ----------------------------------------------------------------------------- | ---------------------------------------- |
+| 1   | Map extract        | Dated OSM extract, importer run, list of gaps                                 | Access to an OSM server                  |
+| 2   | Boundary           | Exact polygon and list of included roads. **Approved, south edge to confirm** | 1                                        |
+| 3   | Connections        | Movement list for Makkasan and each ramp                                      | 1, 4                                     |
+| 4   | Drive survey       | Video in every direction, day and night, dry and wet                          | A car, cameras, a driver and an operator |
+| 5   | Official data      | Request to EXAT for drawings, chainage, clearances, sign standard             | Letter in Thai; may take a long time     |
+| 6   | Heights            | Deck and street profiles with stated datum                                    | 5, or a hired survey                     |
+| 7   | Ground photography | Shot list for pillars, shops, poles, signs                                    | Permission where private                 |
+| 8   | Buildings          | Footprints, height classes, priority list                                     | 2                                        |
+| 9   | Standards          | Current sign and marking manuals                                              | Department of Highways                   |
+| 10  | Review             | Research report; decision on whether v0.5 can start                           | All                                      |
 
-**Package 1 was completed on 2026-12-29:** see the [gap list](OSM_GAPS_PROTOTYPE_01.md). **Package 2 is proposed and waits for review:** see the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md). The [connection report](research/BKK-DDM-osm-report.md) adds candidate ramp movements for package 3.
+**Package 1 was completed on 2026-12-29:** see the [gap list](OSM_GAPS_PROTOTYPE_01.md). **Package 2 was approved on 2026-12-29, then extended at the owner's request; the new south edge needs confirmation:** see the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md). The [connection report](research/BKK-DDM-osm-report.md) adds candidate ramp movements for package 3.
 
 Next: 5 and 9, which only need letters, and 4. 5 has the longest wait.
 

@@ -4,9 +4,9 @@
   "kind": "road",
   "role": "surface-other",
   "classification": ["tertiary"],
-  "position": { "lon": 100.5483571, "lat": 13.7531266, "height": null, "verticalDatum": null },
+  "position": { "lon": 100.5485709, "lat": 13.7530843, "height": null, "verticalDatum": null },
   "end": { "lon": 100.544944, "lat": 13.754221 },
-  "metresInside": 390,
+  "metresInside": 414,
   "properties": {
     "existence": {
       "value": true,

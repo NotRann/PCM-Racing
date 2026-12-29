@@ -89,7 +89,7 @@ describe('area geometry', () => {
 });
 
 describe('Bangkok Prototype 01 area records', () => {
-  const boundary = JSON.parse(read('references/areas/BKK-DDM-BOUNDARY-01.geojson')) as BoundaryFile;
+  const boundary = JSON.parse(read('references/areas/BKK-DDM-BOUNDARY-02.geojson')) as BoundaryFile;
   const ring = boundary.features[0].geometry.coordinates[0].map(([lon, lat]) =>
     toLocal({ lon, lat }),
   );
@@ -118,11 +118,13 @@ describe('Bangkok Prototype 01 area records', () => {
     }
   });
 
-  it('refers only to roads that exist, and no ramp is cut', () => {
+  it('refers only to roads that exist, and cuts ramps only at agreed closures', () => {
     for (const r of records) {
       const meets = [...r.candidates.start, ...r.candidates.end].map((m) => m.road);
       for (const m of meets) if (m.startsWith('LOC-')) expect(ids).toContain(m);
-      if (r.kind === 'ramp') expect(meets).not.toContain('boundary');
+      if (r.kind === 'ramp' && meets.includes('boundary')) {
+        expect(r.deliberateChanges).not.toEqual([]);
+      }
     }
   });
 

@@ -44,8 +44,22 @@ export interface RoadRecord {
 }
 
 export interface BoundaryFile {
-  features: { id: string; geometry: { coordinates: [lon: number, lat: number][][] } }[];
+  features: {
+    id: string;
+    properties: { closures?: Closure[] };
+    geometry: { coordinates: [lon: number, lat: number][][] };
+  }[];
 }
+
+/** A place where the game will block roads that are open in reality. */
+export interface Closure {
+  name: string;
+  treatment: string;
+  box: [west: number, south: number, east: number, north: number];
+}
+
+export const closureAt = (closures: Closure[], { lon, lat }: GeoPoint) =>
+  closures.find(({ box: [w, s, e, n] }) => lon > w && lon < e && lat > s && lat < n);
 
 const projection = new WorldProjection();
 export const toLocal = (g: GeoPoint): Point => {
