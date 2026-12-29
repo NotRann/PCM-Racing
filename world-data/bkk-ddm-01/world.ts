@@ -25,7 +25,7 @@ import {
   type WallKind,
   type WorldManifest,
 } from '../../src/world/worldFormat';
-import { LEFT_OUT, MAIN_ROADS, PLAZA, corridorSpec, longId, shortId } from './roads';
+import { LEFT_OUT, MAIN_ROADS, PLAZA, corridorSpec, longId, shortId, COURSES } from './roads';
 import { addScenery } from './scenery';
 import { loadSources, readJson, type SourceData } from './sources';
 
@@ -93,6 +93,7 @@ export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): Ban
     sectorSize: SECTOR_SIZE,
     sectors: sorted.map((t) => ({ id: t.id, bytes: JSON.stringify(t).length })),
     spawns: spawns(corridors),
+    courses: COURSES,
     evidence: 'evidence.json',
     traffic: 'traffic.json',
     signs,

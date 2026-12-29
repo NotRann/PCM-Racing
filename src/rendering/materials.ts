@@ -17,9 +17,11 @@ import {
   fract,
   int,
   max,
+  min,
   mix,
   mod,
   normalMap,
+  normalWorldGeometry,
   positionWorld,
   sin,
   smoothstep,
@@ -30,7 +32,15 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import { canvas, createSurfaceTextures, createWallTextures, tiled, WALL_TILE } from './textures';
+import {
+  canvas,
+  createSurfaceTextures,
+  createWallTextures,
+  tiled,
+  type SurfaceMaps,
+} from './textures';
+import { WALL_TILE } from './wallLayers';
+import { FACADE } from './facadeMesh';
 
 /** Values that change while driving, shared by all materials. */
 export interface WorldUniforms {
@@ -58,6 +68,7 @@ export interface WorldMaterials {
   bare: MeshStandardNodeMaterial;
   track: MeshStandardNodeMaterial;
   wall: MeshStandardNodeMaterial;
+  facade: MeshStandardNodeMaterial;
   dispose(): void;
 }
 
@@ -68,6 +79,8 @@ export interface MaterialOptions {
   wallTextureSize: number;
   lampSpacing: number;
   jointSpacing: number;
+  drainSpacing: number;
+  maps: SurfaceMaps;
 }
 
 const LAMP = new Color(1, 0.86, 0.68);
@@ -77,7 +90,8 @@ const TRACK_WIDTH = 3.3;
 export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
   const surface = createSurfaceTextures();
   const walls = createWallTextures(o.wallTextureSize);
-  for (const t of Object.values(surface)) t.anisotropy = o.anisotropy;
+  for (const t of [...Object.values(surface), ...Object.values(o.maps)] as Texture[])
+    t.anisotropy = o.anisotropy;
   walls.color.anisotropy = walls.mask.anisotropy = o.anisotropy;
   const extra: Texture[] = [];
 
@@ -88,68 +102,119 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
   const plan = positionWorld.xz.add(vec2(originX, originZ));
 
   // --- Asphalt -----------------------------------------------------------------------------
+  const { maps } = o;
   const pavement = new MeshStandardNodeMaterial();
   {
     const p = uv();
-    const kind = attribute<'vec3'>('color', 'vec3');
-    const fine = texture(surface.asphalt, p.div(1.1));
+    // Red and green hold a flag in the thousands and the distance to the road's two edges below it.
+    const packed = attribute<'vec3'>('color', 'vec3');
+    const onDeck = step(500, packed.x);
+    const lampLight = step(500, packed.y);
+    const used = packed.z;
+    const edge = min(mod(packed.x, 1000), mod(packed.y, 1000));
+    // Two sizes and directions of the same stones, mixed by a slow pattern, hide the tiling.
     const broad = texture(surface.asphalt, p.div(vec2(13, 47)));
-    const crack = texture(surface.asphalt, p.div(vec2(14, 17)).add(broad.g.mul(0.02)));
+    const slow = texture(surface.asphalt, p.div(vec2(37, 131)));
+    const pickTile = smoothstep(0.4, 0.6, broad.g);
+    const turned = vec2(p.y.mul(0.93).sub(p.x.mul(0.37)), p.x.mul(0.93).add(p.y.mul(0.37)));
+    const stones = mix(texture(maps.asphalt, p.div(1.4)), texture(maps.asphalt, turned.div(1.27)), pickTile); // prettier-ignore
+    const wearAt = p.div(12.8).add(vec2(0.37, 0.71).mul(floor(p.y.div(102.4))));
+    const wear = texture(maps.roadWear, wearAt);
     // Tyres polish two bands in every lane; oil darkens the middle.
     const lane = fract(p.x.div(TRACK_WIDTH));
+    const number = floor(p.x.div(TRACK_WIDTH));
     const band = (at: number, width: number) => exp(abs(lane.sub(at)).div(width).pow(2).negate());
-    const tracks = band(0.27, 0.1).add(band(0.73, 0.1)).mul(kind.b).mul(broad.a.mul(0.7).add(0.5));
-    const oil = band(0.5, 0.09).mul(kind.b).mul(broad.g);
-    // Rectangular repairs, one in about sixteen cells.
-    const cell = floor(vec2(p.x.div(TRACK_WIDTH), p.y.div(17)));
-    const pick = fract(sin(dot(cell, vec2(127.1, 311.7))).mul(43758.5453));
-    const within = fract(vec2(p.x.div(TRACK_WIDTH), p.y.div(17)));
-    const box = step(0.06, within.x)
-      .mul(step(within.x, 0.93))
-      .mul(step(0.12, within.y))
-      .mul(step(within.y, pick.mul(9).fract().mul(0.5).add(0.4)));
-    const patch = step(0.94, pick).mul(box);
-    const slabTone = fract(sin(floor(p.y.div(o.jointSpacing)).mul(91.7)).mul(4758.5)).sub(0.5);
-    // Steel and rubber joints between deck spans.
-    const along = abs(mod(p.y.add(o.jointSpacing / 2), o.jointSpacing).sub(o.jointSpacing / 2));
-    const joint = smoothstep(0.17, 0.13, along).mul(kind.r);
-    const rubber = smoothstep(0.05, 0.035, along).mul(kind.r);
+    const tracks = band(0.27, 0.1).add(band(0.73, 0.1)).mul(used).mul(broad.a.mul(0.7).add(0.5));
+    const oil = band(0.5, 0.1)
+      .mul(used)
+      .mul(broad.g.mul(0.8).add(slow.a.mul(0.4)));
+    const hash = (q: ReturnType<typeof vec2>) =>
+      fract(sin(dot(q, vec2(127.1, 311.7))).mul(43758.5453));
+    // Rectangular repairs with a tar-sealed rim, one in about eighteen cells.
+    const cell = vec2(number, floor(p.y.div(23)));
+    const pick = hash(cell);
+    const along0 = fract(p.y.div(23)).mul(23);
+    const patchEnd = pick.mul(91.7).fract().mul(11).add(5);
+    const inside = min(min(lane.sub(0.07), float(0.95).sub(lane)).mul(TRACK_WIDTH), min(along0.sub(2), patchEnd.add(2).sub(along0))); // prettier-ignore
+    const chosen = step(0.945, pick);
+    const patch = smoothstep(0, 0.02, inside).mul(chosen);
+    const rim = smoothstep(0.06, 0.03, abs(inside)).mul(chosen);
+    // Whole stretches were surfaced in different years.
+    const span = floor(p.y.div(o.jointSpacing));
+    const age = fract(sin(floor(p.y.div(o.jointSpacing * 3)).mul(12.7).add(number.mul(5.3).mul(step(0.6, slow.g)))).mul(4758.5)); // prettier-ignore
+    const slabTone = fract(sin(span.mul(91.7)).mul(4758.5)).sub(0.5);
+    // Black lines of hard braking: a pair of tyres, fading in and out over some metres.
+    const skidCell = floor(p.y.div(57));
+    const skidPick = hash(vec2(number.add(17), skidCell));
+    const skidAt = fract(p.y.div(57)).mul(57).sub(skidPick.mul(37).fract().mul(28).add(3));
+    const skidPlace = lane.add(skidAt.mul(0.0016)).sub(skidPick.mul(53).fract().mul(0.1).sub(0.05));
+    const skidBand = (at: number) => smoothstep(0.036, 0.02, abs(skidPlace.sub(at)));
+    const skid = skidBand(0.27).add(skidBand(0.71))
+      .mul(smoothstep(0, 5, skidAt)).mul(smoothstep(21, 17, skidAt))
+      .mul(step(0.72, skidPick)).mul(used).mul(stones.g.mul(0.6).add(0.5)); // prettier-ignore
 
-    const tone = fine.r
-      .mul(0.05)
-      .add(0.062)
-      .add(broad.g.sub(0.5).mul(0.05))
-      .add(broad.a.sub(0.5).mul(0.03))
-      .add(slabTone.mul(0.014).mul(kind.r))
-      .sub(tracks.mul(0.012))
-      .sub(oil.mul(0.026))
-      .sub(patch.mul(0.03))
-      .mul(crack.b.mul(-0.2).add(1));
-    const base = vec3(tone.mul(1.0), tone.mul(0.985), tone.mul(0.95));
-    const metalTone = mix(vec3(0.16, 0.155, 0.15), vec3(0.018), rubber);
-    const dry = mix(base, metalTone, joint);
-    // Water fills the low spots first.
-    const low = smoothstep(
-      0.62,
-      0.36,
-      broad.g.mul(0.75).add(fine.a.mul(0.12)).add(tracks.mul(-0.09)),
-    );
+    // Expansion joints: comb of steel fingers between two strips of hard concrete.
+    const along = abs(mod(p.y.add(o.jointSpacing / 2), o.jointSpacing).sub(o.jointSpacing / 2));
+    const nosing = smoothstep(0.42, 0.405, along).mul(onDeck);
+    const joint = smoothstep(0.135, 0.125, along).mul(onDeck);
+    const signed = mod(p.y.add(o.jointSpacing / 2), o.jointSpacing).sub(o.jointSpacing / 2);
+    const finger = step(0.5, fract(p.x.div(0.11)))
+      .mul(2)
+      .sub(1);
+    const gapLine = smoothstep(0.012, 0.006, abs(signed.sub(finger.mul(0.045)))).mul(onDeck);
+    // Inlets of the drains beside the barrier.
+    const drainAlong = abs(mod(p.y, o.drainSpacing).sub(o.drainSpacing / 2));
+    const drain = step(drainAlong, 0.24).mul(step(0.1, edge)).mul(step(edge, 0.42)).mul(onDeck);
+    const grate = drain.mul(step(0.42, fract(p.y.div(0.06))));
+
+    const seal = max(wear.g, rim).mul(joint.oneMinus());
+    const crack = wear.r.mul(smoothstep(0.35, 0.75, slow.g.mul(0.6).add(age.mul(0.5)))).mul(patch.oneMinus()); // prettier-ignore
+    const spot = wear.b.mul(band(0.5, 0.2).mul(0.8).add(0.2)).mul(used);
+    const tone = stones.r
+      .mul(0.135)
+      .add(0.021)
+      .mul(broad.g.sub(0.5).mul(0.38).add(1))
+      .mul(broad.a.sub(0.5).mul(0.22).add(1))
+      .mul(slabTone.mul(0.14).mul(onDeck).add(1))
+      .mul(age.sub(0.5).mul(0.34).add(1))
+      .mul(tracks.mul(-0.13).add(1))
+      .mul(oil.mul(-0.36).add(1))
+      .mul(patch.mul(-0.4).add(1))
+      .mul(skid.mul(-0.55).add(1))
+      .mul(spot.mul(-0.5).add(1))
+      .mul(crack.mul(-0.62).add(1));
+    const base = vec3(tone.mul(1.03), tone, tone.mul(0.945));
+    // Dust and grit gather where no wheel passes.
+    const grit = smoothstep(0.85, 0.05, edge.add(broad.g.sub(0.5).mul(0.7))).mul(stones.g.mul(0.5).add(0.55)); // prettier-ignore
+    const dusty = mix(base, vec3(0.205, 0.178, 0.14), grit.mul(0.62));
+    const cast = texture(maps.concrete, p.div(2.1)).r.mul(0.1).add(0.13);
+    let dry = mix(dusty, vec3(cast, cast.mul(0.98), cast.mul(0.93)), nosing);
+    dry = mix(dry, vec3(0.115, 0.108, 0.1).mul(broad.a.mul(0.6).add(0.7)), joint);
+    dry = mix(dry, vec3(0.006), max(gapLine, drain));
+    dry = mix(dry, vec3(0.14, 0.12, 0.1), grate);
+    dry = mix(dry, vec3(0.014, 0.0135, 0.013), seal.mul(0.9));
+    // Water fills the low spots first, and collects along the barrier.
+    const low = smoothstep(0.62, 0.36, broad.g.mul(0.72).add(stones.g.mul(0.13)).add(tracks.mul(-0.11)).add(smoothstep(0.9, 0.1, edge).mul(-0.16))); // prettier-ignore
     const film = clamp(wetness.mul(1.2), 0, 1);
-    const puddle = smoothstep(0.35, 1, wetness).mul(low);
-    pavement.colorNode = dry.mul(mix(float(1), float(0.52), film));
-    const roughDry = float(0.93).sub(tracks.mul(0.1)).sub(fine.r.mul(0.06)).sub(joint.mul(0.4));
-    pavement.roughnessNode = mix(mix(roughDry, float(0.36), film.mul(0.85)), float(0.045), puddle);
-    pavement.metalnessNode = joint.mul(rubber.oneMinus()).mul(0.6);
-    const bump = mix(float(0.85), float(0.12), max(puddle, film.mul(0.55)));
-    pavement.normalNode = normalMap(texture(surface.asphaltNormal, p.div(1.1)), vec2(bump, bump));
+    const puddle = smoothstep(0.35, 1, wetness).mul(low).mul(joint.oneMinus());
+    pavement.colorNode = dry.mul(mix(float(1), float(0.5), film));
+    const steel = max(joint.mul(gapLine.oneMinus()), grate);
+    const roughDry = stones.b.mul(0.25).add(0.72)
+      .sub(tracks.mul(0.1)).sub(steel.mul(0.42)).sub(seal.mul(0.45)).sub(skid.mul(0.15)).sub(spot.mul(0.2)); // prettier-ignore
+    pavement.roughnessNode = mix(mix(roughDry, float(0.24), film.mul(0.9)), float(0.04), puddle);
+    pavement.metalnessNode = steel.mul(0.65);
+    const flat = max(max(puddle, film.mul(0.55)), max(joint, seal.mul(0.7)));
+    const bump = mix(float(1.05), float(0.1), flat);
+    const lying = mix(texture(maps.asphaltNormal, p.div(1.4)), texture(maps.asphaltNormal, turned.div(1.27)), pickTile); // prettier-ignore
+    pavement.normalNode = normalMap(lying, vec2(bump, bump));
     // Lamps stand every `lampSpacing` metres; their light is worked out here, not cast by lights.
     const reach = mod(p.y, o.lampSpacing).sub(o.lampSpacing / 2);
     const pool = exp(reach.div(11.5).pow(2).negate()).mul(0.95).add(0.05);
-    const glow = pool.mul(kind.g).mul(night);
+    const glow = pool.mul(lampLight).mul(night);
     pavement.emissiveNode = dry
       .mul(color(LAMP))
       .mul(glow)
-      .mul(mix(float(1.15), float(1.5), puddle));
+      .mul(mix(float(0.8), float(0.95), puddle));
   }
 
   // --- Concrete ----------------------------------------------------------------------------
@@ -159,28 +224,39 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     lit: number,
   ) => {
     const p = uv();
-    const grain = texture(surface.concrete, p.div(2.3));
+    const skin = texture(maps.concrete, p.div(3.2));
     const stain = texture(surface.concrete, plan.add(positionWorld.y.mul(1.7)).div(21));
-    const drip = texture(surface.concrete, vec2(p.y.div(9), p.x.div(5)));
-    const board = smoothstep(0.03, 0.0, abs(mod(p.y, 4).sub(2)).sub(1.98).negate()).mul(0.12);
-    const tone = grain.r
-      .mul(0.16)
-      .add(0.9)
-      .sub(stain.g.sub(0.35).mul(0.62))
-      .sub(clamp(drip.a, 0, 1).mul(0.24))
-      .sub(grain.b.mul(0.28))
-      .sub(board);
+    // Runs of dirt follow gravity, so they are laid on by height and direction along the wall.
+    const steep = smoothstep(0.75, 0.2, abs(normalWorldGeometry.y));
+    const wallRun = plan.x.mul(normalWorldGeometry.z).sub(plan.y.mul(normalWorldGeometry.x));
+    const run = texture(maps.streaks, vec2(wallRun.div(8), positionWorld.y.div(3.7)));
+    const run2 = texture(maps.streaks, vec2(wallRun.div(11.3).add(0.41), positionWorld.y.div(6.1).add(0.3))); // prettier-ignore
+    const under = smoothstep(-0.3, -0.9, normalWorldGeometry.y);
+    // Joints between the pieces of the barrier, and between spans.
+    const near = abs(mod(p.y, 4).sub(2)).sub(1.99).negate();
+    const board = smoothstep(0.022, 0.004, near).mul(steep);
+    const tone = skin.r
+      .mul(0.62)
+      .add(0.62)
+      .sub(stain.g.sub(0.35).mul(0.5))
+      .sub(run.r.mul(0.42).mul(steep))
+      .sub(run2.r.mul(0.3).mul(steep))
+      .sub(under.mul(0.2))
+      .sub(board.mul(0.42));
     const wet = mix(float(1), float(0.62), wetness);
-    const albedo = vec3(tint[0], tint[1], tint[2]).mul(clamp(tone, 0.2, 1.3));
+    const grey = vec3(tint[0], tint[1], tint[2]).mul(clamp(tone, 0.14, 1.35));
+    const rusty = mix(grey, vec3(0.2, 0.095, 0.045), run.g.mul(0.5).mul(steep).mul(smoothstep(0.5, 0.62, stain.g))); // prettier-ignore
+    const albedo = mix(rusty, vec3(0.055, 0.06, 0.045), run2.b.mul(0.5).mul(steep));
     material.colorNode = albedo.mul(wet);
-    material.roughnessNode = mix(float(0.9), float(0.45), wetness.mul(0.8)).sub(grain.r.mul(0.06));
-    material.normalNode = normalMap(texture(surface.concreteNormal, p.div(2.3)), vec2(0.7, 0.7));
+    material.roughnessNode = mix(float(0.9), float(0.45), wetness.mul(0.8)).sub(skin.r.mul(0.08));
+    material.normalNode = normalMap(texture(maps.concreteNormal, p.div(3.2)), vec2(0.6, 0.6));
+    material.aoNode = under.mul(-0.45).add(1).mul(skin.g.mul(0.25).add(0.75));
     material.emissiveNode = albedo.mul(color(LAMP)).mul(night).mul(lit);
   };
   const concrete = new MeshStandardNodeMaterial({ side: DoubleSide });
-  concreteLook(concrete, [0.36, 0.345, 0.315], 0.16);
+  concreteLook(concrete, [0.36, 0.342, 0.31], 0.16);
   const slab = new MeshStandardNodeMaterial();
-  concreteLook(slab, [0.27, 0.262, 0.245], 0.1);
+  concreteLook(slab, [0.27, 0.26, 0.238], 0.1);
 
   // --- Paint, metal ------------------------------------------------------------------------
   const wear = texture(surface.asphalt, plan.div(2.1));
@@ -221,7 +297,18 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     const paving = vec3(0.235, 0.222, 0.2);
     const dust = vec3(0.215, 0.185, 0.14);
     const weeds = vec3(0.085, 0.105, 0.045);
-    const mixed = mix(mix(paving, dust, smoothstep(0.42, 0.62, a.g)), weeds, smoothstep(0.58, 0.72, c.g.mul(0.6).add(a.g.mul(0.42)))); // prettier-ignore
+    // Cast slabs with joints where it is paved, grit where it is not, grass along cracks and edges.
+    const grit = texture(maps.asphalt, plan.div(1.9));
+    const cast = texture(maps.concrete, plan.div(3.6));
+    const patchy = texture(surface.asphalt, plan.div(19));
+    const joints = plan.div(3.2).fract().sub(0.5).abs();
+    const line = smoothstep(0.488, 0.496, max(joints.x, joints.y));
+    const bareness = smoothstep(0.42, 0.62, a.g.add(patchy.a.sub(0.5).mul(0.25)));
+    const paved = paving.mul(cast.r.mul(0.5).add(0.6)).mul(line.mul(-0.6).add(1)).mul(patchy.g.sub(0.5).mul(0.5).add(1)); // prettier-ignore
+    const loose = dust.mul(grit.r.mul(1.1).add(0.55));
+    const growing = smoothstep(0.55, 0.7, c.g.mul(0.6).add(a.g.mul(0.42)).add(patchy.a.sub(0.5).mul(0.3)).add(line.mul(0.05))); // prettier-ignore
+    const mixed = mix(mix(paved, loose, bareness), weeds.mul(grit.g.mul(1.2).add(0.4)), growing); // prettier-ignore
+    ground.normalNode = normalMap(mix(texture(maps.concreteNormal, plan.div(3.6)), texture(maps.asphaltNormal, plan.div(1.9)), bareness), vec2(0.9, 0.9)); // prettier-ignore
     ground.colorNode = mixed.mul(b.a.mul(0.5).add(0.72)).mul(mix(float(1), float(0.6), wetness));
     ground.roughnessNode = mix(float(0.96), float(0.5), wetness);
     ground.emissiveNode = mixed.mul(color(LAMP)).mul(night).mul(0.07);
@@ -234,7 +321,13 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     });
     const a = texture(surface.asphalt, plan.div(scale));
     const b = texture(surface.concrete, plan.div(scale * 7.3));
-    const tone = a.a.sub(0.5).mul(contrast).add(b.g.sub(0.5).mul(contrast)).add(1);
+    const near = texture(maps.asphalt, plan.div(scale * 0.55));
+    const tone = a.a
+      .sub(0.5)
+      .mul(contrast)
+      .add(near.g.sub(0.5).mul(contrast * 0.9))
+      .add(b.g.sub(0.5).mul(contrast))
+      .add(1);
     m.colorNode = vec3(tint[0], tint[1], tint[2])
       .mul(tone)
       .mul(mix(float(1), float(0.65), wetness));
@@ -291,8 +384,80 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
       );
   }
 
+  // --- Fronts with depth: see facadeMesh.ts ------------------------------------------------
+  const facade = new MeshStandardNodeMaterial({ alphaTest: 0.5 });
+  {
+    const p = uv();
+    const info = attribute<'vec3'>('info', 'vec3');
+    const tint = attribute<'vec3'>('color', 'vec3');
+    const is = (k: keyof typeof FACADE) => step(FACADE[k] - 0.5, info.x).mul(step(info.x, FACADE[k] + 0.5)); // prettier-ignore
+    const glass = is('glass');
+    const skin = texture(maps.concrete, p.div(2.7).add(info.y.mul(3.1)));
+    const blot = texture(surface.concrete, p.div(vec2(9, 13)).add(info.y.mul(5.7)));
+    const run = texture(maps.streaks, vec2(p.x.div(8), p.y.div(3.3)).add(info.y.mul(7.7)));
+    const steep = smoothstep(0.75, 0.2, abs(normalWorldGeometry.y));
+    // Old emulsion paint: washed out, blotchy, black under every ledge.
+    const worn = tint
+      .mul(skin.r.mul(0.3).add(0.8))
+      .mul(blot.g.sub(0.4).mul(-0.55).add(1))
+      .mul(run.r.mul(-0.5).mul(steep).add(1))
+      .mul(smoothstep(0, 1.6, p.y).mul(0.3).add(0.7));
+    const mould = mix(worn, vec3(0.05, 0.05, 0.042), run.b.mul(0.55).mul(steep).add(blot.a.clamp(0, 1).mul(0.12))); // prettier-ignore
+    const old = mix(mould, vec3(0.2, 0.09, 0.04), run.g.mul(0.45).mul(steep));
+    const ribs = sin(p.y.mul((2 * Math.PI) / 0.085));
+    const waves = sin(p.x.mul((2 * Math.PI) / 0.19));
+    const slats = tint.mul(ribs.mul(0.22).add(0.78)).mul(blot.g.mul(0.5).add(0.72)).mul(run.g.mul(-0.5).add(1)); // prettier-ignore
+    const sheet = tint.mul(waves.mul(0.2).add(0.8)).mul(run.r.mul(-0.35).add(1)).mul(blot.g.mul(0.4).add(0.75)); // prettier-ignore
+    const metalPaint = tint.mul(blot.g.mul(0.4).add(0.78));
+    // Behind the glass: curtains, blinds or a dark room, one choice for each window.
+    const choice = fract(info.y.mul(371.3));
+    const cloth = vec3(0.32, 0.29, 0.24).mul(sin(p.x.mul(38).add(info.y.mul(50))).mul(0.16).add(0.84)); // prettier-ignore
+    const blind = vec3(0.34, 0.34, 0.32).mul(
+      step(0.35, fract(p.y.div(0.05)))
+        .mul(0.45)
+        .add(0.5),
+    );
+    const room = mix(vec3(0.018, 0.02, 0.022), mix(cloth, blind, step(0.75, choice)), step(0.52, choice).mul(0.42)); // prettier-ignore
+    const solid = is('plaster').add(is('concrete')).add(is('tile'));
+    const plainKinds = is('frame').add(is('awning')).add(is('dark')).add(is('grille'));
+    const albedo = old
+      .mul(solid)
+      .add(slats.mul(is('shutter')))
+      .add(sheet.mul(is('sheet')))
+      .add(metalPaint.mul(plainKinds))
+      .add(
+        room
+          .mul(2.2)
+          .add(vec3(0.13, 0.145, 0.15))
+          .mul(glass),
+      );
+    facade.colorNode = albedo
+      .mul(info.z.mul(0.55).add(0.45))
+      .mul(mix(float(1), float(0.72), wetness.mul(glass.oneMinus())));
+    facade.roughnessNode = mix(mix(float(0.9), float(0.55), is('frame').add(is('shutter')).add(is('sheet'))), float(0.05), glass); // prettier-ignore
+    // A stronger mirror than a single pane, as with film and two layers.
+    facade.metalnessNode = is('shutter').add(is('sheet')).mul(0.25).add(glass.mul(0.72));
+    facade.aoNode = info.z;
+    facade.normalNode = normalMap(texture(maps.concreteNormal, p.div(2.7)), vec2(solid.mul(0.7), solid.mul(0.7))); // prettier-ignore
+    // Bars of steel in front of windows and balconies.
+    const bar = step(fract(p.x.div(0.125)), 0.15).add(step(fract(p.y.div(0.62)), 0.045));
+    facade.opacityNode = mix(float(1), clamp(bar, 0, 1), is('grille'));
+    const lit = step(0.5, fract(info.y.mul(913.7))).mul(glass);
+    const warm = mix(vec3(1, 0.72, 0.4), vec3(0.8, 0.92, 1), step(0.6, fract(info.y.mul(57.1))));
+    const shop = is('dark').mul(step(p.y, 3));
+    facade.emissiveNode = warm
+      .mul(lit.mul(step(0.52, choice).mul(0.5).add(0.5)).mul(0.26).add(shop.mul(0.5)))
+      .mul(night)
+      .add(
+        albedo
+          .mul(color(LAMP))
+          .mul(night)
+          .mul(exp(p.y.div(-7)).mul(0.3).add(0.02)),
+      );
+  }
+
   const materials = {
-    pavement, slab, concrete, markings, metal, paint, ground, green, water, bare, track, wall,
+    pavement, slab, concrete, markings, metal, paint, ground, green, water, bare, track, wall, facade,
   }; // prettier-ignore
   return {
     ...materials,
@@ -300,6 +465,7 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     dispose() {
       Object.values(materials).forEach((m) => m.dispose());
       Object.values(surface).forEach((t) => t.dispose());
+      Object.values(o.maps).forEach((t: Texture) => t.dispose());
       walls.dispose();
       extra.forEach((t) => t.dispose());
     },

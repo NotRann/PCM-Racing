@@ -1,8 +1,7 @@
 import {
   CanvasTexture,
-  Color,
+  DoubleSide,
   Group,
-  InstancedBufferAttribute,
   Matrix4,
   Mesh,
   MeshPhysicalNodeMaterial,
@@ -11,7 +10,7 @@ import {
   PointLight,
   SRGBColorSpace,
   SpotLight,
-  type BufferGeometry,
+  Vector3,
   type Material,
   type Texture,
 } from 'three/webgpu';
@@ -19,12 +18,13 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { VehicleState } from '../physics/types';
 import type { VehicleSpec } from '../vehicles/spec';
-import { BODIES, createBodyGeometry, createWheelGeometry, type BodyShape } from './carBody';
-import { carMaterial } from './carMaterial';
+import { carMaterial, carState } from './carMaterial';
 import type { FloatingOrigin } from './floatingOrigin';
 import type { WorldUniforms } from './materials';
-import { shareGeometry } from './props';
+import { Mirrors } from './mirrors';
 import { canvas } from './textures';
+import { loadVehicleModel, wheelSpots, type VehicleModel } from './vehicleModels';
+import { Windscreen, type ScreenShape } from './windscreen';
 
 /** What the driver has switched on, and what the instruments show. */
 export interface VehicleSignals {
@@ -35,12 +35,31 @@ export interface VehicleSignals {
   /** Road-wheel angle is multiplied by this to turn the steering wheel. */
   steeringRatio: number;
   paint: string;
+  /** Rain on the glass, 0-1. */
+  rain?: number;
+  /** Brightness outside, 0-1. */
+  light?: number;
+  /** Clock time in hours. */
+  hours?: number;
+  /** Seconds since the last frame. */
+  dt?: number;
+}
+
+export interface VisualOptions {
+  /** Lines of the mirrors' pictures; 0 turns working mirrors off. */
+  mirrorHeight: number;
+  /** Drops on the windscreen bend the picture behind them. */
+  refraction: boolean;
 }
 
 export interface VehicleVisual {
   readonly root: Object3D;
   /** True when the model has seats, a dashboard and a steering wheel to look at. */
   readonly hasInterior: boolean;
+  /** Mirrors that show the world, if the vehicle has them. */
+  readonly mirrors: Mirrors | null;
+  /** Glass with wipers, if the vehicle has it. */
+  readonly windscreen?: Windscreen;
   update(
     state: VehicleState,
     signals: VehicleSignals,
@@ -64,10 +83,19 @@ export async function createVehicleVisual(
   spec: VehicleSpec,
   uniforms: WorldUniforms,
   baseUrl: string,
+  options: VisualOptions,
 ): Promise<VehicleVisual> {
   if (spec.id === 'concept-coupe')
     return new ConceptVisual(await loadConcept(baseUrl), spec, uniforms);
-  return new GenericVisual(spec, uniforms);
+  if (spec.id === 'double-cab-pickup') {
+    return new PickupVisual(
+      await loadVehicleModel(baseUrl, 'pickup-hero'),
+      spec,
+      uniforms,
+      options,
+    );
+  }
+  return new GenericVisual(await loadVehicleModel(baseUrl, 'sedan'), spec, uniforms);
 }
 
 /** Head lamps as one wide beam that lights the road, plus the pose shared by all visuals. */
@@ -96,7 +124,7 @@ class Chassis {
   pose(state: VehicleState, origin: FloatingOrigin, headlights: boolean): void {
     this.root.position.set(...origin.toRender(state.position));
     this.root.rotation.set(state.pitch, -state.heading, -state.roll);
-    this.lamp.intensity = 55 * this.uniforms.night.value;
+    this.lamp.intensity = 30 * this.uniforms.night.value;
     this.beam.intensity = headlights ? 260 * (0.25 + this.uniforms.night.value) : 0;
   }
 }
@@ -104,6 +132,7 @@ class Chassis {
 /** The licensed concept car: see docs/ASSETS.md for its author and what was changed. */
 class ConceptVisual implements VehicleVisual {
   readonly hasInterior = true;
+  readonly mirrors = null;
   readonly root: Object3D;
   private readonly chassis: Chassis;
   private readonly wheels: { spin: Object3D; steer: Group; y: number }[] = [];
@@ -172,7 +201,11 @@ class ConceptVisual implements VehicleVisual {
     });
     this.root.traverse((o) => {
       if (!(o instanceof Mesh)) return;
-      o.castShadow = o.receiveShadow = true;
+      // Small parts lie within the shadow of the body.
+      let part: Object3D | null = o;
+      while (part && !/^(body|wheel-)/.test(part.name)) part = part.parent;
+      o.castShadow = part !== null;
+      o.receiveShadow = true;
       this.dress(o, o.material as Material & { map?: Texture | null });
     });
   }
@@ -282,82 +315,317 @@ class Dashboard {
   }
 }
 
-const SHAPE_OF: Record<string, keyof typeof BODIES> = {
-  'compact-sedan': 'sedan',
-  'double-cab-pickup': 'pickup',
-};
+/** Round instruments and warning lamps of the pickup. */
+class Cluster {
+  readonly material: MeshStandardNodeMaterial;
+  private readonly picture: CanvasTexture;
+  private readonly ctx: CanvasRenderingContext2D;
+  private last = '';
 
-/** Exterior-only body for the engineering vehicles, sized from their technical data. */
-class GenericVisual implements VehicleVisual {
-  readonly hasInterior = false;
+  constructor(private readonly spec: VehicleSpec) {
+    const { c, ctx } = canvas(1024, 396);
+    this.ctx = ctx;
+    this.picture = new CanvasTexture(c);
+    this.picture.colorSpace = SRGBColorSpace;
+    this.picture.anisotropy = 4;
+    this.material = new MeshStandardNodeMaterial({
+      color: 0x020202, roughness: 0.3, emissive: 0xffffff, emissiveMap: this.picture,
+    }); // prettier-ignore
+  }
+
+  draw(s: VehicleState, signals: VehicleSignals, blink: boolean): void {
+    const kph = Math.abs(s.speed) * 3.6;
+    const gear = s.gear === 0 ? 'N' : s.gear < 0 ? 'R' : `D${s.gear}`;
+    const minutes = Math.floor((signals.hours ?? 12) * 60) % 1440;
+    const lamps = `${blink ? signals.indicator : 0}${signals.headlights}${signals.brake > 0.05}`;
+    const key = `${kph.toFixed(0)} ${Math.round(s.engineRpm / 40)} ${gear} ${minutes} ${lamps}`;
+    if (key === this.last) return;
+    this.last = key;
+    const { ctx } = this;
+    ctx.fillStyle = '#040506';
+    ctx.fillRect(0, 0, 1024, 396);
+    const most = Math.ceil(this.spec.engine.redlineRpm / 1000);
+    this.dial(
+      222,
+      most,
+      1,
+      s.engineRpm / 1000,
+      this.spec.engine.redlineRpm / 1000 - 0.4,
+      'x1000 rpm',
+    );
+    this.dial(802, 200, 20, kph, Infinity, 'km/h');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#eef3f6';
+    ctx.font = '600 86px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+    ctx.fillText(kph.toFixed(0), 512, 196);
+    ctx.font = '500 26px Arial, sans-serif';
+    ctx.fillStyle = '#9fb0ba';
+    ctx.fillText('km/h', 512, 228);
+    ctx.fillStyle = '#eef3f6';
+    ctx.font = '600 58px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+    ctx.fillText(gear, 512, 304);
+    ctx.font = '500 28px Arial, sans-serif';
+    ctx.fillStyle = '#9fb0ba';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    ctx.fillText(`${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`, 512, 358);
+    const arrow = (x: number, way: number, on: boolean) => {
+      ctx.fillStyle = on ? '#2bdc4e' : '#12201a';
+      ctx.beginPath();
+      ctx.moveTo(x + way * 26, 60);
+      ctx.lineTo(x, 36);
+      ctx.lineTo(x, 50);
+      ctx.lineTo(x - way * 22, 50);
+      ctx.lineTo(x - way * 22, 70);
+      ctx.lineTo(x, 70);
+      ctx.lineTo(x, 84);
+      ctx.fill();
+    };
+    arrow(428, -1, blink && signals.indicator < 0);
+    arrow(596, 1, blink && signals.indicator > 0);
+    // Dipped beam.
+    ctx.strokeStyle = signals.headlights ? '#2bdc4e' : '#12201a';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(516, 60, 16, -Math.PI / 2, Math.PI / 2);
+    for (const y of [48, 60, 72]) {
+      ctx.moveTo(506, y);
+      ctx.lineTo(486, y + 6);
+    }
+    ctx.stroke();
+    this.picture.needsUpdate = true;
+  }
+
+  private dial(x: number, most: number, step: number, value: number, red: number, unit: string) {
+    const { ctx } = this;
+    const y = 204;
+    const angle = (v: number) => Math.PI * (0.75 + 1.5 * Math.min(1.02, v / most));
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#3b444a';
+    ctx.beginPath();
+    ctx.arc(x, y, 178, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let v = 0; v <= most + 1e-6; v += step / 2) {
+      const a = angle(v);
+      const main = Math.abs(v / step - Math.round(v / step)) < 1e-6;
+      ctx.strokeStyle = v >= red ? '#ff4030' : '#e4eaee';
+      ctx.lineWidth = main ? 6 : 3;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * 168, y + Math.sin(a) * 168);
+      ctx.lineTo(x + Math.cos(a) * (main ? 146 : 156), y + Math.sin(a) * (main ? 146 : 156));
+      ctx.stroke();
+      if (!main) continue;
+      ctx.fillStyle = v >= red ? '#ff6a5a' : '#e4eaee';
+      ctx.font = '600 30px Arial, sans-serif';
+      ctx.fillText(String(Math.round(v)), x + Math.cos(a) * 120, y + Math.sin(a) * 120);
+    }
+    ctx.fillStyle = '#8fa0aa';
+    ctx.font = '500 21px Arial, sans-serif';
+    ctx.fillText(unit, x, y + 88);
+    const a = angle(value);
+    ctx.strokeStyle = '#ff5a2a';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(x - Math.cos(a) * 24, y - Math.sin(a) * 24);
+    ctx.lineTo(x + Math.cos(a) * 158, y + Math.sin(a) * 158);
+    ctx.stroke();
+    ctx.fillStyle = '#1a1e21';
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  dispose(): void {
+    this.material.dispose();
+    this.picture.dispose();
+  }
+}
+
+/** The project's own double-cab pickup with a complete right-hand-drive cabin. */
+class PickupVisual implements VehicleVisual {
+  readonly hasInterior = true;
   readonly root: Object3D;
+  readonly mirrors: Mirrors | null;
   private readonly chassis: Chassis;
-  private readonly wheels: { spin: Mesh; steer: Group; y: number }[] = [];
-  private readonly geometries: BufferGeometry[];
-  private readonly material: MeshPhysicalNodeMaterial;
-  private readonly lights = new InstancedBufferAttribute(new Float32Array(3), 3);
-  private readonly paint = new InstancedBufferAttribute(new Float32Array(3), 3);
+  private readonly state = carState();
+  private readonly wheels: { spin: Mesh; steer: Group; y: number; flip: number }[] = [];
+  private readonly steering = new Group();
+  private readonly cluster: Cluster;
+  readonly windscreen: Windscreen;
+  private readonly glass: MeshPhysicalNodeMaterial;
+  private readonly glassMeshes: Mesh[] = [];
+  private readonly clearGlass: Mesh;
+  private readonly rainGlass: Mesh;
+  private readonly owned: { dispose(): void }[] = [];
 
-  constructor(spec: VehicleSpec, uniforms: WorldUniforms) {
+  constructor(
+    model: VehicleModel,
+    spec: VehicleSpec,
+    uniforms: WorldUniforms,
+    options: VisualOptions,
+  ) {
     this.chassis = new Chassis(spec, uniforms);
     this.root = this.chassis.root;
-    this.material = carMaterial(uniforms);
-    const { length, width, height } = spec.dimensions;
-    const shape: BodyShape = {
-      ...BODIES[SHAPE_OF[spec.id] ?? 'sedan'],
-      length,
-      width,
-      height,
-      wheelRadius: spec.wheelRadius,
-      front: -spec.wheelbase / 2,
-      rear: spec.wheelbase / 2,
+    const { facts, parts, extras } = model;
+    const outside = carMaterial(uniforms, { own: this.state });
+    const inside = carMaterial(uniforms, { own: this.state, cabin: true });
+    // The sky does not shine through the roof.
+    inside.envMapIntensity = 0.55;
+    this.glass = new MeshPhysicalNodeMaterial({
+      color: 0x0b1011, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.5, depthWrite: false,
+    }); // prettier-ignore
+    const lens = new MeshPhysicalNodeMaterial({
+      color: 0xffffff, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.14, depthWrite: false,
+    }); // prettier-ignore
+    this.cluster = new Cluster(spec);
+    this.owned.push(outside, inside, this.glass, lens, this.cluster);
+    const add = (name: string, material: Material, shadow = true) => {
+      const mesh = new Mesh(parts.get(name)!, material);
+      mesh.castShadow = shadow;
+      mesh.receiveShadow = true;
+      this.chassis.body.add(mesh);
+      return mesh;
     };
-    const dress = (g: BufferGeometry) => {
-      const own = shareGeometry(g);
-      own.setAttribute('paint', this.paint);
-      own.setAttribute('lower', this.paint);
-      own.setAttribute('lights', this.lights);
-      return own;
-    };
-    const body = dress(createBodyGeometry(shape));
-    const wheel = dress(createWheelGeometry(spec.wheelRadius));
-    this.geometries = [body, wheel];
-    const mesh = new Mesh(body, this.material);
-    mesh.castShadow = mesh.receiveShadow = true;
-    this.chassis.body.add(mesh);
-    for (let i = 0; i < 4; i++) {
+    add('body', outside);
+    add('interior', inside, false);
+    this.glassMeshes.push(add('glass', this.glass, false), add('lens', lens, false));
+    this.clearGlass = add('windscreen', this.glass, false);
+    this.glassMeshes.push(this.clearGlass);
+    this.glassMeshes.forEach((g) => (g.renderOrder = 2));
+    add('display', this.cluster.material, false);
+    add('centre-display', inside, false);
+
+    this.windscreen = new Windscreen(extras.get('windscreen') as unknown as ScreenShape, options.refraction); // prettier-ignore
+    this.owned.push(this.windscreen);
+    this.rainGlass = new Mesh(parts.get('windscreen')!, this.windscreen.material);
+    this.rainGlass.renderOrder = 3;
+    // Seen from both sides: the driver looks at the back of the outer surface.
+    this.windscreen.material.side = DoubleSide;
+    this.glass.side = DoubleSide;
+    this.chassis.body.add(this.rainGlass);
+    const blades = new Mesh(this.windscreen.blades, outside);
+    blades.castShadow = false;
+    this.chassis.body.add(blades);
+
+    const column = extras.get('steering-wheel') as { at: number[]; tilt: number };
+    this.steering.position.set(...(column.at as [number, number, number]));
+    this.steering.rotation.order = 'XYZ';
+    this.steering.rotation.x = (-column.tilt * Math.PI) / 180;
+    this.steering.add(new Mesh(parts.get('steering-wheel')!, inside));
+    this.chassis.body.add(this.steering);
+
+    const { driverEye: eye } = spec;
+    this.mirrors =
+      options.mirrorHeight > 0
+        ? new Mirrors(
+            this.chassis.body,
+            [
+              { geometry: parts.get('mirror-inner')!, towards: [0, -0.035, 1], flatness: 0.8 },
+              { geometry: parts.get('mirror-right')!, towards: [0.13, -0.035, 1], flatness: 0.62 },
+              { geometry: parts.get('mirror-left')!, towards: [-0.16, -0.035, 1], flatness: 0.36 },
+            ],
+            new Vector3(eye.right, eye.up, -eye.forward),
+            options.mirrorHeight,
+          )
+        : null;
+    if (this.mirrors) this.owned.push(this.mirrors);
+    else for (const n of ['inner', 'left', 'right']) add(`mirror-${n}`, outside, false);
+
+    const wheel = parts.get('wheel')!;
+    wheelSpots(facts).forEach(({ x, z }) => {
       const steer = new Group();
-      const y = spec.wheelRadius;
-      steer.position.set(
-        (i % 2 ? 1 : -1) * (width / 2 - 0.1),
-        y,
-        ((i < 2 ? -1 : 1) * spec.wheelbase) / 2,
-      );
-      const spin = new Mesh(wheel, this.material);
+      steer.position.set(x, facts.wheelRadius, z);
+      const spin = new Mesh(wheel, outside);
       spin.castShadow = true;
       steer.add(spin);
       this.root.add(steer);
-      this.wheels.push({ spin, steer, y });
-    }
+      this.wheels.push({ spin, steer, y: facts.wheelRadius, flip: x < 0 ? Math.PI : 0 });
+    });
   }
 
-  update(s: VehicleState, signals: VehicleSignals, origin: FloatingOrigin): void {
+  update(s: VehicleState, signals: VehicleSignals, origin: FloatingOrigin, inside: boolean): void {
     this.chassis.pose(s, origin, signals.headlights);
-    this.wheels.forEach(({ spin, steer, y }, i) => {
-      steer.position.y = y + (s.wheels?.[i].travel ?? 0);
+    // The physics lists the left wheel of an axle first, this model the right one.
+    this.wheels.forEach(({ spin, steer, y, flip }, i) => {
+      const w = s.wheels?.[i ^ 1];
+      steer.position.y = y + (w?.travel ?? 0);
       if (i < 2) steer.rotation.y = -s.steerAngle;
-      spin.rotation.x = -((s.wheels?.[i].rotation ?? 0) % (Math.PI * 2));
+      const turn = (w?.rotation ?? 0) % (Math.PI * 2);
+      spin.rotation.set(flip ? turn : -turn, flip, 0, 'YXZ');
     });
-    const blink = performance.now() % 700 < 350 ? signals.indicator : 0;
-    this.lights.setXYZ(0, signals.brake > 0.05 ? 1 : 0, blink, signals.headlights ? 1 : 0);
-    this.lights.needsUpdate = true;
-    this.paint.set(new Color(signals.paint).toArray());
-    this.paint.needsUpdate = true;
+    this.steering.children[0].rotation.z = -s.steerAngle * signals.steeringRatio;
+    const blink = signals.indicator !== 0 && performance.now() % 700 < 350;
+    this.state.paint.value.set(signals.paint);
+    this.state.lights.value.set(
+      signals.brake > 0.05 ? 1 : 0, blink ? signals.indicator : 0, signals.headlights ? 1 : 0,
+    ); // prettier-ignore
+    this.cluster.draw(s, signals, blink);
+    this.cluster.material.emissiveIntensity = signals.headlights ? 0.9 : 2.2;
+    this.glass.opacity = inside ? 0.06 : 0.55;
+    // Drops are drawn with their own pass over the clear glass.
+    this.clearGlass.visible = !inside;
+    this.rainGlass.visible = inside && (signals.rain ?? 0) + this.windscreen.wetness > 0.01;
+    this.windscreen.update(
+      signals.dt ?? 0,
+      signals.rain ?? 0,
+      Math.abs(s.speed),
+      signals.light ?? 1,
+    );
   }
 
   dispose(): void {
     this.root.removeFromParent();
-    this.geometries.forEach((g) => g.dispose());
+    this.owned.forEach((o) => o.dispose());
+  }
+}
+
+/** Exterior of one of the traffic models, for vehicles that have no cabin yet. */
+class GenericVisual implements VehicleVisual {
+  readonly hasInterior = false;
+  readonly root: Object3D;
+  readonly mirrors = null;
+  private readonly chassis: Chassis;
+  private readonly wheels: { spin: Mesh; steer: Group; y: number; flip: number }[] = [];
+  private readonly material: MeshPhysicalNodeMaterial;
+  private readonly state = carState();
+
+  constructor(model: VehicleModel, spec: VehicleSpec, uniforms: WorldUniforms) {
+    this.chassis = new Chassis(spec, uniforms);
+    this.root = this.chassis.root;
+    this.material = carMaterial(uniforms, { own: this.state });
+    const mesh = new Mesh(model.parts.get('body-0')!, this.material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    this.chassis.body.add(mesh);
+    const { wheelRadius } = model.facts;
+    wheelSpots(model.facts).forEach(({ x, z }) => {
+      const steer = new Group();
+      steer.position.set(x, wheelRadius, z);
+      const spin = new Mesh(model.parts.get('wheel-0')!, this.material);
+      spin.castShadow = true;
+      steer.add(spin);
+      this.root.add(steer);
+      this.wheels.push({ spin, steer, y: wheelRadius, flip: x < 0 ? Math.PI : 0 });
+    });
+  }
+
+  update(s: VehicleState, signals: VehicleSignals, origin: FloatingOrigin): void {
+    this.chassis.pose(s, origin, signals.headlights);
+    this.wheels.forEach(({ spin, steer, y, flip }, i) => {
+      const w = s.wheels?.[i ^ 1];
+      steer.position.y = y + (w?.travel ?? 0);
+      if (i < 2) steer.rotation.y = -s.steerAngle;
+      const turn = (w?.rotation ?? 0) % (Math.PI * 2);
+      spin.rotation.set(flip ? turn : -turn, flip, 0, 'YXZ');
+    });
+    const blink = performance.now() % 700 < 350 ? signals.indicator : 0;
+    this.state.lights.value.set(signals.brake > 0.05 ? 1 : 0, blink, signals.headlights ? 1 : 0);
+    this.state.paint.value.set(signals.paint);
+  }
+
+  dispose(): void {
+    this.root.removeFromParent();
     this.material.dispose();
   }
 }

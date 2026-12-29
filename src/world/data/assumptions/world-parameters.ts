@@ -33,6 +33,8 @@ const PARAMETERS = {
   rampSpeedKph: 'ASM-029',
   trafficDensity: 'ASM-030',
   sceneryDensity: 'ASM-031',
+  facadeDetail: 'ASM-033',
+  streetDetail: 'ASM-034',
 } as const;
 
 export type WorldParameterName = keyof typeof PARAMETERS;

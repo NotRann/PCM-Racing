@@ -5,13 +5,26 @@ export interface QualitySettings {
   pixelRatio: number;
   antialias: boolean;
   bloom: boolean;
+  /** Darkens corners and the underside of things from the depth of the picture. */
+  ambientOcclusion: boolean;
+  /** Side of each shadow map in pixels. */
   shadowMap: number;
-  /** Half the side of the area with sun shadows, metres. */
+  /** Shadow maps nested around the viewer; 1 uses a single box. */
+  cascades: number;
+  /** Distance to which there are sun shadows, metres. */
   shadowReach: number;
   anisotropy: number;
   wallTexture: number;
   /** Scales the distance at which small objects are drawn. */
   detail: number;
+  /** Lines in the picture of each mirror; 0 leaves the mirrors plain. */
+  mirrorHeight: number;
+  /** Raindrops on the windscreen bend the picture behind them. */
+  refraction: boolean;
+  /** Clouds of spray behind vehicles on wet roads. */
+  spray: number;
+  /** Street lamps near the driver that are real lights. */
+  streetLights: number;
 }
 
 export const QUALITY: Record<QualityLevel, QualitySettings> = {
@@ -19,30 +32,48 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     pixelRatio: 1,
     antialias: false,
     bloom: false,
+    ambientOcclusion: false,
     shadowMap: 1024,
+    cascades: 1,
     shadowReach: 60,
     anisotropy: 2,
     wallTexture: 256,
     detail: 0.45,
+    mirrorHeight: 0,
+    refraction: false,
+    spray: 0,
+    streetLights: 0,
   },
   medium: {
     pixelRatio: 1.25,
     antialias: true,
     bloom: true,
-    shadowMap: 2048,
-    shadowReach: 90,
+    ambientOcclusion: false,
+    shadowMap: 1536,
+    cascades: 2,
+    shadowReach: 150,
     anisotropy: 8,
     wallTexture: 512,
-    detail: 0.8,
+    detail: 0.75,
+    mirrorHeight: 128,
+    refraction: true,
+    spray: 160,
+    streetLights: 2,
   },
   high: {
     pixelRatio: 2,
     antialias: true,
     bloom: true,
-    shadowMap: 4096,
-    shadowReach: 130,
+    ambientOcclusion: true,
+    shadowMap: 2048,
+    cascades: 3,
+    shadowReach: 260,
     anisotropy: 16,
     wallTexture: 512,
-    detail: 1.1,
+    detail: 1,
+    mirrorHeight: 224,
+    refraction: true,
+    spray: 320,
+    streetLights: 4,
   },
 };

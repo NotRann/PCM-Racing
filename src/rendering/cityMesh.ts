@@ -1,6 +1,8 @@
-import { BufferAttribute, BufferGeometry, ShapeUtils, Vector2 } from 'three/webgpu';
+import { ShapeUtils } from 'three/src/extras/ShapeUtils.js';
+import { Vector2 } from 'three/src/math/Vector2.js';
 import type { Area, AreaKind, Building, BuildingStyle } from '../world/worldFormat';
-import { WALL_LAYERS } from './textures';
+import type { CityMesh } from './cityMeshData';
+import { WALL_LAYERS } from './wallLayers';
 
 type Layer = (typeof WALL_LAYERS)[number];
 const layerOf = (name: Layer) => WALL_LAYERS.indexOf(name);
@@ -46,24 +48,21 @@ class Builder {
     return this.positions.length / 3 - 1;
   }
 
-  geometry(): BufferGeometry | null {
+  build(): CityMesh | null {
     if (this.indices.length === 0) return null;
-    const g = new BufferGeometry();
-    const set = (name: string, data: number[], size: number) =>
-      g.setAttribute(name, new BufferAttribute(new Float32Array(data), size));
-    set('position', this.positions, 3);
-    set('normal', this.normals, 3);
-    set('uv', this.uvs, 2);
-    set('color', this.colors, 3);
-    set('info', this.info, 3);
-    g.setIndex(this.indices);
-    g.computeBoundingSphere();
-    return g;
+    return {
+      positions: new Float32Array(this.positions),
+      normals: new Float32Array(this.normals),
+      uvs: new Float32Array(this.uvs),
+      colors: new Float32Array(this.colors),
+      info: new Float32Array(this.info),
+      indices: new Uint32Array(this.indices),
+    };
   }
 }
 
 /** Walls, roofs and roof edges of a sector's buildings in one mesh. */
-export function buildingGeometry(list: readonly Building[], ground: number): BufferGeometry | null {
+export function buildingGeometry(list: readonly Building[], ground: number): CityMesh | null {
   const out = new Builder();
   for (const b of list) {
     const n = b.ring.length / 2;
@@ -78,7 +77,8 @@ export function buildingGeometry(list: readonly Building[], ground: number): Buf
     // Storeys are cut so that a whole number fits; the pattern starts anew at each wall.
     const at = (i: number) => [b.ring[(i % n) * 2], b.ring[(i % n) * 2 + 1]];
     let run = b.seed * 40;
-    for (let i = 0; i < n; i++) {
+    // Finished buildings get their walls from facadeMesh.ts and only the roof from here.
+    for (let i = 0; i < n && !b.detail; i++) {
       const [ax, az] = at(i);
       const [bx, bz] = at(i + 1);
       const l = Math.hypot(bx - ax, bz - az);
@@ -123,7 +123,7 @@ export function buildingGeometry(list: readonly Building[], ground: number): Buf
       out.indices.push(first + i, first + (up ? j : k), first + (up ? k : j));
     }
   }
-  return out.geometry();
+  return out.build();
 }
 
 const AREA_HEIGHT: Record<AreaKind, number> = {
@@ -137,7 +137,7 @@ export function areaGeometry(
   areas: readonly Area[],
   kind: AreaKind,
   ground: number,
-): BufferGeometry | null {
+): CityMesh | null {
   const positions: number[] = [];
   const indices: number[] = [];
   for (const a of areas) {
@@ -153,18 +153,13 @@ export function areaGeometry(
     }
   }
   if (indices.length === 0) return null;
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
-  const normals = new Float32Array(positions.length);
-  for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
-  g.setAttribute('normal', new BufferAttribute(normals, 3));
-  const uvs = new Float32Array((positions.length / 3) * 2);
-  for (let i = 0; i < positions.length / 3; i++) {
-    uvs[i * 2] = positions[i * 3];
-    uvs[i * 2 + 1] = positions[i * 3 + 2];
+  const count = positions.length / 3;
+  const normals = new Float32Array(count * 3);
+  const uvs = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    normals[i * 3 + 1] = 1;
+    uvs.set([positions[i * 3], positions[i * 3 + 2]], i * 2);
   }
-  g.setAttribute('uv', new BufferAttribute(uvs, 2));
-  g.setIndex(indices);
-  g.computeBoundingSphere();
-  return g;
+  const none = new Float32Array(0);
+  return { positions: new Float32Array(positions), normals, uvs, colors: none, info: none, indices: new Uint32Array(indices) }; // prettier-ignore
 }

@@ -1,5 +1,6 @@
+import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
-import { exp, max, normalize, positionLocal, uniform, vec3 } from 'three/tsl';
+import { exp, max, mix, normalize, positionLocal, smoothstep, uniform, vec3 } from 'three/tsl';
 import {
   AdditiveBlending,
   BackSide,
@@ -14,12 +15,21 @@ import {
   SphereGeometry,
   Vector3,
   type CubeRenderTarget,
+  type Layers,
+  type PerspectiveCamera,
   type WebGPURenderer,
 } from 'three/webgpu';
 import { clamp, lerp, type Vec3 } from '../core/math';
 
 /** Changes smaller than these are not worth a new environment map. */
 const REFRESH = { sun: 0.004, cloud: 0.04 };
+
+/** Layer of everything whose shadow matters from afar: decks, buildings, trees. */
+export const LARGE_CASTER = 2;
+/** Layer of small things that mirrors leave out. */
+export const FINE = 3;
+/** Layer of simple shapes that stand in for detailed ones when shadows are drawn. */
+export const SHADOW_ONLY = 4;
 
 /** Sun, sky, image-based lighting and distance haze, all driven by one sun direction. */
 export class SkyLighting {
@@ -31,6 +41,8 @@ export class SkyLighting {
   private readonly night = new HemisphereLight(0x8fa3c7, 0x3a342c, 0);
   /** City light on the haze above the horizon, which hides the stars. */
   private readonly glow: Mesh<SphereGeometry, MeshBasicNodeMaterial>;
+  private readonly horizon: Mesh<SphereGeometry, MeshBasicNodeMaterial>;
+  private readonly groundLight = uniform(new Color());
   private readonly glowLevel = uniform(0);
   private readonly pmrem: PMREMGenerator;
   private environment: CubeRenderTarget | null = null;
@@ -38,6 +50,7 @@ export class SkyLighting {
   private readonly fog = new Fog(0xffffff, 300, 1500);
   private drawn = { x: 9, y: 9, z: 9, cloud: -1 };
   private readonly shadowSize: number;
+  private readonly cascades: CSMShadowNode | null;
   /** 0 by day, 1 at night: drives lamps, windows and head lights. */
   darkness = 0;
   /** Exposure that suits the light outside. */
@@ -46,7 +59,8 @@ export class SkyLighting {
   constructor(
     private readonly scene: Scene,
     renderer: WebGPURenderer,
-    options: { shadowMap: number; shadowReach: number },
+    camera: PerspectiveCamera,
+    options: { shadowMap: number; shadowReach: number; cascades: number },
   ) {
     this.shadowSize = options.shadowReach;
     this.pmrem = new PMREMGenerator(renderer);
@@ -57,7 +71,19 @@ export class SkyLighting {
     }
     // The visible disc is drawn by the sky; in the environment map it would double the sunlight.
     this.environmentSky.showSunDisc.value = 0;
-    this.environmentScene.add(this.environmentSky);
+    // The city around takes the place of the lowest sky, and the ground that of everything below.
+    const around = new MeshBasicNodeMaterial({ side: BackSide, fog: false });
+    around.colorNode = mix(
+      this.groundLight,
+      this.groundLight.mul(1.5),
+      smoothstep(-0.05, 0.03, normalize(positionLocal).y),
+    );
+    this.horizon = new Mesh(
+      new SphereGeometry(3000, 24, 12, 0, Math.PI * 2, 1.47, Math.PI - 1.47),
+      around,
+    );
+    this.horizon.frustumCulled = false;
+    this.environmentScene.add(this.environmentSky, this.horizon);
 
     const dome = new MeshBasicNodeMaterial({
       side: BackSide,
@@ -75,12 +101,14 @@ export class SkyLighting {
     this.glow.frustumCulled = false;
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(options.shadowMap, options.shadowMap);
-    const camera = this.sun.shadow.camera;
-    camera.left = camera.bottom = -this.shadowSize;
-    camera.right = camera.top = this.shadowSize;
-    camera.near = 1;
-    camera.far = 600;
-    this.sun.shadow.normalBias = 0.16;
+    const box = this.sun.shadow.camera;
+    box.left = box.bottom = -this.shadowSize;
+    box.right = box.top = this.shadowSize;
+    castingLayers(box);
+    box.near = 1;
+    box.far = 600;
+    this.sun.shadow.normalBias = options.cascades > 1 ? 0.05 : 0.16;
+    this.cascades = options.cascades > 1 ? nested(this.sun, camera, renderer, options) : null;
     scene.fog = this.fog;
     scene.add(this.sky, this.glow, this.sun, this.sun.target, this.night);
   }
@@ -120,18 +148,32 @@ export class SkyLighting {
     this.fog.near = visibility * lerp(0.3, 0.04, veil);
     this.fog.far = visibility;
     this.exposure =
-      lerp(1.15, 0.62, clamp((height + 0.06) / 0.35, 0, 1)) * lerp(1, 0.86, veil * day);
+      lerp(1.15, 0.62, clamp((height + 0.06) / 0.35, 0, 1)) *
+      lerp(1, 0.86, veil * day) *
+      (1 + low * 0.6);
 
     const d = this.drawn;
     const turned = Math.hypot(d.x - this.direction.x, d.y - height, d.z - this.direction.z);
     if (turned > REFRESH.sun || Math.abs(d.cloud - cloud) > REFRESH.cloud) {
       this.drawn = { x: this.direction.x, y: height, z: this.direction.z, cloud };
+      const lit = clamp(height * 1.4, 0, 1) * (1 - 0.75 * veil);
+      this.groundLight.value.setRGB(0.2, 0.19, 0.175).multiplyScalar(lit * 5.5 + day * 1.6 + 0.02);
       this.environment = this.pmrem.fromScene(this.environmentScene, 0, 1, 20000, {
         renderTarget: this.environment,
       });
       this.scene.environment = this.environment.texture;
     }
-    this.scene.environmentIntensity = lerp(0.1, 0.23, day) * lerp(1, 1.1, veil);
+    this.scene.environmentIntensity = (lerp(0.1, 0.23, day) + low * 0.34) * lerp(1, 1.45, veil);
+  }
+
+  /** Call when the shape of the camera's view has changed. */
+  viewChanged(): void {
+    this.cascades?.updateFrustums();
+  }
+
+  /** While off, mirrors reuse the shadows drawn for the main picture. */
+  set shadowsLive(live: boolean) {
+    for (const l of this.cascades?.lights ?? [this.sun]) l.shadow!.autoUpdate = live;
   }
 
   /** Keeps the sky centred and the shadow box around the point of interest (render space). */
@@ -157,13 +199,54 @@ export class SkyLighting {
 
   dispose(): void {
     this.environment?.dispose();
+    this.horizon.geometry.dispose();
+    this.horizon.material.dispose();
     this.glow.geometry.dispose();
     this.glow.material.dispose();
     this.pmrem.dispose();
+    this.cascades?.dispose();
     this.sun.dispose();
     for (const sky of [this.sky, this.environmentSky]) {
       sky.geometry.dispose();
       sky.material.dispose();
     }
   }
+}
+
+/** How far each nested shadow map reaches, as shares of the whole. */
+export function cascadeBreaks(count: number, reach: number): number[] {
+  // The first one covers the vehicle itself, so the edges near the driver are sharp.
+  const first = 22;
+  return Array.from({ length: count }, (_, i) =>
+    i === count - 1 ? 1 : (first * (reach / first) ** (i / (count - 1))) / reach,
+  );
+}
+
+function nested(
+  sun: DirectionalLight,
+  camera: PerspectiveCamera,
+  renderer: WebGPURenderer,
+  options: { cascades: number; shadowReach: number },
+): CSMShadowNode {
+  const node = new CSMShadowNode(sun, {
+    cascades: options.cascades,
+    maxFar: options.shadowReach,
+    mode: 'custom',
+    lightMargin: 220,
+    customSplitsCallback: (count: number, _near: number, far: number, out: number[]) => {
+      out.push(...cascadeBreaks(count, far));
+    },
+  });
+  node.fade = true;
+  // Otherwise the first picture drawn decides whose view is split, and that may be a mirror's.
+  (node as unknown as { _init(o: object): void })._init({ camera, renderer });
+  // Far off, the shadows of cars and posts are smaller than a pixel of the map.
+  node.lights.forEach((l) => castingLayers(l.shadow!.camera));
+  node.lights[options.cascades - 1].shadow!.camera.layers.set(LARGE_CASTER);
+  (sun.shadow as unknown as { shadowNode: CSMShadowNode }).shadowNode = node;
+  return node;
+}
+
+function castingLayers(camera: { layers: Layers }): void {
+  camera.layers.enableAll();
 }

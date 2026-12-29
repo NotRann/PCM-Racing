@@ -1,3 +1,4 @@
+import type { TimedCourse } from '../gameplay/timedRun';
 import type { BarrierRange, CrossSection, RoadStructure, RoadSurface } from '../roads/model';
 import { parseSectorId, sectorId, type SectorId } from './sectorGrid';
 
@@ -32,6 +33,8 @@ export interface WorldManifest {
   traffic?: string;
   /** Lines of text on the sign boards; a gantry names its board by number. */
   signs?: string[][];
+  /** Drives against the clock that the region offers. */
+  courses?: TimedCourse[];
 }
 
 /** Numbers per frame: station, position (3), unit tangent (3). */
@@ -102,6 +105,8 @@ export interface Building {
   seed: number;
   /** False when the height is a placeholder. */
   known: boolean;
+  /** Close to a finished section, so its walls get openings and fittings of their own. */
+  detail?: boolean;
 }
 export type BuildingStyle = 'shophouse' | 'apartment' | 'office' | 'glass' | 'industrial' | 'house';
 
@@ -126,14 +131,29 @@ export type PropKind =
   | 'tank'
   | 'sign'
   | 'car'
+  | 'motorcycle'
+  | 'stall'
+  | 'shrine'
+  | 'planter'
+  | 'bin'
   | 'footbridge';
 /** Numbers per prop: x, y, z, heading, size, variant. */
 export const PROP_STRIDE = 6;
+
+/** Raised footways and yard walls along streets that are scenery. Nothing can hit them. */
+export interface Strip {
+  kind: 'footway' | 'yard-wall';
+  /** x, y, z triples along the middle. */
+  path: number[];
+  width: number;
+  height: number;
+}
 
 export interface Scenery {
   buildings: Building[];
   areas: Area[];
   walls: Wall[];
+  strips?: Strip[];
   /** Flat arrays, PROP_STRIDE numbers each. */
   props: Partial<Record<PropKind, number[]>>;
   /** Overhead cables: x, y, z of both ends and the sag. */

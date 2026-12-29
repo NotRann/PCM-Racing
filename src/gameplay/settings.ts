@@ -27,7 +27,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   dayMinutes: 0,
   hours: 16.5,
   weather: 'clear',
-  vehicle: 'concept-coupe',
+  vehicle: 'double-cab-pickup',
   paint: '#8d1016',
   start: '',
   developer: false,

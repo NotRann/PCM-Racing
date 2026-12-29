@@ -1,3 +1,4 @@
+import type { TimedCourse } from '../../src/gameplay/timedRun';
 import type { WorldParameters } from '../../src/world/data/assumptions/world-parameters';
 import type { CorridorEnd, CorridorSpec, LaneSpan } from '../../src/roads/corridor';
 
@@ -303,3 +304,24 @@ function plazaApron(p: WorldParameters) {
   };
   return { left: rows(left, 15, 664), right: rows(right, 26, PLAZA.narrow) };
 }
+
+/**
+ * The stretch that is finished to a higher standard. Buildings, streets and roadside within reach
+ * of it get geometry of their own; the road itself is not moved. Stations as in the reference.
+ */
+export const SHOWCASE = { road: '0002', from: 1539, to: 2350, buildings: 80, streets: 110 };
+
+/** Timed run over the finished stretch. A game activity; there is no such event or reference time. */
+export const COURSES: TimedCourse[] = [
+  {
+    id: 'din-daeng-run',
+    title: 'Din Daeng run',
+    notice:
+      'A drive against the clock on the game’s own road model, 1.1 km northbound. Not a real event, and no reference for real driving times.',
+    roadId: longId('0002'),
+    laneId: '0002-2',
+    start: 1380,
+    checkpoints: [1539, 1750, 1950, 2150, 2350],
+    finish: 2480,
+  },
+];

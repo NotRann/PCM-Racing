@@ -1,5 +1,11 @@
 import { lerp } from '../core/math';
-import { FRAME_STRIDE, type LineStyle, type RoadPiece, type Wall } from '../world/worldFormat';
+import {
+  FRAME_STRIDE,
+  type LineStyle,
+  type RoadPiece,
+  type Strip,
+  type Wall,
+} from '../world/worldFormat';
 import type { MeshBuilder } from './sectorMesh';
 
 /** One cross-section of a road whose width changes. */
@@ -99,7 +105,10 @@ function strip(
   rows: readonly Row[],
   a: (r: Row) => P,
   b: (r: Row) => P,
-  options: { color?: readonly number[] | ((r: Row) => readonly number[]); road?: boolean } = {},
+  options: {
+    color?: readonly number[] | ((r: Row, lateral: number) => readonly number[]);
+    road?: boolean;
+  } = {},
 ): void {
   let previous = -1;
   for (const r of rows) {
@@ -120,9 +129,10 @@ function strip(
     const at = (p: P) => [r.x + r.rx * p[0], r.y + p[1], r.z + r.rz * p[0]];
     const ua = options.road ? r.lane - pa[0] : 0;
     const ub = options.road ? r.lane - pb[0] : length;
-    const color = typeof options.color === 'function' ? options.color(r) : options.color;
-    const ia = out.vertex(at(pa), n, [ua, r.s], color);
-    const ib = out.vertex(at(pb), n, [ub, r.s], color);
+    const color = (lateral: number) =>
+      typeof options.color === 'function' ? options.color(r, lateral) : options.color;
+    const ia = out.vertex(at(pa), n, [ua, r.s], color(pa[0]));
+    const ib = out.vertex(at(pb), n, [ub, r.s], color(pb[0]));
     if (previous >= 0) out.quad(previous, previous + 1, ib, ia);
     previous = ia;
   }
@@ -140,10 +150,11 @@ export function addCorridorPiece(
 ): void {
   const all = piecePoints(piece);
   const rows = full ? all : all.filter((_, i) => i % 4 === 0 || i === all.length - 1);
-  // Red: on a deck, with joints. Green: lamp light, as a share of the normal rhythm. Blue: use.
-  const color = (r: Row) => [
-    r.y - ground > 1 ? 1 : 0,
-    piece.lampSpacing ? 1 : 0,
+  // Red: 1000 on a deck, with joints, plus the distance from the left edge. Green: 1000 with lamp
+  // light, plus the distance from the right edge. Blue: use.
+  const color = (r: Row, lateral = 0) => [
+    (r.y - ground > 1 ? 1000 : 0) + lateral - r.left,
+    (piece.lampSpacing ? 1000 : 0) + r.right - lateral,
     piece.use === 'scenery' ? 0 : 1,
   ];
   strip(
@@ -226,6 +237,16 @@ function addParapet(
     rows,
     rail.map((p) => (r: Row) => [edge(r) + p[0], p[1]] as const),
   );
+  // Amber reflectors on the face towards the traffic.
+  for (let s = Math.ceil(rows[0].s / 12) * 12; s < rows[rows.length - 1].s; s += 12) {
+    const part = sliceRows(rows, s, s + 0.12);
+    if (part.length < 2) continue;
+    const face = side === 'right' ? 0.155 : -0.155;
+    const from = (h0: number) => (r: Row) =>
+      [(side === 'right' ? r.right : r.left) + face, h0] as const;
+    const list = side === 'right' ? [from(0.62), from(0.72)] : [from(0.72), from(0.62)];
+    strip(out.paint, part, list[0], list[1], { color: [0.9, 0.32, 0.02] });
+  }
   for (let s = Math.ceil(rows[0].s / 3) * 3; s < rows[rows.length - 1].s; s += 3) {
     const r = rowAt(rows, s);
     const o = edge(r);
@@ -268,9 +289,7 @@ function addLines(out: MeshBuilder, piece: RoadPiece, rows: readonly Row[]): voi
   }
 }
 
-/** Barriers and islands that do not follow a road edge. */
-export function addWall(out: CorridorMeshes, wall: Wall): void {
-  const { path, height, thickness, kind } = wall;
+function pathRows(path: readonly number[], width: number): Row[] {
   const n = path.length / 3;
   const rows: Row[] = [];
   let s = 0;
@@ -286,9 +305,41 @@ export function addWall(out: CorridorMeshes, wall: Wall): void {
     rows.push({
       s, x: path[i * 3], y: path[i * 3 + 1], z: path[i * 3 + 2],
       rx: -dz / l, rz: dx / l, slope: (path[b + 1] - path[a + 1]) / l,
-      left: -thickness / 2, right: thickness / 2, lane: 0,
+      left: -width / 2, right: width / 2, lane: 0,
     }); // prettier-ignore
   }
+  return rows;
+}
+
+/** Footways with a kerb, and walls of blocks between yard and street. */
+export function addStrip(out: CorridorMeshes & { slab: MeshBuilder }, s: Strip): void {
+  const rows = pathRows(s.path, s.width);
+  if (rows.length < 2) return;
+  const [l, r, h] = [-s.width / 2, s.width / 2, s.height];
+  const at = (p: P) => () => p;
+  if (s.kind === 'yard-wall') {
+    profile(out.concrete, rows, [at([r, 0]), at([r, h]), at([l, h]), at([l, 0])].reverse());
+    // Pillars and a cap, as cast on site.
+    for (let k = 0; k < rows[rows.length - 1].s; k += 3) {
+      const q = rowAt(rows, k);
+      out.concrete.column(q.x, q.z, q.y, q.y + h + 0.12, Math.atan2(q.rz, q.rx), s.width + 0.1);
+    }
+    return;
+  }
+  strip(out.slab, rows, at([l + 0.15, h]), at([r - 0.15, h]));
+  for (const side of [-1, 1]) {
+    const points = [at([side * r, 0]), at([side * (r - 0.015), h]), at([side * (r - 0.15), h])];
+    const list = side < 0 ? points : points.reverse();
+    // Kerbstones painted red and white in turn would be a sign; these are left grey.
+    profile(out.concrete, rows, list);
+  }
+}
+
+/** Barriers and islands that do not follow a road edge. */
+export function addWall(out: CorridorMeshes, wall: Wall): void {
+  const { height, thickness, kind } = wall;
+  const rows = pathRows(wall.path, thickness);
+  const s = rows[rows.length - 1].s;
   const t = thickness / 2;
   const top = kind === 'island' ? t - 0.04 : t * 0.45;
   const block = (part: readonly Row[], color: readonly number[]) => {

@@ -9,12 +9,13 @@ import {
   Vector3,
   WebGPURenderer,
 } from 'three/webgpu';
+import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
-import { pass } from 'three/tsl';
+import { float, mix, pass, vec4 } from 'three/tsl';
 import type { CameraView } from '../camera/rigs';
 import type { Vec3 } from '../core/math';
 import type { VehicleState } from '../physics/types';
-import type { TrafficVehicle } from '../traffic/simulation';
+import { TRAFFIC_CLASSES, type TrafficVehicle } from '../traffic/simulation';
 import type { VehicleSpec } from '../vehicles/spec';
 import type { WorldManifest } from '../world/worldFormat';
 import { assumption } from '../world/data/assumptions/assumption-registry';
@@ -24,8 +25,13 @@ import { SectorRenderer } from './sectorRenderer';
 import { PropLibrary } from './props';
 import { QUALITY, type QualityLevel, type QualitySettings } from './quality';
 import { Rain } from './rain';
-import { SkyLighting } from './skyLighting';
-import { TrafficRenderer } from './trafficRenderer';
+import { FINE, SkyLighting } from './skyLighting';
+import { RouteMarkers, type RouteGate } from './routeMarkers';
+import { Spray, type SprayingVehicle } from './spray';
+import { StreetLights } from './streetLights';
+import { TrafficRenderer, loadTrafficModels, type TrafficModels } from './trafficRenderer';
+import { loadSurfaceMaps, type SurfaceMaps } from './textures';
+import { loadVehicleModel, type VehicleModel } from './vehicleModels';
 import { createVehicleVisual, type VehicleSignals, type VehicleVisual } from './vehicleVisual';
 
 export interface RenderStats {
@@ -41,6 +47,19 @@ export interface RenderStats {
   originShifts: number;
   /** Parts of the city that are loaded but not drawn yet. */
   pendingBuilds: number;
+  details: {
+    /** Pictures drawn for the mirrors since the start. */
+    mirrorPictures: number;
+    /** 0 parked, 1 fully turned; null without a windscreen to wipe. */
+    wiper: number | null;
+    waterOnGlass: number;
+    sprayClouds: number;
+    /** Traffic drawn with the fine, middle and distant model. */
+    trafficLevels: number[];
+    shadowMaps: number;
+    /** Sector meshes are computed on a second thread. */
+    threaded: boolean;
+  };
 }
 
 /** Time per frame for turning loaded sectors into meshes. */
@@ -84,6 +103,12 @@ export class RenderEngine {
   private readonly library: PropLibrary;
   private readonly traffic: TrafficRenderer;
   private readonly rain: Rain;
+  private readonly spray: Spray;
+  private readonly markers: RouteMarkers;
+  private readonly streetLights: StreetLights;
+  private nextGate = 0;
+  private wheelbase = 2.8;
+  private carWidth = 1.8;
   private readonly pipeline: RenderPipeline | null;
   private readonly quality: QualitySettings;
   private readonly baseUrl: string;
@@ -94,11 +119,18 @@ export class RenderEngine {
   private timerBusy = false;
   private gpuFrameMs: number | null = null;
   private readonly focus = new Vector3();
+  private readonly eye = new Vector3();
+  private readonly ahead = new Vector3();
+  private frames = 0;
+  private mirrorPictures = 0;
 
   private constructor(
     private readonly renderer: WebGPURenderer,
     options: RenderEngineOptions,
     manifest: WorldManifest,
+    traffic: TrafficModels,
+    motorcycle: VehicleModel,
+    maps: SurfaceMaps,
   ) {
     this.quality = QUALITY[options.quality];
     this.baseUrl = options.baseUrl;
@@ -108,14 +140,23 @@ export class RenderEngine {
       wallTextureSize: this.quality.wallTexture,
       lampSpacing: assumption('ASM-024').value,
       jointSpacing: assumption('ASM-014').value,
+      drainSpacing: assumption('ASM-035').value,
+      maps,
     });
     const { uniforms } = this.materials;
-    this.library = new PropLibrary(uniforms, manifest.signs ?? []);
+    this.library = new PropLibrary(
+      this.scene, uniforms, manifest.signs ?? [], { car: traffic.get('hatchback')!, motorcycle },
+      this.quality.detail,
+    ); // prettier-ignore
     this.sectors = new SectorRenderer(
       this.scene, this.materials, this.origin, this.library, this.quality.detail,
     ); // prettier-ignore
-    this.lighting = new SkyLighting(this.scene, renderer, this.quality);
-    this.traffic = new TrafficRenderer(this.scene, uniforms);
+    this.camera.layers.enable(FINE);
+    this.lighting = new SkyLighting(this.scene, renderer, this.camera, this.quality);
+    this.traffic = new TrafficRenderer(this.scene, uniforms, traffic, this.quality.detail);
+    this.spray = new Spray(this.scene, this.quality.spray);
+    this.markers = new RouteMarkers(this.scene);
+    this.streetLights = new StreetLights(this.scene, this.quality.streetLights);
     this.rain = new Rain(this.scene);
     this.timer = options.gpuTiming ? new GPUTimer(renderer) : null;
     this.pipeline = this.quality.bloom ? this.createPipeline() : null;
@@ -151,27 +192,57 @@ export class RenderEngine {
     renderer.info.autoReset = false;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
-    return new RenderEngine(renderer, options, manifest);
+    const [traffic, motorcycle, maps] = await Promise.all([
+      loadTrafficModels(options.baseUrl),
+      loadVehicleModel(options.baseUrl, 'motorcycle'),
+      loadSurfaceMaps(options.baseUrl),
+    ]);
+    return new RenderEngine(renderer, options, manifest, traffic, motorcycle, maps);
   }
 
   private createPipeline(): RenderPipeline {
     const scene = pass(this.scene, this.camera, { samples: this.quality.antialias ? 4 : 0 });
     const colour = scene.getTextureNode('output');
-    const glow = bloom(colour, 0.14, 0.4, 2.4);
-    return new RenderPipeline(this.renderer, colour.add(glow));
+    const glow = bloom(colour, 0.12, 0.4, 2.6);
+    if (!this.quality.ambientOcclusion) return new RenderPipeline(this.renderer, colour.add(glow));
+    // Without a picture of the normals the effect works them out from the depth.
+    const corners = ao(scene.getTextureNode('depth'), null as never, this.camera);
+    corners.resolutionScale = 0.5;
+    corners.radius.value = 1.1;
+    corners.samples.value = 8;
+    // Nearly full strength in the shade, less on what the sun lights directly.
+    const bright = colour.rgb.dot(colour.rgb).sqrt();
+    const strength = mix(float(0.85), float(0.35), bright.mul(1.2).clamp(0, 1));
+    const shade = mix(float(1), corners.getTextureNode().r, strength);
+    return new RenderPipeline(this.renderer, vec4(colour.rgb.mul(shade), 1).add(glow));
   }
 
   /** Loads and shows the player's vehicle; the old one stays until the new one is ready. */
   async setVehicle(spec: VehicleSpec): Promise<void> {
     const request = ++this.vehicleRequest;
-    const visual = await createVehicleVisual(spec, this.materials.uniforms, this.baseUrl);
+    const visual = await createVehicleVisual(spec, this.materials.uniforms, this.baseUrl, {
+      mirrorHeight: this.quality.mirrorHeight,
+      refraction: this.quality.refraction,
+    });
     if (request !== this.vehicleRequest) {
       visual.dispose();
       return;
     }
     this.vehicle?.dispose();
     this.vehicle = visual;
+    this.wheelbase = spec.wheelbase;
+    this.carWidth = spec.dimensions.width;
     this.scene.add(visual.root);
+  }
+
+  /** Shows the gates of a timed run; an empty list removes them. */
+  setGates(gates: readonly RouteGate[]): void {
+    this.markers.show(gates);
+    this.nextGate = 0;
+  }
+
+  set gate(next: number) {
+    this.nextGate = next;
   }
 
   get vehicleHasInterior(): boolean {
@@ -184,6 +255,7 @@ export class RenderEngine {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.lighting.viewChanged();
   }
 
   render(input: FrameInput): void {
@@ -198,14 +270,18 @@ export class RenderEngine {
     uniforms.originZ.value = this.origin.z;
     this.sectors.buildSome(view.position.x, view.position.z, BUILD_BUDGET_MS);
     this.sectors.updateDetail(view.position.x, view.position.z);
-    this.traffic.update(input.traffic, this.origin, dark > 0.15);
-    this.rain.update(input.covered ? 0 : input.rain);
     if (this.vehicle) {
       this.vehicle.root.visible = vehicle !== null;
       if (vehicle) {
         // Without an interior the body would only be in the way of the driver's view.
         if (vehicle.inside && !this.vehicle.hasInterior) this.vehicle.root.visible = false;
-        this.vehicle.update(vehicle.state, vehicle.signals, this.origin, vehicle.inside);
+        const signals = {
+          ...vehicle.signals,
+          rain: input.covered ? 0 : input.rain,
+          light: 1 - this.lighting.darkness * 0.85,
+          dt: input.dt,
+        };
+        this.vehicle.update(vehicle.state, signals, this.origin, vehicle.inside);
       }
     }
     // The eye adapts within a second or two.
@@ -219,12 +295,43 @@ export class RenderEngine {
     if (this.camera.fov !== view.fov) {
       this.camera.fov = view.fov;
       this.camera.updateProjectionMatrix();
+      this.lighting.viewChanged();
     }
     this.lighting.follow(this.camera.position, this.focus);
+    const inside = vehicle?.inside ?? false;
+    const mirrors = inside ? this.vehicle?.mirrors : null;
+    const ahead = this.camera.getWorldDirection(this.ahead);
+    this.traffic.update(input.traffic, this.origin, dark > 0.15, this.eye.set(view.position.x, view.position.y, view.position.z), ahead, !!mirrors); // prettier-ignore
+    this.markers.update(this.nextGate, this.origin);
+    if (this.streetLights.count > 0) {
+      const p = view.position;
+      const lamps = dark > 0.02
+        ? this.library.field.lamps(p.x + ahead.x * 22, p.y, p.z + ahead.z * 22, this.streetLights.count + 1)
+        : []; // prettier-ignore
+      this.streetLights.update(lamps, dark, this.origin);
+    }
+    this.library.field.update(this.eye, ahead, !!mirrors, this.origin);
+    this.rain.update(input.covered ? 0 : input.rain, inside);
+    this.spray.update(
+      input.dt, input.wetness, 1 - this.lighting.darkness * 0.9, this.spraying(input), view.position,
+      this.camera, this.origin,
+    ); // prettier-ignore
 
     this.renderer.info.reset();
     const timing = this.timer !== null && !this.timerBusy;
     if (timing) this.timer.begin();
+    // From the second frame on, when the shadows for the main view exist.
+    if (mirrors && this.frames > 1) {
+      this.lighting.shadowsLive = false;
+      this.rain.hidden = true;
+      this.mirrorPictures++;
+      mirrors.render(this.renderer, this.scene, this.vehicle!.root);
+      this.rain.hidden = false;
+      this.lighting.shadowsLive = true;
+    }
+    this.frames++;
+    // Only the first picture tells the camera how this device stores depth.
+    if (this.frames === 2) this.lighting.viewChanged();
     if (this.pipeline) this.pipeline.render();
     else this.renderer.render(this.scene, this.camera);
     if (timing) {
@@ -234,6 +341,19 @@ export class RenderEngine {
         .then((r) => (this.gpuFrameMs = r?.delta ?? null))
         .catch(() => (this.gpuFrameMs = null))
         .finally(() => (this.timerBusy = false));
+    }
+  }
+
+  /** Everything on wheels that may throw up water. */
+  private *spraying(input: FrameInput): Generator<SprayingVehicle> {
+    const s = input.vehicle?.state;
+    if (s) {
+      const { position, heading, speed } = s;
+      yield { position, heading, speed, rear: this.wheelbase / 2, width: this.carWidth };
+    }
+    for (const v of input.traffic) {
+      const c = TRAFFIC_CLASSES[v.kind];
+      yield { position: v.position, heading: v.heading, speed: v.speed, rear: c.length * 0.3, width: c.width }; // prettier-ignore
     }
   }
 
@@ -274,6 +394,15 @@ export class RenderEngine {
       gpuFrameMs: this.gpuFrameMs,
       originShifts: this.origin.shifts,
       pendingBuilds: this.sectors.pending,
+      details: {
+        mirrorPictures: this.mirrorPictures,
+        wiper: this.vehicle?.windscreen?.stroke ?? null,
+        waterOnGlass: this.vehicle?.windscreen?.wetness ?? 0,
+        sprayClouds: this.spray.count,
+        trafficLevels: this.traffic.levels,
+        shadowMaps: this.quality.cascades,
+        threaded: this.sectors.threaded,
+      },
     };
   }
 
@@ -283,6 +412,9 @@ export class RenderEngine {
     this.pipeline?.dispose();
     this.traffic.dispose();
     this.rain.dispose();
+    this.spray.dispose();
+    this.markers.dispose();
+    this.streetLights.dispose();
     this.sectors.dispose();
     this.library.dispose();
     this.lighting.dispose();

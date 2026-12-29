@@ -22,6 +22,7 @@ import type { GeoPoint } from './geography/transverseMercator';
 import { WorldProjection } from './geography/worldProjection';
 import type { CollisionQuery, PhysicsSystem, VehiclePose, VehicleState } from './physics/types';
 import { WallIndex } from './physics/wallIndex';
+import { TimedRun, formatTime, type TimedCourse } from './gameplay/timedRun';
 import { WheelPhysics } from './physics/wheelPhysics';
 import { RenderEngine, type RenderEngineOptions, type RenderStats } from './rendering/engine';
 import { RoadSurfaceIndex } from './roads/roadSurfaceIndex';
@@ -30,7 +31,7 @@ import { DEFAULT_TRAFFIC, LaneTrack, TrafficSimulation } from './traffic/simulat
 import { DebugPanel, type EvidenceHere } from './ui/debugPanel';
 import { GameUi } from './ui/gameUi';
 import { Hud } from './ui/hud';
-import { CONCEPT_COUPE, VEHICLE_CATALOG } from './vehicles/catalog';
+import { DOUBLE_CAB_PICKUP, VEHICLE_CATALOG } from './vehicles/catalog';
 import type { VehicleSpec } from './vehicles/spec';
 import { assumption } from './world/data/assumptions/assumption-registry';
 import { stretchAt, type WorldEvidence } from './world/data/assumptions/world-evidence';
@@ -77,6 +78,7 @@ export interface AppSnapshot {
   weather: WeatherKind;
   hours: number;
   evidence: EvidenceHere | null;
+  run: { phase: string; time: number; passed: number } | null;
 }
 
 const PLAYER = 'player';
@@ -94,6 +96,15 @@ const TURN_AROUND: Record<string, string> = {
   '0002': 'Din Daeng, southbound',
   '0005': 'Si Rat, westbound',
   '0006': 'Si Rat, eastbound',
+};
+
+const runStore = (): Storage | null => {
+  try {
+    return window.localStorage;
+  } catch {
+    // Blocked in some privacy modes; best times are then forgotten.
+    return null;
+  }
 };
 
 const fetchJson = async <T>(url: string): Promise<T> => {
@@ -140,6 +151,7 @@ export class App {
   private covered = false;
   private menuTurn = 0.6;
   private station: { road: string; s: number } | null = null;
+  private run: TimedRun | null = null;
   private lastFrame = 0;
   private lastPanel = 0;
   private frameHandle = 0;
@@ -164,7 +176,7 @@ export class App {
     this.chaseCamera = new ChaseCamera(surface);
     this.weather = new Weather(settings.weather);
     this.hours = settings.hours;
-    this.spec = VEHICLE_CATALOG[options.vehicleId ?? settings.vehicle] ?? CONCEPT_COUPE;
+    this.spec = VEHICLE_CATALOG[options.vehicleId ?? settings.vehicle] ?? DOUBLE_CAB_PICKUP;
     const { spawns } = source.manifest;
     this.spawn = this.spawnPose((spawns.find((s) => s.name === settings.start) ?? spawns[0]).name);
     this.physics.addVehicle(PLAYER, this.spec, this.spawn);
@@ -195,8 +207,16 @@ export class App {
       { ...settings, vehicle: this.spec.id },
       {
         start: () => this.startDriving(),
+        run: (id) => this.startRun(id),
+        freeRoam: () => {
+          this.endRun();
+          this.setPhase('driving');
+        },
         resume: () => this.setPhase('driving'),
-        menu: () => this.setPhase('menu'),
+        menu: () => {
+          this.endRun();
+          this.setPhase('menu');
+        },
         change: (change) => this.applySettings(change),
         reload: () => location.reload(),
       },
@@ -262,7 +282,73 @@ export class App {
     this.engine.dispose();
   }
 
+  /** Places the vehicle on the course and begins the countdown. Also restarts a run. */
+  startRun(id: string): void {
+    const course = this.source.manifest.courses?.find((c) => c.id === id);
+    const lane = course && this.lanes.find((l) => l.data.id === course.laneId);
+    if (!course || !lane) throw new Error(`Unknown course "${id}"`);
+    const p = lane.place(lane.fromStation(course.start) ?? 0);
+    this.teleport({ position: { x: p.x, y: p.y + 0.02, z: p.z }, heading: p.heading });
+    this.run = new TimedRun(course, this.spec.id, runStore());
+    this.engine.setGates(this.gatesOf(course));
+    this.ui.course = id;
+    this.setPhase('driving');
+  }
+
+  private endRun(): void {
+    this.run = null;
+    this.ui.course = null;
+    this.engine.setGates([]);
+    this.hud.showRun(null);
+  }
+
+  /** Gates reach over all lanes that exist at their station. */
+  private gatesOf(course: TimedCourse) {
+    return [...course.checkpoints, course.finish].map((s) => {
+      const here = this.lanes
+        .filter((l) => l.data.roadId === course.roadId && l.fromStation(s) !== null)
+        .map((l) => l.place(l.fromStation(s)!));
+      const main = this.lanes.find((l) => l.data.id === course.laneId)!;
+      const p = main.place(main.fromStation(s) ?? 0);
+      const across = here.map(
+        (q) => (q.x - p.x) * Math.cos(p.heading) + (q.z - p.z) * Math.sin(p.heading),
+      );
+      return {
+        position: { x: p.x, y: p.y, z: p.z },
+        heading: p.heading,
+        left: Math.min(...across) - 2.1,
+        right: Math.max(...across) + 2.1,
+        finish: s === course.finish,
+      };
+    });
+  }
+
+  private followRun(dt: number): void {
+    const { run } = this;
+    if (!run || this.phase !== 'driving') return;
+    this.locate();
+    const s = this.station?.road === run.course.roadId ? this.station.s : null;
+    const event = run.update(dt, s);
+    this.engine.gate = run.phase === 'finished' ? Infinity : run.passed;
+    const total = run.course.checkpoints.length;
+    const delta = (d: number) => `${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(2)} s`;
+    if (event?.kind === 'go') this.hud.say('Go!', 1.5);
+    else if (event?.kind === 'checkpoint') {
+      const text = `Checkpoint ${event.index} of ${total}  ${formatTime(event.time)}`;
+      this.hud.say(event.delta === null ? text : `${text}  ${delta(event.delta)}`, 2.5);
+    } else if (event?.kind === 'finish') {
+      const how = event.best ? 'Your best so far.' : `${delta(event.delta ?? 0)} on your best.`;
+      this.hud.say(`Finish: ${formatTime(event.time)}. ${how} Enter: again, F: drive freely`, 30);
+    }
+    this.hud.showRun({
+      time: formatTime(run.time),
+      info: run.phase === 'finished' ? 'Finished' : `Checkpoint ${run.passed} of ${total}`,
+      count: run.countdown > 0 ? String(run.countdown) : '',
+    });
+  }
+
   private startDriving(): void {
+    this.endRun();
     const { spawns } = this.source.manifest;
     const start = spawns.find((s) => s.name === this.settings.start) ?? spawns[0];
     this.teleport(this.spawnPose(start.name));
@@ -455,6 +541,7 @@ export class App {
       weather: this.weather.kind,
       hours: this.hours,
       evidence: this.evidenceHere(),
+      run: this.run && { phase: this.run.phase, time: this.run.time, passed: this.run.passed },
     };
   }
 
@@ -538,6 +625,7 @@ export class App {
             indicator: this.indicator,
             steeringRatio: STEERING_RATIO,
             paint: this.settings.paint,
+            hours: this.hours,
           },
           inside,
         },
@@ -552,6 +640,7 @@ export class App {
       }),
     );
     this.profiler.endFrame(frameMs);
+    this.followRun(dt);
 
     const v = this.vehicle;
     this.audio?.update(
@@ -618,7 +707,11 @@ export class App {
         back: key('KeyS', 'ArrowDown'),
         left: key('KeyA', 'ArrowLeft'),
         right: key('KeyD', 'ArrowRight'),
-        handbrake: key('Space') || this.phase === 'menu' || (!free && !!pad?.intent.handbrake),
+        handbrake:
+          key('Space') ||
+          this.phase === 'menu' ||
+          this.run?.phase === 'countdown' ||
+          (!free && !!pad?.intent.handbrake),
         steer: free ? 0 : (pad?.intent.steer ?? 0),
         gas: free ? 0 : (pad?.intent.gas ?? 0),
         brakePedal: free ? 0 : (pad?.intent.brakePedal ?? 0),
@@ -730,7 +823,11 @@ export class App {
     }
     if (this.phase !== 'driving') return;
     if (code === 'Escape' || code === 'KeyP') this.togglePause();
-    else if (code === 'KeyC') this.nextCamera();
+    else if (code === 'Enter' && this.run) this.startRun(this.run.course.id);
+    else if (code === 'KeyF' && this.run) {
+      this.endRun();
+      this.hud.say('Driving freely', 2);
+    } else if (code === 'KeyC') this.nextCamera();
     else if (code === 'KeyR') this.backOntoRoad();
     else if (code === 'KeyT') this.turnAround();
     else if (code === 'KeyH') {

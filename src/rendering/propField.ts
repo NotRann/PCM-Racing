@@ -1,0 +1,235 @@
+import {
+  DynamicDrawUsage,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  Matrix4,
+  Quaternion,
+  Vector3,
+  type BufferGeometry,
+  type Material,
+  type Scene,
+} from 'three/webgpu';
+import type { Vec3 } from '../core/math';
+import { PROP_STRIDE, type PropKind } from '../world/worldFormat';
+import { paintFor } from './carMaterial';
+import type { FloatingOrigin } from './floatingOrigin';
+import { FINE, LARGE_CASTER } from './skyLighting';
+
+export interface PropPart {
+  geometry: BufferGeometry;
+  material: Material;
+  shadow: boolean;
+}
+
+export interface PropTemplate {
+  parts: PropPart[];
+  range: number;
+  far?: { from: number; parts: PropPart[] };
+  /** Too small to matter in a mirror. */
+  fine?: boolean;
+}
+
+interface Level {
+  parts: PropPart[];
+  meshes: InstancedMesh[];
+  matrices: Float32Array;
+  paint: Float32Array | null;
+  count: number;
+}
+
+/** Whether, and how finely, a thing at this distance is drawn: null, 0 near, 1 far. */
+export function propLevel(
+  distance: number,
+  template: { range: number; far?: { from: number } },
+  detail: number,
+): 0 | 1 | null {
+  if (distance > template.range * detail) return null;
+  return template.far && distance > template.far.from * detail ? 1 : 0;
+}
+
+/** Metres the camera may move, and cosine it may turn, before the choice is made again. */
+const MOVED = 5;
+const TURNED = Math.cos(0.12);
+/** Things this far behind the camera still throw shadows into view. */
+const BEHIND = 45;
+
+/**
+ * All repeated street furniture and trees of the loaded city. Each kind and level of detail is one
+ * draw call; what is far away or behind the camera is not sent to the graphics card at all.
+ */
+export class PropField {
+  private readonly sectors = new Map<
+    string,
+    { origin: { x: number; z: number }; props: Partial<Record<PropKind, number[]>> }
+  >();
+  private readonly levels = new Map<PropKind, Level[]>();
+  private dirty = true;
+  private readonly at = new Vector3(1e9, 0, 0);
+  private readonly facing = new Vector3();
+  private all = false;
+  private origin = { x: NaN, z: NaN };
+
+  constructor(
+    private readonly scene: Scene,
+    private readonly templates: Partial<Record<PropKind, PropTemplate>>,
+    private readonly detail: number,
+  ) {}
+
+  add(
+    id: string,
+    origin: { x: number; z: number },
+    props: Partial<Record<PropKind, number[]>>,
+  ): void {
+    this.sectors.set(id, { origin, props });
+    this.dirty = true;
+  }
+
+  remove(id: string): void {
+    if (this.sectors.delete(id)) this.dirty = true;
+  }
+
+  /** `all` keeps what is behind the camera, for the mirrors. */
+  update(eye: Vector3, ahead: Vector3, all: boolean, origin: FloatingOrigin): void {
+    const same =
+      !this.dirty &&
+      this.all === all &&
+      origin.x === this.origin.x &&
+      origin.z === this.origin.z &&
+      this.at.distanceTo(eye) < MOVED &&
+      (all || this.facing.dot(ahead) > TURNED);
+    if (same) return;
+    this.dirty = false;
+    this.all = all;
+    this.at.copy(eye);
+    this.facing.copy(ahead);
+    this.origin = { x: origin.x, z: origin.z };
+    for (const kind of Object.keys(this.templates) as PropKind[]) this.sort(kind, eye, ahead, all);
+  }
+
+  /** Lamp heads closest to a point, nearest first. */
+  lamps(x: number, y: number, z: number, count: number): { at: Vec3; distance: number }[] {
+    const found: { at: Vec3; distance: number }[] = [];
+    for (const { origin, props } of this.sectors.values()) {
+      const list = props.lamp;
+      if (!list) continue;
+      for (let i = 0; i < list.length; i += PROP_STRIDE) {
+        const reach = 2.36 * list[i + 4];
+        const at = {
+          x: list[i] + origin.x + Math.cos(list[i + 3]) * reach,
+          y: list[i + 1] + 9.6 * list[i + 4],
+          z: list[i + 2] + origin.z + Math.sin(list[i + 3]) * reach,
+        };
+        // Lamps of another level light another road.
+        const distance = Math.hypot(at.x - x, (at.y - y - 8) * 2.5, at.z - z);
+        if (distance < 120) found.push({ at, distance });
+      }
+    }
+    return found.sort((a, b) => a.distance - b.distance).slice(0, count);
+  }
+
+  private sort(kind: PropKind, eye: Vector3, ahead: Vector3, all: boolean): void {
+    const template = this.templates[kind]!;
+    let total = 0;
+    for (const { props } of this.sectors.values())
+      total += (props[kind]?.length ?? 0) / PROP_STRIDE;
+    const levels = this.reserve(kind, template, total);
+    levels.forEach((l) => (l.count = 0));
+    const matrix = new Matrix4();
+    const turn = new Quaternion();
+    const up = new Vector3(0, 1, 0);
+    const place = new Vector3();
+    const size = new Vector3();
+    for (const { origin, props } of this.sectors.values()) {
+      const list = props[kind];
+      if (!list) continue;
+      for (let i = 0; i < list.length; i += PROP_STRIDE) {
+        const dx = list[i] + origin.x - eye.x;
+        const dy = list[i + 1] - eye.y;
+        const dz = list[i + 2] + origin.z - eye.z;
+        const which = propLevel(Math.hypot(dx, dy, dz), template, this.detail);
+        if (which === null) continue;
+        if (!all && dx * ahead.x + dy * ahead.y + dz * ahead.z < -BEHIND) continue;
+        const level = levels[which];
+        const n = level.count++;
+        turn.setFromAxisAngle(up, -list[i + 3]);
+        place.set(
+          list[i] + origin.x - this.origin.x,
+          list[i + 1],
+          list[i + 2] + origin.z - this.origin.z,
+        );
+        matrix.compose(place, turn, size.setScalar(list[i + 4]));
+        matrix.toArray(level.matrices, n * 16);
+        if (level.paint) paintFor(list[i + 5] / 16 + 0.03).toArray(level.paint, n * 3);
+      }
+    }
+    for (const level of levels) {
+      for (const mesh of level.meshes) {
+        mesh.count = level.count;
+        mesh.visible = level.count > 0;
+        if (!mesh.visible) continue;
+        mesh.instanceMatrix.clearUpdateRanges();
+        mesh.instanceMatrix.addUpdateRange(0, level.count * 16);
+        mesh.instanceMatrix.needsUpdate = true;
+        for (const name of ['paint', 'lower']) {
+          const a = mesh.geometry.getAttribute(name) as InstancedBufferAttribute | undefined;
+          if (level.paint && a) a.needsUpdate = true;
+        }
+      }
+    }
+  }
+
+  /** Meshes with room for `total` things of a kind; made anew only when they are too small. */
+  private reserve(kind: PropKind, template: PropTemplate, total: number): Level[] {
+    const present = this.levels.get(kind);
+    if (present && present[0].matrices.length >= total * 16) return present;
+    present?.forEach(release);
+    const room = Math.max(16, Math.ceil(total * 1.4));
+    const make = (parts: PropPart[], distant = false): Level => {
+      const matrices = new Float32Array(room * 16);
+      const painted = kind === 'car' || kind === 'motorcycle';
+      const paint = painted ? new Float32Array(room * 3) : null;
+      const meshes = parts.map(({ geometry, material, shadow }) => {
+        const g = geometry.clone();
+        if (paint) {
+          for (const name of ['paint', 'lower']) {
+            const a = new InstancedBufferAttribute(paint, 3);
+            a.setUsage(DynamicDrawUsage);
+            g.setAttribute(name, a);
+          }
+          g.setAttribute('lights', new InstancedBufferAttribute(new Float32Array(room * 3), 3));
+        }
+        const mesh = new InstancedMesh(g, material, room);
+        mesh.instanceMatrix = new InstancedBufferAttribute(matrices, 16);
+        mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+        mesh.frustumCulled = false;
+        mesh.castShadow = shadow;
+        mesh.receiveShadow = true;
+        if (template.fine) mesh.layers.set(FINE);
+        if (distant) mesh.layers.enable(LARGE_CASTER);
+        mesh.visible = false;
+        this.scene.add(mesh);
+        return mesh;
+      });
+      return { parts, meshes, matrices, paint, count: 0 };
+    };
+    const levels = [
+      make(template.parts),
+      ...(template.far ? [make(template.far.parts, true)] : []),
+    ];
+    this.levels.set(kind, levels);
+    return levels;
+  }
+
+  dispose(): void {
+    for (const levels of this.levels.values()) levels.forEach(release);
+    this.levels.clear();
+  }
+}
+
+function release(level: Level): void {
+  for (const mesh of level.meshes) {
+    mesh.removeFromParent();
+    mesh.geometry.dispose();
+    mesh.dispose();
+  }
+}

@@ -2,7 +2,8 @@ import { clamp, wrapAngle, type Vec3 } from '../core/math';
 import type { Obstacle } from '../physics/types';
 import type { TrafficLane, TrafficNetwork } from './network';
 
-export type TrafficKind = 'sedan' | 'hatchback' | 'taxi' | 'pickup' | 'van' | 'truck' | 'bus';
+export type TrafficKind =
+  'sedan' | 'hatchback' | 'suv' | 'taxi' | 'pickup' | 'van' | 'truck' | 'bus'; // prettier-ignore
 
 export interface TrafficClass {
   length: number;
@@ -19,15 +20,20 @@ export interface TrafficClass {
 
 /** No motorcycles: they are not allowed on these expressways. */
 export const TRAFFIC_CLASSES: Record<TrafficKind, TrafficClass> = {
-  sedan: { length: 4.5, width: 1.76, height: 1.46, mass: 1250, acceleration: 1.7, pace: 1, weight: 30 }, // prettier-ignore
-  hatchback: { length: 3.95, width: 1.7, height: 1.5, mass: 1050, acceleration: 1.6, pace: 0.98, weight: 16 }, // prettier-ignore
-  taxi: { length: 4.62, width: 1.78, height: 1.5, mass: 1350, acceleration: 1.6, pace: 1.02, weight: 15 }, // prettier-ignore
-  pickup: { length: 5.3, width: 1.86, height: 1.8, mass: 1950, acceleration: 1.5, pace: 1.03, weight: 21 }, // prettier-ignore
-  van: { length: 5.3, width: 1.92, height: 2.25, mass: 2250, acceleration: 1.3, pace: 0.96, weight: 9 }, // prettier-ignore
-  truck: { length: 7.6, width: 2.3, height: 3.1, mass: 7500, acceleration: 0.8, pace: 0.8, weight: 6 }, // prettier-ignore
-  bus: { length: 11.6, width: 2.5, height: 3.3, mass: 12500, acceleration: 0.8, pace: 0.82, weight: 3 }, // prettier-ignore
+  sedan: { length: 4.62, width: 1.79, height: 1.45, mass: 1290, acceleration: 1.7, pace: 1, weight: 25 }, // prettier-ignore
+  hatchback: { length: 4.02, width: 1.72, height: 1.5, mass: 1070, acceleration: 1.6, pace: 0.98, weight: 14 }, // prettier-ignore
+  suv: { length: 4.76, width: 1.86, height: 1.76, mass: 1720, acceleration: 1.6, pace: 1.01, weight: 14 }, // prettier-ignore
+  taxi: { length: 4.62, width: 1.79, height: 1.5, mass: 1350, acceleration: 1.6, pace: 1.02, weight: 14 }, // prettier-ignore
+  pickup: { length: 5.32, width: 1.87, height: 1.8, mass: 1950, acceleration: 1.5, pace: 1.03, weight: 18 }, // prettier-ignore
+  van: { length: 5.28, width: 1.92, height: 2.1, mass: 2250, acceleration: 1.3, pace: 0.96, weight: 8 }, // prettier-ignore
+  truck: { length: 7.6, width: 2.3, height: 3.12, mass: 7500, acceleration: 0.8, pace: 0.8, weight: 5 }, // prettier-ignore
+  bus: { length: 11.6, width: 2.5, height: 3.33, mass: 12500, acceleration: 0.8, pace: 0.82, weight: 2 }, // prettier-ignore
 };
 const KINDS = Object.keys(TRAFFIC_CLASSES) as TrafficKind[];
+
+/** Metres beyond which a vehicle is moved only every few steps. */
+const FAR = 220;
+const FAR_STEPS = 4;
 
 export interface TrafficVehicle {
   id: string;
@@ -235,6 +241,7 @@ export class TrafficSimulation {
   private random: number;
   private count = 0;
   private clock = 0;
+  private tick = 0;
   private filled = false;
   private playerSpots = new Map<LaneTrack, { s: number; speed: number; length: number }>();
 
@@ -267,7 +274,14 @@ export class TrafficSimulation {
       this.clock += THINK;
       this.think(player);
     }
-    for (const v of this.vehicles.values()) this.move(v, dt);
+    this.tick++;
+    let k = 0;
+    for (const v of this.vehicles.values()) {
+      // Distant vehicles move in longer steps, a quarter of them each time.
+      const far = Math.hypot(v.position.x - player.position.x, v.position.z - player.position.z) > FAR; // prettier-ignore
+      if (!far) this.move(v, dt);
+      else if ((this.tick + k++) % FAR_STEPS === 0) this.move(v, dt * FAR_STEPS);
+    }
   }
 
   obstacles(x: number, z: number, y: number, reach: number): Obstacle[] {

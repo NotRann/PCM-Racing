@@ -2,35 +2,47 @@ import {
   BufferAttribute,
   BufferGeometry,
   Group,
+  InstancedMesh,
   LOD,
   LineBasicNodeMaterial,
   LineSegments,
+  Matrix4,
   Mesh,
   PlaneGeometry,
   type Material,
   type Scene,
 } from 'three/webgpu';
-import { buildSectorMeshes, type MeshData, type MeshDetail } from '../roads/sectorMesh';
+import type { MeshData } from '../roads/sectorMesh';
 import { SECTOR_SIZE, parseSectorId, sectorOrigin, type SectorId } from '../world/sectorGrid';
 import type { SectorConsumer } from '../world/sectorStreamer';
 import type { SectorTile } from '../world/worldFormat';
 import type { FloatingOrigin } from './floatingOrigin';
-import { areaGeometry, buildingGeometry } from './cityMesh';
+import type { CityMesh } from './cityMeshData';
 import type { WorldMaterials } from './materials';
 import type { PropLibrary, PropMeshes } from './props';
+import { FINE, LARGE_CASTER } from './skyLighting';
+import { AREA_KINDS, type SectorBuild } from './sectorBuild';
+import { SectorBuilder } from './sectorBuilder';
 
 interface RenderedSector {
   root: Group;
   geometries: BufferGeometry[];
   origin: { x: number; z: number };
+  ground: number;
   props: PropMeshes['meshes'];
   /** Parts that still have to be built, in order. */
   jobs: (() => void)[];
+  /** True until the second thread has answered. */
+  waiting: boolean;
 }
 
 /** Distance from the sector centre at which reduced geometry takes over. */
-const REDUCED_DETAIL_DISTANCE = 700;
+const REDUCED_DETAIL_DISTANCE = 480;
+/** More than any streaming radius loads. */
+const MOST_SECTORS = 256;
 const HYSTERESIS = 0.08;
+/** Things fixed to walls are drawn up to this distance from their sector, metres. */
+const FITTINGS_RANGE = 130;
 
 /**
  * Turns active sector tiles into GPU meshes. Geometry is merged per material and street
@@ -39,9 +51,11 @@ const HYSTERESIS = 0.08;
 export class SectorRenderer implements SectorConsumer {
   private readonly sectors = new Map<SectorId, RenderedSector>();
   private readonly groundGeometry: BufferGeometry;
+  private readonly ground: InstancedMesh;
   private readonly boundaryGeometry: BufferGeometry;
   private readonly boundaryMaterial = new LineBasicNodeMaterial({ color: 0xffa630 });
   private boundariesVisible = false;
+  private readonly builder = new SectorBuilder();
 
   constructor(
     private readonly scene: Scene,
@@ -52,6 +66,11 @@ export class SectorRenderer implements SectorConsumer {
     private readonly detail: number,
   ) {
     this.groundGeometry = createGroundGeometry();
+    this.ground = new InstancedMesh(this.groundGeometry, materials.ground, MOST_SECTORS);
+    this.ground.receiveShadow = true;
+    this.ground.frustumCulled = false;
+    this.ground.count = 0;
+    scene.add(this.ground);
     this.boundaryGeometry = createBoundaryGeometry();
   }
 
@@ -72,75 +91,112 @@ export class SectorRenderer implements SectorConsumer {
     root.name = `sector ${tile.id}`;
     const geometries: BufferGeometry[] = [];
 
-    const ground = new Mesh(this.groundGeometry, this.materials.ground);
-    ground.position.y = tile.groundElevation;
-    ground.receiveShadow = true;
-    root.add(ground);
-
-    // Building everything at once would stop the picture, so the parts follow over some frames.
-    const jobs: (() => void)[] = [];
     const props: PropMeshes['meshes'] = [];
-    if (tile.roads.length > 0 || tile.junctions.length > 0 || tile.scenery) {
-      const lod = new LOD();
-      lod.position.set(SECTOR_SIZE / 2, 0, SECTOR_SIZE / 2);
-      root.add(lod);
-      jobs.push(
-        () => lod.addLevel(this.createDetailLevel(tile, 'full', geometries), 0),
-        () => {
-          const reduced = this.createDetailLevel(tile, 'reduced', geometries);
-          lod.addLevel(reduced, REDUCED_DETAIL_DISTANCE, HYSTERESIS);
-        },
-      );
-    }
-    if (tile.scenery) {
-      const s = tile.scenery;
-      const add = (geometry: BufferGeometry | null, material: Material, shadow: boolean) => {
-        if (!geometry) return;
-        geometries.push(geometry);
-        const mesh = new Mesh(geometry, material);
-        mesh.castShadow = shadow;
-        mesh.receiveShadow = true;
-        root.add(mesh);
-      };
-      jobs.push(
-        () => {
-          add(buildingGeometry(s.buildings, tile.groundElevation), this.materials.wall, true);
-          for (const kind of ['green', 'bare', 'track', 'water'] as const) {
-            add(areaGeometry(s.areas, kind, tile.groundElevation), this.materials[kind], false);
-          }
-        },
-        () => {
-          const furniture = this.library.populate(s, tile.groundElevation, root);
-          props.push(...furniture.meshes);
-          geometries.push(...furniture.geometries);
-        },
-      );
-    }
-
     const boundary = new LineSegments(this.boundaryGeometry, this.boundaryMaterial);
     boundary.name = 'boundary';
     boundary.visible = this.boundariesVisible;
     root.add(boundary);
 
-    const sector = { root, geometries, props, jobs, origin: sectorOrigin(parseSectorId(tile.id)) };
+    const sector: RenderedSector = {
+      root, geometries, props, jobs: [], waiting: true, ground: tile.groundElevation,
+      origin: sectorOrigin(parseSectorId(tile.id)),
+    }; // prettier-ignore
     this.place(sector);
     this.scene.add(root);
     this.sectors.set(tile.id, sector);
+    this.layGround();
+    this.builder.build(tile, (build) => {
+      // It may have been left again in the meantime.
+      if (this.sectors.get(tile.id) !== sector) return;
+      sector.waiting = false;
+      sector.jobs = this.uploads(tile, build, sector);
+    });
+  }
+
+  /** The mesh data is ready; what is left is spread over some frames. */
+  private uploads(tile: SectorTile, build: SectorBuild, sector: RenderedSector): (() => void)[] {
+    const { root, geometries, props } = sector;
+    const jobs: (() => void)[] = [];
+    const add = (data: MeshData | CityMesh | null, material: Material, shadow: boolean) => {
+      if (!data) return null;
+      const geometry = toGeometry(data);
+      geometries.push(geometry);
+      const mesh = new Mesh(geometry, material);
+      mesh.castShadow = shadow;
+      mesh.receiveShadow = true;
+      if (shadow && material !== this.materials.paint) mesh.layers.enable(LARGE_CASTER);
+      return mesh;
+    };
+    const { roads } = build;
+    if (roads) {
+      const lod = new LOD();
+      lod.position.set(SECTOR_SIZE / 2, 0, SECTOR_SIZE / 2);
+      root.add(lod);
+      const m = this.materials;
+      const level = (meshes: Record<string, MeshData | null>) => {
+        const group = new Group();
+        // LOD measures distance from its own position, so it sits at the sector centre.
+        group.position.set(-SECTOR_SIZE / 2, 0, -SECTOR_SIZE / 2);
+        const parts = [
+          add(meshes.pavement, m.pavement, false), add(meshes.slab, m.slab, false),
+          add(meshes.metal, m.metal, false), add(meshes.paint, m.paint, false),
+          add(meshes.concrete, m.concrete, true), add(meshes.markings, m.markings, false),
+        ]; // prettier-ignore
+        for (const p of parts) if (p) group.add(p);
+        parts[2]?.layers.set(FINE);
+        parts[3]?.layers.set(FINE);
+        return group;
+      };
+      jobs.push(
+        () => lod.addLevel(level(roads.full), 0),
+        () => lod.addLevel(level(roads.reduced), REDUCED_DETAIL_DISTANCE, HYSTERESIS),
+      );
+    }
+    const s = tile.scenery;
+    if (!s) return jobs;
+    const put = (mesh: Mesh | null) => mesh && root.add(mesh);
+    jobs.push(
+      () => {
+        put(add(build.buildings, this.materials.wall, true));
+        AREA_KINDS.forEach((k, i) => put(add(build.areas[i], this.materials[k], false)));
+      },
+      () => {
+        put(add(build.walls, this.materials.facade, true));
+        const fittings = add(build.fittings, this.materials.facade, true);
+        if (!fittings) return;
+        fittings.layers.set(FINE);
+        root.add(fittings);
+        props.push({ mesh: fittings, range: FITTINGS_RANGE });
+      },
+      () => {
+        this.library.field.add(tile.id, sector.origin, s.props);
+        const furniture = this.library.populate(s, tile.groundElevation, root);
+        props.push(...furniture.meshes);
+        geometries.push(...furniture.geometries);
+      },
+    );
+    return jobs;
   }
 
   deactivateSector(id: SectorId): void {
     const sector = this.sectors.get(id);
     if (!sector) return;
     sector.jobs.length = 0;
+    this.library.field.remove(id);
     this.scene.remove(sector.root);
     sector.geometries.forEach((g) => g.dispose());
     this.sectors.delete(id);
+    this.layGround();
+  }
+
+  get threaded(): boolean {
+    return this.builder.threaded;
   }
 
   /** Number of parts that are still to be built. */
   get pending(): number {
     let n = 0;
-    for (const s of this.sectors.values()) n += s.jobs.length;
+    for (const s of this.sectors.values()) n += s.jobs.length + (s.waiting ? 1 : 0);
     return n;
   }
 
@@ -173,10 +229,28 @@ export class SectorRenderer implements SectorConsumer {
   /** Call after the floating origin has moved. */
   reposition(): void {
     this.sectors.forEach((s) => this.place(s));
+    this.layGround();
+  }
+
+  /** The ground of all sectors in one call: they differ only in place and height. */
+  private layGround(): void {
+    const matrix = new Matrix4();
+    let n = 0;
+    for (const { origin, ground } of this.sectors.values()) {
+      if (n >= MOST_SECTORS) break;
+      matrix.makeTranslation(origin.x - this.origin.x, ground, origin.z - this.origin.z);
+      this.ground.setMatrixAt(n++, matrix);
+    }
+    this.ground.count = n;
+    this.ground.visible = n > 0;
+    this.ground.instanceMatrix.needsUpdate = true;
   }
 
   dispose(): void {
     [...this.sectors.keys()].forEach((id) => this.deactivateSector(id));
+    this.builder.dispose();
+    this.ground.removeFromParent();
+    this.ground.dispose();
     this.groundGeometry.dispose();
     this.boundaryGeometry.dispose();
     this.boundaryMaterial.dispose();
@@ -185,41 +259,17 @@ export class SectorRenderer implements SectorConsumer {
   private place({ root, origin }: RenderedSector): void {
     root.position.set(origin.x - this.origin.x, 0, origin.z - this.origin.z);
   }
-
-  private createDetailLevel(
-    tile: SectorTile,
-    detail: MeshDetail,
-    geometries: BufferGeometry[],
-  ): Group {
-    const group = new Group();
-    // LOD measures distance from its own position, so it sits at the sector centre.
-    group.position.set(-SECTOR_SIZE / 2, 0, -SECTOR_SIZE / 2);
-    const meshes = buildSectorMeshes(tile, detail);
-    const add = (data: MeshData | null, material: Material, castShadow: boolean) => {
-      if (!data) return;
-      const geometry = toGeometry(data);
-      geometries.push(geometry);
-      const mesh = new Mesh(geometry, material);
-      mesh.castShadow = castShadow;
-      mesh.receiveShadow = true;
-      group.add(mesh);
-    };
-    add(meshes.pavement, this.materials.pavement, true);
-    add(meshes.slab, this.materials.slab, false);
-    add(meshes.metal, this.materials.metal, false);
-    add(meshes.paint, this.materials.paint, true);
-    add(meshes.concrete, this.materials.concrete, true);
-    add(meshes.markings, this.materials.markings, false);
-    return group;
-  }
 }
 
-function toGeometry(data: MeshData): BufferGeometry {
+function toGeometry(data: MeshData | CityMesh): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
   geometry.setAttribute('normal', new BufferAttribute(data.normals, 3));
   geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
-  if (data.colors) geometry.setAttribute('color', new BufferAttribute(data.colors, 3));
+  if (data.colors?.length) geometry.setAttribute('color', new BufferAttribute(data.colors, 3));
+  if ('info' in data && data.info.length > 0) {
+    geometry.setAttribute('info', new BufferAttribute(data.info, 3));
+  }
   geometry.setIndex(new BufferAttribute(data.indices, 1));
   geometry.computeBoundingSphere();
   return geometry;

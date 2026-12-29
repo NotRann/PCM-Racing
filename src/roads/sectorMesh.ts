@@ -1,6 +1,6 @@
 import { quantize } from '../world/sectorGrid';
 import { FRAME_STRIDE, type Pier, type RoadPiece, type SectorTile } from '../world/worldFormat';
-import { addCorridorPiece, addWall } from './corridorMesh';
+import { addCorridorPiece, addWall, addStrip } from './corridorMesh';
 import { decimateFrames, sliceFrames } from './frames';
 import { laneMarkings, sectionEdges, type MarkingStyle } from './model';
 import { rightOf } from './referenceCurve';
@@ -37,7 +37,8 @@ const MARKING_WIDTH = 0.12;
 const DASH = { length: 3, period: 12 };
 
 /** No deck joints and no lamps: see addCorridorPiece for the meaning of the channels. */
-const PLAIN = [0, 0, 1] as const;
+/** Flat ground without edges; see the colours in corridorMesh.ts. */
+const PLAIN = [400, 400, 1] as const;
 
 const WHITE = [0.82, 0.82, 0.8] as const;
 const YELLOW = [0.85, 0.58, 0.05] as const;
@@ -122,7 +123,15 @@ export class MeshBuilder {
     for (let i = 1; i < count - 1; i++) this.indices.push(first, first + i, first + i + 1);
   }
 
-  column(x: number, z: number, bottom: number, top: number, heading: number, width: number): void {
+  column(
+    x: number,
+    z: number,
+    bottom: number,
+    top: number,
+    heading: number,
+    width: number,
+    color?: readonly number[],
+  ): void {
     // Four walls, swept vertically by hand; the ends are hidden by the deck and the ground.
     const h = width / 2;
     for (let side = 0; side < 4; side++) {
@@ -134,10 +143,10 @@ export class MeshBuilder {
         y,
         z + n[2] * h + r[2] * l,
       ];
-      const a = this.vertex(corner(h, bottom), n, [0, bottom]);
-      const b = this.vertex(corner(-h, bottom), n, [width, bottom]);
-      const c = this.vertex(corner(-h, top), n, [width, top]);
-      const d = this.vertex(corner(h, top), n, [0, top]);
+      const a = this.vertex(corner(h, bottom), n, [0, bottom], color);
+      const b = this.vertex(corner(-h, bottom), n, [width, bottom], color);
+      const c = this.vertex(corner(-h, top), n, [width, top], color);
+      const d = this.vertex(corner(h, top), n, [0, top], color);
       this.indices.push(a, b, c, a, c, d);
     }
   }
@@ -190,9 +199,11 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
   }
   for (const j of tile.junctions) pavement.convexPatch(j.outline);
   for (const w of tile.scenery?.walls ?? []) addWall(corridor, w);
+  for (const s of tile.scenery?.strips ?? []) addStrip({ ...corridor, slab }, s);
   for (const p of tile.piers) {
     if (p.cap) {
       addCappedColumn(concrete, p, p.cap);
+      if (detail === 'full') addPierFittings(metal, paint, p, p.cap);
       continue;
     }
     concrete.column(p.x, p.z, p.bottom, p.top - DECK_THICKNESS / 2, p.heading, PIER_WIDTH);
@@ -208,6 +219,36 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
 }
 
 /** A column with a tapering cross beam that carries the deck. */
+/** Bearings under the beams, the drain that runs down the column, and its striped foot. */
+function addPierFittings(
+  metal: MeshBuilder,
+  paint: MeshBuilder,
+  p: Pier,
+  [left, right]: [number, number],
+): void {
+  const f = [Math.sin(p.heading), -Math.cos(p.heading)];
+  const r = [Math.cos(p.heading), Math.sin(p.heading)];
+  const width = p.width ?? PIER_WIDTH;
+  const at = (o: number, d: number) => [p.x + r[0] * o + f[0] * d, p.z + r[1] * o + f[1] * d];
+  const bottom = p.top - 1.5;
+  for (const o of [left * 0.6, left * 0.2, right * 0.2, right * 0.6]) {
+    const [x, z] = at(o, width * 0.3);
+    metal.column(x, z, p.top - 0.02, p.top + 0.16, p.heading, 0.55);
+  }
+  if (bottom - p.bottom < 2.5) return;
+  const side = width / 2 + 0.09;
+  const [x, z] = at(side, width * 0.22);
+  metal.column(x, z, p.bottom + 0.25, p.top - 0.5, p.heading, 0.16);
+  for (let h = p.bottom + 1.2; h < bottom; h += 2.4) {
+    metal.column(x, z, h, h + 0.07, p.heading, 0.24);
+  }
+  for (let i = 0; i < 6; i++) {
+    const h = p.bottom + 0.05 + i * 0.25;
+    const color = i % 2 ? [0.02, 0.02, 0.02] : [0.62, 0.4, 0.03];
+    paint.column(p.x, p.z, h, h + 0.25, p.heading, width + 0.012, color);
+  }
+}
+
 function addCappedColumn(out: MeshBuilder, p: Pier, [left, right]: [number, number]): void {
   const width = p.width ?? PIER_WIDTH;
   const beam = 1.5;

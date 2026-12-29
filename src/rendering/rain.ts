@@ -5,7 +5,17 @@ import {
   LineSegments,
   type Scene,
 } from 'three/webgpu';
-import { attribute, cameraPosition, float, mod, time, vec3 } from 'three/tsl';
+import {
+  attribute,
+  cameraPosition,
+  distance,
+  mod,
+  positionWorld,
+  step,
+  time,
+  uniform,
+  vec3,
+} from 'three/tsl';
 import { randomSource } from './textures';
 
 const DROPS = 5200;
@@ -16,6 +26,8 @@ export class Rain {
   private readonly lines: LineSegments;
   private readonly material: LineBasicNodeMaterial;
   private readonly geometry = new BufferGeometry();
+  /** No rain closer than this: there is a roof over the driver. */
+  private readonly clear = uniform(0);
 
   constructor(scene: Scene) {
     const random = randomSource(3);
@@ -36,7 +48,7 @@ export class Rain {
     const tail = speed.mul(attribute<'float'>('end', 'float')).mul(-0.034);
     this.material.positionNode = wrapped.add(tail);
     this.material.colorNode = vec3(0.62, 0.68, 0.74);
-    this.material.opacityNode = float(0.2);
+    this.material.opacityNode = step(this.clear, distance(positionWorld, cameraPosition)).mul(0.2);
     this.lines = new LineSegments(this.geometry, this.material);
     this.lines.frustumCulled = false;
     this.lines.visible = false;
@@ -44,9 +56,15 @@ export class Rain {
   }
 
   /** `amount` 0-1. */
-  update(amount: number): void {
+  update(amount: number, inside = false): void {
+    this.clear.value = inside ? 2.2 : 0;
     this.lines.visible = amount > 0.02;
     this.geometry.setDrawRange(0, Math.floor(DROPS * Math.min(1, amount)) * 2);
+  }
+
+  /** Mirrors look behind the camera, where the streaks would hang in the wrong place. */
+  set hidden(hidden: boolean) {
+    this.lines.layers.set(hidden ? 31 : 0);
   }
 
   dispose(): void {

@@ -84,7 +84,7 @@ test('shows evidence in the overlay, and draws day, night and rain', async ({ pa
 });
 
 test('a missing car model does not leave a blank page', async ({ page }) => {
-  await page.route('**/concept-coupe.glb', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/pickup-hero.glb', (route) => route.fulfill({ status: 404 }));
   await page.goto(URL);
   await expect(page.getByRole('alert')).toContainText('could not start', { timeout: 120_000 });
 });

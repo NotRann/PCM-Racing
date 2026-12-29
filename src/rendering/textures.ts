@@ -8,8 +8,10 @@ import {
   RGBAFormat,
   RepeatWrapping,
   SRGBColorSpace,
+  TextureLoader,
   type Texture,
 } from 'three/webgpu';
+import { WALL_LAYERS } from './wallLayers';
 
 /** All pictures are drawn or computed here at start-up; no photograph is used anywhere. */
 export function tiled<T extends Texture>(texture: T, color = true, anisotropy = 8): T {
@@ -179,21 +181,6 @@ export function canvas(width: number, height: number) {
   if (!ctx) throw new Error('2D canvas is unavailable');
   return { c, ctx };
 }
-
-/** Wall patterns. One tile is WALL_TILE metres wide and high. */
-export const WALL_LAYERS = [
-  'shop-plaster',
-  'shop-grille',
-  'balcony',
-  'slab-block',
-  'ribbon',
-  'curtain',
-  'corrugated',
-  'house',
-  'shopfront',
-  'roof',
-] as const;
-export const WALL_TILE = { width: 12.8, height: 13.2 };
 
 export interface WallTextures {
   color: DataArrayTexture;
@@ -466,4 +453,29 @@ export function createLeafTexture(kind: 'leaf' | 'frond'): CanvasTexture {
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 4;
   return t;
+}
+
+/** Fine surface pictures made by tools/textures/make.py. */
+export interface SurfaceMaps {
+  asphalt: Texture;
+  asphaltNormal: Texture;
+  roadWear: Texture;
+  concrete: Texture;
+  concreteNormal: Texture;
+  streaks: Texture;
+}
+
+export async function loadSurfaceMaps(baseUrl: string): Promise<SurfaceMaps> {
+  const loader = new TextureLoader();
+  const names = { asphalt: 'asphalt', asphaltNormal: 'asphalt-normal', roadWear: 'road-wear', concrete: 'concrete', concreteNormal: 'concrete-normal', streaks: 'streaks' }; // prettier-ignore
+  const list = await Promise.all(
+    Object.entries(names).map(async ([key, file]) => {
+      const t = await loader.loadAsync(`${baseUrl}assets/textures/${file}.webp`);
+      // The channels hold measurements, not colours.
+      t.colorSpace = NoColorSpace;
+      t.wrapS = t.wrapT = RepeatWrapping;
+      return [key, t] as const;
+    }),
+  );
+  return Object.fromEntries(list) as unknown as SurfaceMaps;
 }

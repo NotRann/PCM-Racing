@@ -2,7 +2,7 @@ import { buildCorridors, type Corridor } from '../../src/roads/corridor';
 import { compileCorridors, type CorridorUse, type TileSet } from '../../src/roads/compileCorridors';
 import type { WorldParameters } from '../../src/world/data/assumptions/world-parameters';
 import type { AreaKind, BuildingStyle, PropKind } from '../../src/world/worldFormat';
-import { MAIN_ROADS, PLAZA, longId, shortId, stationOn } from './roads';
+import { MAIN_ROADS, PLAZA, SHOWCASE, longId, shortId, stationOn } from './roads';
 import { distanceOutside, readJson, toPlan, type SourceData } from './sources';
 import { beside } from './world';
 
@@ -113,6 +113,18 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): string[]
   const distanceToDrive = (e: number, n: number) =>
     near.reduce((a, q) => Math.min(a, Math.hypot(q[0] - e, q[1] - n)), Infinity);
 
+  // Points along the finished stretch.
+  const finished: Plan[] = [];
+  const show = corridors.get(longId(SHOWCASE.road));
+  if (show) {
+    for (let s = show.fromSource(SHOWCASE.from); s <= show.fromSource(SHOWCASE.to); s += 12) {
+      const q = show.curve.sample(s).position;
+      finished.push([q.x, -q.z]);
+    }
+  }
+  const distanceToShowcase = (e: number, n: number) =>
+    finished.reduce((a, q) => Math.min(a, Math.hypot(q[0] - e, q[1] - n)), Infinity);
+
   const prop = (
     kind: PropKind,
     e: number,
@@ -169,7 +181,9 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): string[]
     roads.at(e, n) === Infinity && streets.at(e, n) === Infinity;
 
   addAreas(context, tiles, data, p);
-  const built = addBuildings({ tiles, data, p, structures, prop, distanceToDrive, streets });
+  const built = addBuildings({
+    tiles, data, p, structures, prop, distanceToDrive, distanceToShowcase, streets,
+  }); // prettier-ignore
 
   // Trees: mapped ones first, then green areas and the edges of larger streets.
   const density = p.sceneryDensity;
@@ -202,6 +216,9 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): string[]
     }
   }
 
+  if (density > 0 && p.streetDetail > 0) {
+    addStreetLife({ minor, corridors: minorCorridors, tiles, roads, streets, built, distanceToShowcase, prop }); // prettier-ignore
+  }
   addLamps(uses, structures, p, prop);
   if (density > 0) {
     addPoles(
@@ -312,6 +329,7 @@ function addBuildings(o: {
   structures: Occupancy;
   prop: AddProp;
   distanceToDrive: (e: number, n: number) => number;
+  distanceToShowcase: (e: number, n: number) => number;
   streets: Occupancy;
 }): Occupancy {
   const { tiles, p, structures, prop } = o;
@@ -383,6 +401,9 @@ function addBuildings(o: {
       style,
       seed: r3(seed),
       known: known !== null,
+      ...(p.facadeDetail > 0 && ring.some((q) => o.distanceToShowcase(...q) < SHOWCASE.buildings)
+        ? { detail: true }
+        : {}),
     });
 
     if (p.sceneryDensity > 0 && height < 26 && area > 40 && o.distanceToDrive(e, n) < 420) {
@@ -440,6 +461,101 @@ function addLamps(
       const top = base + p.lampHeight;
       if ([q, head].some((w) => structures.pierces(w.x, -w.z, base + 1.5, top))) continue;
       prop('lamp', q.x, -q.z, base, q.heading, p.lampHeight / 10, structure ? 0 : 1); // prettier-ignore
+    }
+  }
+}
+
+/**
+ * Footways, yard walls and what stands on them along the streets beside the finished stretch.
+ * Mapped are only the streets; all of this is spread by rule (ASM-034).
+ */
+function addStreetLife(o: {
+  minor: { osm: number; kind: string; width: number }[];
+  corridors: Map<string, Corridor>;
+  tiles: TileSet;
+  roads: Occupancy;
+  streets: Occupancy;
+  built: Occupancy;
+  distanceToShowcase: (e: number, n: number) => number;
+  prop: AddProp;
+}): void {
+  const { tiles, prop } = o;
+  const WIDTH = 1.5;
+  const HEIGHT = 0.14;
+  const open = (q: { x: number; z: number }) =>
+    o.roads.at(q.x, -q.z) === Infinity && o.built.at(q.x, -q.z) === Infinity;
+  const flush = (
+    line: { x: number; z: number }[],
+    kind: 'footway' | 'yard-wall',
+    width: number,
+    height: number,
+  ) => {
+    if (line.length > 1) {
+      const middle = line[Math.floor(line.length / 2)];
+      const { scenery, origin } = tiles.scenery(middle.x, middle.z);
+      (scenery.strips ??= []).push({
+        kind,
+        width,
+        height,
+        path: line.flatMap((q) => [r3(q.x - origin.x), 0, r3(q.z - origin.z)]),
+      });
+    }
+    line.length = 0;
+  };
+  for (const m of o.minor) {
+    if (m.kind === 'service') continue;
+    const c = o.corridors.get(`OSM-WAY-${m.osm}`)!;
+    for (const side of [-1, 1]) {
+      const edge = m.width / 2;
+      const walk: { x: number; z: number }[] = [];
+      const wall: { x: number; z: number }[] = [];
+      let last = 0;
+      for (let s = 3; s < c.curve.length - 3; s += 3) {
+        const q = beside(c, s, side * (edge + 0.25 + WIDTH / 2));
+        const near = o.distanceToShowcase(q.x, -q.z) < SHOWCASE.streets;
+        const outer = beside(c, s, side * (edge + WIDTH));
+        // Streets already count half a metre more than they are wide.
+        const crossing = o.streets.at(outer.x, -outer.z) !== Infinity;
+        if (!near || crossing || !open(q)) {
+          flush(walk, 'footway', WIDTH, HEIGHT);
+          flush(wall, 'yard-wall', 0.12, 1.9);
+          continue;
+        }
+        walk.push(q);
+        const yard = beside(c, s, side * (edge + WIDTH + 0.45));
+        const deeper = beside(c, s, side * (edge + WIDTH + 3));
+        const walled = hash(Math.floor(s / 27), m.osm % 1e4, side) < 0.55;
+        if (walled && open(yard) && open(deeper)) wall.push(yard);
+        else flush(wall, 'yard-wall', 0.12, 1.9);
+        if (s - last < 6) continue;
+        const h = hash(q.x, q.z, 11);
+        const away = q.heading + (side > 0 ? 0 : Math.PI);
+        const place = (kind: PropKind, spot: { x: number; z: number }, turn: number, variant = 0) =>
+          prop(kind, spot.x, -spot.z, HEIGHT, turn, 0.95 + hash(spot.x) * 0.1, variant);
+        if (h < 0.16) {
+          // Motorcycles stand side by side, across the kerb.
+          const count = 2 + Math.floor(hash(q.z, 3) * 4);
+          for (let k = 0; k < count && s + k * 0.75 < c.curve.length - 3; k++) {
+            const spot = beside(c, s + k * 0.75, side * (edge + 0.95));
+            place('motorcycle', spot, away - Math.PI / 2 + hash(spot.x, 4) * 0.25, Math.floor(hash(spot.z, 5) * 16)); // prettier-ignore
+          }
+          last = s + 3;
+        } else if (h < 0.23) {
+          place('stall', beside(c, s, side * (edge + 1.05)), away + Math.PI / 2);
+          last = s + 4;
+        } else if (h < 0.4) {
+          for (let k = 0; k < 3; k++) place('planter', beside(c, s + k * 0.7, side * (edge + WIDTH - 0.05)), h * 40 + k); // prettier-ignore
+          last = s;
+        } else if (h < 0.46) {
+          place('bin', beside(c, s, side * (edge + 0.55)), away);
+          last = s;
+        } else if (h < 0.475 && open(deeper)) {
+          prop('shrine', deeper.x, -deeper.z, 0, away - Math.PI / 2, 1, 0);
+          last = s + 6;
+        }
+      }
+      flush(walk, 'footway', WIDTH, HEIGHT);
+      flush(wall, 'yard-wall', 0.12, 1.9);
     }
   }
 }

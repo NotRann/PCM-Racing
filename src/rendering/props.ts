@@ -3,8 +3,6 @@ import {
   BufferGeometry,
   DoubleSide,
   Euler,
-  InstancedBufferAttribute,
-  InstancedMesh,
   LineBasicNodeMaterial,
   LineSegments,
   Matrix4,
@@ -15,6 +13,7 @@ import {
   Vector3,
   type Group,
   type Material,
+  type Scene,
 } from 'three/webgpu';
 import {
   attribute,
@@ -30,11 +29,13 @@ import {
 } from 'three/tsl';
 import { PROP_STRIDE, type PropKind, type Scenery } from '../world/worldFormat';
 import { createBoardTexture, sectorBoards } from './boards';
-import { BODIES, createBodyGeometry, createWheelGeometry } from './carBody';
-import { carMaterial, paintFor } from './carMaterial';
+import { carMaterial } from './carMaterial';
 import type { WorldUniforms } from './materials';
 import { box, merged, plane, post } from './shapes';
 import { createLeafTexture, randomSource } from './textures';
+import { FINE } from './skyLighting';
+import { PropField, type PropPart } from './propField';
+import { wholeVehicle, type VehicleModel } from './vehicleModels';
 
 const STEEL = [0.36, 0.37, 0.37] as const;
 const DARK = [0.05, 0.05, 0.052] as const;
@@ -46,9 +47,12 @@ const LAMP = [1, 0.74, 0.45] as const;
 type Instanced = Exclude<PropKind, 'gantry' | 'billboard' | 'sign' | 'footbridge'>;
 
 interface Template {
-  parts: { geometry: BufferGeometry; material: Material; shadow: boolean }[];
+  parts: PropPart[];
   /** Metres beyond which the kind is not drawn. */
   range: number;
+  /** Simpler shape beyond a distance. */
+  far?: { from: number; parts: PropPart[] };
+  fine?: boolean;
 }
 
 /** Shapes and materials of street furniture and trees, shared by all sectors. */
@@ -59,8 +63,15 @@ export class PropLibrary {
   private readonly cable = new LineBasicNodeMaterial({ color: 0x0c0c0c });
   private readonly owned: { dispose(): void }[] = [];
   readonly cars: MeshStandardNodeMaterial;
+  readonly field: PropField;
 
-  constructor(uniforms: WorldUniforms, signs: readonly (readonly string[])[]) {
+  constructor(
+    scene: Scene,
+    uniforms: WorldUniforms,
+    signs: readonly (readonly string[])[],
+    parked: { car: VehicleModel; motorcycle: VehicleModel },
+    detail: number,
+  ) {
     const night = uniforms.night as unknown as ReturnType<typeof float>;
     const wet = uniforms.wetness as unknown as ReturnType<typeof float>;
     const tint = attribute<'vec3'>('color', 'vec3');
@@ -94,20 +105,29 @@ export class PropLibrary {
     };
     const leaves = foliage('leaf');
     const fronds = foliage('frond');
-    this.cars = carMaterial(uniforms, true);
+    this.cars = carMaterial(uniforms, { parked: true });
     this.owned.push(picture, leaves, fronds, this.cars, this.solid, this.boards, this.cable);
 
+    const part = (geometry: BufferGeometry, material: Material = this.solid, shadow = true) => ({
+      geometry,
+      material,
+      shadow,
+    });
     const solid = (range: number, geometry: BufferGeometry, shadow = true): Template => ({
-      parts: [{ geometry, material: this.solid, shadow }],
+      parts: [part(geometry, this.solid, shadow)],
       range,
     });
     this.templates = {
       tree: {
         parts: [
           { geometry: trunk(0.17, 3.4), material: this.solid, shadow: true },
-          { geometry: crown(2.6, 5.1, 22, 3.0), material: leaves, shadow: true },
+          { geometry: crown(2.6, 5.1, 34, 2.6), material: leaves, shadow: true },
         ],
         range: 760,
+        far: {
+          from: 95,
+          parts: [part(post(0.17, 3.4, [0, 0, 0], [0.13, 0.1, 0.07], 0.1, 3)), part(crown(2.5, 5.1, 7, 4.3), leaves)], // prettier-ignore
+        },
       },
       bush: {
         parts: [{ geometry: crown(0.9, 0.7, 9, 1.3), material: leaves, shadow: false }],
@@ -119,53 +139,58 @@ export class PropLibrary {
           { geometry: palmCrown(), material: fronds, shadow: true },
         ],
         range: 700,
+        far: { from: 110, parts: [part(post(0.13, 7, [0, 0, 0], [0.13, 0.1, 0.07], 0.08, 3)), part(palmCrown(6), fronds)] }, // prettier-ignore
       },
-      lamp: solid(900, lamp()),
-      pole: solid(620, pole()),
+      lamp: {
+        ...solid(900, lamp()),
+        far: { from: 160, parts: [part(lamp(true), this.solid, false)] },
+      },
+      pole: {
+        ...solid(620, pole(), false),
+        far: {
+          from: 110,
+          parts: [part(post(0.16, 9, [0, 0, 0], CONCRETE, 0.12, 3), this.solid, false)],
+        },
+      },
       booth: solid(700, booth()),
-      cone: solid(250, merged([post(0.16, 0.66, [0, 0.03, 0], [0.8, 0.17, 0.02], 0.03), box([0.38, 0.03, 0.38], [0, 0.015, 0], DARK)])), // prettier-ignore
-      cushion: solid(500, cushion()),
-      tank: solid(560, tank()),
+      cone: solid(250, merged([post(0.16, 0.66, [0, 0.03, 0], [0.8, 0.17, 0.02], 0.03), box([0.38, 0.03, 0.38], [0, 0.015, 0], DARK)]), false), // prettier-ignore
+      cushion: solid(500, cushion(), false),
+      stall: solid(150, stall()),
+      shrine: solid(150, shrine()),
+      planter: solid(90, planter(), false),
+      bin: solid(
+        90,
+        merged([
+          post(0.24, 0.85, [0, 0, 0], [0.04, 0.2, 0.09], 0.29, 10),
+          post(0.3, 0.08, [0, 0.85, 0], [0.03, 0.15, 0.07], 0.26, 10),
+        ]),
+        false,
+      ),
+      tank: solid(560, tank(), false),
       car: {
-        parts: [{ geometry: parkedCar(), material: this.cars, shadow: false }],
-        range: 260,
+        parts: [part(wholeVehicle(parked.car, 1), this.cars, false)],
+        range: 300,
+        far: { from: 55, parts: [part(wholeVehicle(parked.car, 2), this.cars, false)] },
+      },
+      motorcycle: {
+        parts: [part(wholeVehicle(parked.motorcycle, 1), this.cars, false)],
+        range: 150,
+        far: { from: 40, parts: [part(wholeVehicle(parked.motorcycle, 2), this.cars, false)] },
       },
     };
+    for (const kind of ['bush', 'pole', 'cone', 'cushion', 'tank', 'motorcycle', 'stall', 'shrine', 'planter', 'bin'] as const) {
+      this.templates[kind].fine = true;
+    } // prettier-ignore
+    this.field = new PropField(scene, this.templates, detail);
   }
 
-  /** Adds a sector's furniture; the returned meshes are switched on and off by distance. */
+  /**
+   * Adds what a sector has only once: gantries, boards, cables. Everything that repeats goes to
+   * the prop field, which draws each kind once for the whole city.
+   */
   populate(s: Scenery, ground: number, root: Group): PropMeshes {
     const meshes: PropMeshes['meshes'] = [];
     const geometries: BufferGeometry[] = [];
-    const matrix = new Matrix4();
-    const turn = new Quaternion();
-    const up = new Vector3(0, 1, 0);
-    for (const kind of Object.keys(this.templates) as Instanced[]) {
-      const list = s.props[kind];
-      if (!list || list.length === 0) continue;
-      const { parts, range } = this.templates[kind];
-      const count = list.length / PROP_STRIDE;
-      for (const { geometry, material, shadow } of parts) {
-        let g = geometry;
-        if (kind === 'car') {
-          g = shareGeometry(geometry);
-          geometries.push(g);
-          addPaint(g, count, (i) => list[i * PROP_STRIDE + 5] / 16 + 0.03);
-        }
-        const mesh = new InstancedMesh(g, material, count);
-        for (let i = 0; i < count; i++) {
-          const [x, y, z, heading, size] = list.slice(i * PROP_STRIDE, i * PROP_STRIDE + 5);
-          turn.setFromAxisAngle(up, -heading);
-          matrix.compose(new Vector3(x, y, z), turn, new Vector3(size, size, size));
-          mesh.setMatrixAt(i, matrix);
-        }
-        mesh.computeBoundingSphere();
-        mesh.castShadow = shadow;
-        mesh.receiveShadow = true;
-        root.add(mesh);
-        meshes.push({ mesh, range });
-      }
-    }
     const fixed = fixtures(s, ground);
     if (fixed) {
       const mesh = new Mesh(fixed, this.solid);
@@ -175,12 +200,15 @@ export class PropLibrary {
     }
     const boards = sectorBoards(s);
     if (boards) {
-      root.add(new Mesh(boards, this.boards));
+      const mesh = new Mesh(boards, this.boards);
+      mesh.layers.set(FINE);
+      root.add(mesh);
       geometries.push(boards);
     }
     if (s.cables.length > 0) {
       const lines = cables(s.cables);
       const mesh = new LineSegments(lines, this.cable);
+      mesh.layers.set(FINE);
       root.add(mesh);
       meshes.push({ mesh, range: 420 });
       geometries.push(lines);
@@ -189,7 +217,10 @@ export class PropLibrary {
   }
 
   dispose(): void {
-    for (const t of Object.values(this.templates)) t.parts.forEach((p) => p.geometry.dispose());
+    this.field.dispose();
+    for (const t of Object.values(this.templates)) {
+      [...t.parts, ...(t.far?.parts ?? [])].forEach((p) => p.geometry.dispose());
+    }
     this.owned.forEach((o) => o.dispose());
   }
 }
@@ -197,36 +228,6 @@ export class PropLibrary {
 export interface PropMeshes {
   meshes: { mesh: Object3D; range: number }[];
   geometries: BufferGeometry[];
-}
-
-/** A geometry with its own instance data but the same vertex buffers. */
-export function shareGeometry(source: BufferGeometry): BufferGeometry {
-  const g = new BufferGeometry();
-  for (const [name, a] of Object.entries(source.attributes)) g.setAttribute(name, a);
-  if (source.index) g.setIndex(source.index);
-  g.boundingSphere = source.boundingSphere?.clone() ?? null;
-  return g;
-}
-
-export function addPaint(g: BufferGeometry, count: number, tint: (i: number) => number): void {
-  const paint = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) paint.set(paintFor(tint(i)).toArray(), i * 3);
-  g.setAttribute('paint', new InstancedBufferAttribute(paint, 3));
-  g.setAttribute('lower', new InstancedBufferAttribute(paint.slice(), 3));
-  g.setAttribute('lights', new InstancedBufferAttribute(new Float32Array(count * 3), 3));
-}
-
-function parkedCar(): BufferGeometry {
-  const b = BODIES.hatchback;
-  const parts = [createBodyGeometry(b, 8)];
-  for (const z of [b.front, b.rear]) {
-    for (const side of [-1, 1]) {
-      const w = createWheelGeometry(b.wheelRadius, 0.21, true);
-      w.translate(side * (b.width / 2 - 0.09), b.wheelRadius, z);
-      parts.push(w);
-    }
-  }
-  return merged(parts);
 }
 
 function trunk(radius: number, height: number): BufferGeometry {
@@ -269,22 +270,29 @@ function crown(radius: number, height: number, count: number, size: number): Buf
   return merged(parts);
 }
 
-function palmCrown(): BufferGeometry {
+function palmCrown(count = 13): BufferGeometry {
   const parts: BufferGeometry[] = [];
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < count; i++) {
     const m = new Matrix4()
-      .makeRotationY((i / 13) * Math.PI * 2 + (i % 2) * 0.2)
+      .makeRotationY((i / count) * Math.PI * 2 + (i % 2) * 0.2)
       .multiply(new Matrix4().makeTranslation(0, 7, 0))
       .multiply(new Matrix4().makeRotationX(0.75 + (i % 3) * 0.36))
       .multiply(new Matrix4().makeTranslation(0, 1.45, 0));
     const shade = 0.8 + (i % 3) * 0.12;
-    parts.push(plane(1.25, 2.9, m, [shade, shade, shade]));
+    parts.push(plane(count < 13 ? 2.1 : 1.25, 2.9, m, [shade, shade, shade]));
   }
   return merged(parts);
 }
 
 /** Ten metres high before scaling, arm towards +x. */
-function lamp(): BufferGeometry {
+function lamp(far = false): BufferGeometry {
+  if (far) {
+    return merged([
+      post(0.09, 9.4, [0, 0, 0], STEEL, 0.06, 3),
+      box([2.6, 0.07, 0.07], [1.2, 9.62, 0], STEEL, { rotation: new Euler(0, 0, 0.12) }),
+      box([0.7, 0.05, 0.26], [2.36, 9.72, 0], LAMP, { glow: 1 }),
+    ]);
+  }
   return merged([
     post(0.1, 9.4, [0, 0, 0], STEEL, 0.055, 8),
     box([2.3, 0.07, 0.07], [1.1, 9.62, 0], STEEL, { rotation: new Euler(0, 0, 0.12) }),
@@ -321,6 +329,62 @@ function booth(): BufferGeometry {
     box([0.34, 0.5, 0.12], [-0.1, 2.2, 2.0], DARK),
     box([0.2, 0.2, 0.03], [-0.1, 2.28, 2.075], [0.1, 0.9, 0.3], { glow: 0.5 }),
   ]); // prettier-ignore
+}
+
+/** Food cart under a parasol, with stools. */
+function stall(): BufferGeometry {
+  const wheel = (x: number) =>
+    box([0.05, 0.5, 0.5], [x, 0.27, 0.35], DARK, { rotation: new Euler(0.78, 0, 0) });
+  return merged([
+    box([1.5, 0.5, 0.75], [0, 0.72, 0], [0.42, 0.44, 0.45]),
+    box([1.6, 0.05, 0.85], [0, 0.99, 0], [0.55, 0.57, 0.58]),
+    box([1.4, 0.45, 0.35], [0, 1.24, 0.18], [0.16, 0.2, 0.21]),
+    post(0.16, 0.24, [-0.45, 1.02, -0.18], [0.5, 0.51, 0.52], 0.17, 10),
+    post(0.13, 0.2, [0.1, 1.02, -0.2], [0.42, 0.1, 0.06], 0.14, 10),
+    wheel(-0.7),
+    wheel(0.7),
+    post(0.022, 2.3, [0.55, 0, 0.5], STEEL, 0.022, 5),
+    post(1.45, 0.42, [0.55, 2.1, 0.5], [0.55, 0.07, 0.05], 0.04, 8),
+    ...[-1.1, 1.25].flatMap((x) => [
+      post(0.15, 0.42, [x, 0, -0.75], [0.5, 0.06, 0.05], 0.13, 7),
+      box([0.7, 0.03, 0.7], [x, 0.68, -1.35], [0.5, 0.5, 0.48]),
+      post(0.03, 0.68, [x, 0, -1.35], STEEL, 0.03, 5),
+    ]),
+  ]);
+}
+
+/** Small spirit house on its post, as stands in front of many buildings. */
+function shrine(): BufferGeometry {
+  const gold = [0.6, 0.36, 0.06] as const;
+  const roof = (y: number, w: number, tilt: number) => [
+    box([w * 0.62, 0.035, w * 1.05], [w * 0.24, y, 0], [0.42, 0.1, 0.04], { rotation: new Euler(0, 0, -tilt) }),
+    box([w * 0.62, 0.035, w * 1.05], [-w * 0.24, y, 0], [0.42, 0.1, 0.04], { rotation: new Euler(0, 0, tilt) }),
+  ]; // prettier-ignore
+  return merged([
+    box([1.3, 0.16, 1.3], [0, 0.08, 0], WHITE),
+    post(0.13, 1.15, [0, 0.16, 0], WHITE, 0.1, 8),
+    box([0.85, 0.07, 0.85], [0, 1.33, 0], gold),
+    box([0.42, 0.42, 0.42], [0, 1.58, 0.05], WHITE),
+    box([0.2, 0.26, 0.02], [0, 1.52, -0.17], DARK),
+    ...[-0.32, 0.32].flatMap((x) =>
+      [-0.32, 0.32].map((z) => post(0.022, 0.45, [x, 1.36, z], gold, 0.022, 5)),
+    ),
+    ...roof(1.95, 0.8, 0.95),
+    ...roof(2.18, 0.5, 1.05),
+    post(0.03, 0.42, [0, 2.28, 0], gold, 0.003, 5),
+    ...[-0.3, 0, 0.3].map((x) => post(0.03, 0.1, [x, 1.37, -0.36], [0.6, 0.3, 0.02], 0.04, 6)),
+  ]);
+}
+
+function planter(): BufferGeometry {
+  const leaf = (i: number) =>
+    box([0.05, 0.75, 0.24], [Math.sin(i) * 0.13, 0.78, Math.cos(i) * 0.13], [0.03, 0.1 + (i % 3) * 0.03, 0.02], {
+      rotation: new Euler(Math.cos(i) * 0.45, i, -Math.sin(i) * 0.45),
+    }); // prettier-ignore
+  return merged([
+    post(0.2, 0.42, [0, 0, 0], [0.32, 0.13, 0.07], 0.27, 10),
+    ...Array.from({ length: 9 }, (_, i) => leaf(i * 0.7)),
+  ]);
 }
 
 function cushion(): BufferGeometry {

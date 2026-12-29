@@ -28,6 +28,10 @@ export class Hud {
   private readonly gear = h('div', { class: 'hud-gear' }, 'D1');
   private readonly road = h('div', { class: 'hud-road' });
   private readonly message = h('div', { class: 'hud-message', role: 'status', hidden: true });
+  private readonly run = h('div', { class: 'hud-run', hidden: true });
+  private readonly runTime = h('strong', {}, '0:00.000');
+  private readonly runInfo = h('span', {}, '');
+  private readonly count = h('div', { class: 'hud-count', role: 'status', hidden: true });
   private readonly dial = document.createElementNS(SVG, 'svg');
   private readonly needle = svg('path', { class: 'dial-value' });
   private readonly blinkers = [h('span', {}, '◀'), h('span', {}, '▶')];
@@ -39,7 +43,8 @@ export class Hud {
     this.dial.setAttribute('aria-hidden', 'true');
     const cluster = h('div', { class: 'hud-cluster' }, this.dial, h('div', { class: 'hud-digits' }, this.speed, h('div', { class: 'hud-unit' }, 'km/h'), this.gear)); // prettier-ignore
     this.blinkers.forEach((b) => (b.className = 'hud-blinker'));
-    this.root.append(this.road, this.message, h('div', { class: 'hud-side' }, this.blinkers[0], cluster, this.blinkers[1])); // prettier-ignore
+    this.run.append(this.runTime, this.runInfo);
+    this.root.append(this.run, this.count, this.road, this.message, h('div', { class: 'hud-side' }, this.blinkers[0], cluster, this.blinkers[1])); // prettier-ignore
     parent.append(this.root);
   }
 
@@ -62,6 +67,16 @@ export class Hud {
 
   setVehicle(spec: VehicleSpec): void {
     this.drawDial(spec);
+  }
+
+  /** Clock of a timed run, or null outside one. `count` is shown large before the start. */
+  showRun(run: { time: string; info: string; count: string } | null): void {
+    this.run.hidden = run === null;
+    this.count.hidden = !run?.count;
+    if (!run) return;
+    this.runTime.textContent = run.time;
+    if (this.runInfo.textContent !== run.info) this.runInfo.textContent = run.info;
+    if (this.count.textContent !== run.count) this.count.textContent = run.count;
   }
 
   say(text: string, seconds = 4): void {
