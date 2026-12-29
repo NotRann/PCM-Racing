@@ -50,6 +50,9 @@ test('keyboard drives the car and switches cameras', async ({ page }) => {
 });
 
 test('streaming releases GPU memory: repeated trips do not accumulate', async ({ page }) => {
+  // Hundreds of sector loads at software-rendering speed: allow more time and draw fewer pixels.
+  test.slow();
+  await page.setViewportSize({ width: 160, height: 90 });
   const expectNoErrors = watchForErrors(page);
   await page.goto(URL);
   await waitForWorld(page);

@@ -28,8 +28,8 @@ export default defineConfig({
       name: 'webgpu',
       testMatch: /webgpu/,
       use: {
-        // The default headless shell has no WebGPU adapter; the full browser does.
-        channel: executablePath ? undefined : 'chromium',
+        // The default headless shell has no WebGPU adapter. CI runners come with full Chrome.
+        channel: executablePath ? undefined : process.env.CI ? 'chrome' : 'chromium',
         launchOptions: { args: softwareWebGpu, executablePath },
       },
     },
