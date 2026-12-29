@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0031",
+  "type": "video",
+  "title": "สนามบินดอนเมือง - เมกาบางนา [ Driving Expressway through Bangkok Downtown]",
+  "source": "YouTube",
+  "url": "https://www.youtube.com/watch?v=kFwUoqLOuhI",
+  "creator": "THman Drive",
+  "published": "2026-11-20",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.5495,
+    "lat": 13.7667,
+    "heading": null
+  },
+  "accuracy": "Road order and signs only; no positions",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "THman Drive",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; watched online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Seen as still moments between 15:00 and 34:00, not watched in full. The recording date is not stated. Same uploader as REF-BKK-DDM-0012 and -0013, so these are separate drives but not separate observers."
+}

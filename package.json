@@ -26,6 +26,8 @@
     "buildings:build": "tsx scripts/build-buildings.ts",
     "traffic:report": "tsx scripts/traffic-report.ts",
     "traffic:validate": "tsx scripts/validate-traffic.ts",
+    "audit:report": "tsx scripts/audit-report.ts",
+    "audit:validate": "tsx scripts/validate-audit.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -34,7 +36,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run traffic:validate"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run traffic:validate && npm run audit:validate"
   },
   "dependencies": {
     "three": "0.188.0"

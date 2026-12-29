@@ -52,7 +52,8 @@ Documents only; no features.
 
 ## v0.5 Bangkok prototype
 
-- Research so far: boundary, connections, videos, heights, pictures, [buildings](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md) and [Thai road standards](BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md) (work packages 1 to 9; package 5 was skipped). None of it is confirmed yet, and no part may be modelled as verified.
+- Research so far (work packages 1 to 10): the map extract and the [final audit](BANGKOK_PROTOTYPE_01_FINAL_RESEARCH_AUDIT.md) are complete. Boundary, connections, videos, heights, pictures, [buildings](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md) and [Thai road standards](BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md) are partly complete. Official data was closed without data.
+- **Result of the audit: research required before reconstruction.** Next is the evidence for a first slice at Makkasan, in the [next phase plan](BANGKOK_PROTOTYPE_01_NEXT_PHASE_PLAN.md).
 - Verified Din Daeng–Makkasan reconstruction. The gate is in [BANGKOK_PROTOTYPE_01.md](BANGKOK_PROTOTYPE_01.md).
 
 ## v0.6 Living roads

@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0032",
+  "type": "video",
+  "title": "ทางด่วนงามวงศ์วาน-บางนา ทางพิเศษศรีรัช และ เฉลิมมหานคร",
+  "source": "YouTube",
+  "url": "https://www.youtube.com/watch?v=qr0BHqSZsYY",
+  "creator": "ธัญพิสิษฐ์ เกมเมอร์ (ThanyapisitGaming)",
+  "published": "2025-12-24",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.5477,
+    "lat": 13.7567,
+    "heading": null
+  },
+  "accuracy": "Road order and signs only; no positions",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "ธัญพิสิษฐ์ เกมเมอร์ (ThanyapisitGaming)",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; watched online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Seen as still moments between 8:00 and 18:00, not watched in full. The uploader calls it an edited clip and gives times for each road. Dark and soft picture. Same uploader as REF-BKK-DDM-0008."
+}
