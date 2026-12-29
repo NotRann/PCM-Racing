@@ -1,5 +1,6 @@
 {
   "title": "Height profiles: published, adjusted, and the estimate of package 6 beside them",
+  "projectUse": "EXCLUDED FROM PROJECT USE",
   "schema": 1,
   "checked": "2026-12-29",
   "generatedBy": "npm run reconciliation:build",

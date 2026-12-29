@@ -1,4 +1,5 @@
 import type { AuditData } from './audit';
+import { EXCLUDED_MARK } from './exclusion';
 import type { Inputs, Reconciled } from './reconciliation';
 import { TARGETS } from './vertical';
 
@@ -80,7 +81,9 @@ export function renderStack(input: Inputs, r: Reconciled): string {
     }
     for (const g of groups)
       out += unknown((g[0] + g[g.length - 1]) / 2, 0, floor(g[0]) - 0.6, 'Chaturathit Road', bottom + 38); // prettier-ignore
-    const rail = r.rails.crossings.find((c) => c.road === road && c.upper === 'railway');
+    const rail = input.published.rails.find(
+      (c, i) => c.road === road && input.rails[i].railLayer === '4',
+    );
     if (rail && rail.roadAt! <= to)
       out += unknown(rail.roadAt!, floor(rail.roadAt!) + 0.6, 21.5, 'Airport Rail Link', top - 4);
     // Crossing road surfaces, labels spread so that they do not touch.
@@ -124,6 +127,7 @@ export function renderStack(input: Inputs, r: Reconciled): string {
 ${text(left, 44, 'Makkasan: road surfaces and what crosses them', 27, BOLD)}
 ${text(left, 72, 'Metres above an unnamed zero, against metres along the road. The whole stack may sit higher or lower: datum and accuracy are unknown, so no error band can be drawn for the published values.', 14)}
 ${text(left, 94, 'Numbers are distances between road surfaces. They are not clearances. The estimate counts from the street, so the two scales may differ by the street level.', 14)}
+${text(1470, 44, EXCLUDED_MARK, 20, `${BOLD} fill="#c8321f" text-anchor="end"`)}
 ${key}
 ${out}
 ${text(left, height - 18, 'Heights: Expressway Authority of Thailand, Ministry of Transport (data as of December 2022), rights unconfirmed. Not a survey.', 13, `fill="${SOFT}"`)}
@@ -261,7 +265,7 @@ export function renderGeometryMap(
   y += 44;
   para('Open stretches', r.positions.flatMap((p) => p.unresolved.map((u) => `${n4(p.road)}, ${u.from} to ${u.to} m: ${/no published/.test(u.why) ? 'no published line' : /beyond/.test(u.why) ? 'published line ends' : u.why.replace('The two lines lie ', '').replace(' apart', '')}`))); // prettier-ignore
   para('Published lines', ['They are not drawn: the right to show them is', 'unconfirmed.']);
-  return mapFrame(lines, ring, 'Which line to build from, and where none can be defended', `The 12 roads of the Makkasan slice, checked ${input.lanes.checked}. Agreement of two sources, not accuracy.`, inside, labels(lines), side, 'Roads © OpenStreetMap contributors, ODbL 1.0. Compared with: Expressway Authority of Thailand, Ministry of Transport (data as of December 2022). Not a survey.'); // prettier-ignore
+  return mapFrame(lines, ring, `${EXCLUDED_MARK}: which line to build from, as of package 10.3`, `The 12 roads of the Makkasan slice, checked ${input.lanes.checked}. Agreement of two sources, not accuracy.`, inside, labels(lines), side, 'Roads © OpenStreetMap contributors, ODbL 1.0. Compared with: Expressway Authority of Thailand, Ministry of Transport (data as of December 2022). Not a survey.'); // prettier-ignore
 }
 
 /** Light to dark: more lanes, darker. */
@@ -298,6 +302,6 @@ export function renderLaneMap(input: Inputs, lines: AuditData['lines'], ring: P[
   side += `<path d="M${tx} ${y}h34" stroke="${LANES[3]}" stroke-width="7"/><path d="M${tx} ${y}h34" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 5"/>${text(tx + 46, y + 5, 'Count is an estimate', 13.5)}`;
   side += `<path d="M${tx + 230} ${y}h34" stroke="${RED}" stroke-width="7"/>${text(tx + 276, y + 5, 'Not counted', 13.5)}`;
   y += 40;
-  ['Only lanes that run through are drawn. Joining and leaving', 'lanes come on top. Shoulders and hatching are not lanes.', 'Counted from still moments of video, read once.'].forEach((l, i) => (side += text(tx, y + i * 19, l, 13.5))); // prettier-ignore
+  ['Only lanes that run through are drawn. Joining and leaving', 'lanes come on top. Shoulders and hatching are not lanes.', 'Counted from still moments of video by one reader.'].forEach((l, i) => (side += text(tx, y + i * 19, l, 13.5))); // prettier-ignore
   return mapFrame(lines, ring, 'Lanes on the 12 roads', `Checked ${input.lanes.checked}. Distances run along each road in the direction of travel.`, inside, labels(lines), side, 'Roads © OpenStreetMap contributors, ODbL 1.0. Counts: videos named in the lane report. Not a survey.'); // prettier-ignore
 }

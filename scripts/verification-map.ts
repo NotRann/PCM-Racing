@@ -1,3 +1,4 @@
+import { EXCLUDED_MARK } from './exclusion';
 import type { AuditData } from './audit';
 import type { VerificationData } from './verification';
 
@@ -141,7 +142,7 @@ export function renderPositionMap(
   const len = 500 * SCALE;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="Arial, Helvetica, sans-serif" fill="#222">
 <rect width="${width}" height="${height}" fill="#f7f7f5"/>
-${text(50, 46, 'Bangkok Prototype 01: how well two sources agree on road positions', 27, BOLD)}
+${text(50, 46, `${EXCLUDED_MARK}: how well two sources agree on road positions`, 27, BOLD)}
 ${text(50, 74, `Checked ${comparison.compared}. Colours show agreement, not accuracy.`, 15)}
 <clipPath id="in"><path d="${outline}"/></clipPath>
 <path d="${outline}" fill="#fff"/>

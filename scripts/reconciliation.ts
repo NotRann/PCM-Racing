@@ -1,4 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { EXCLUDED_MARK } from './exclusion';
+import { GATES, independentRecords, type GateId } from './independent';
 import { r2 } from './position';
 import {
   CAUSES,
@@ -19,21 +21,13 @@ import {
   type PublishedZ,
 } from './vertical';
 
-/** Work package 10.3: joins heights, positions, lanes and rights into one record for each road. */
+/**
+ * Work packages 10.3 and 10.4. The part on published heights and positions repeats the history of
+ * 10.3 and is excluded from use; the current records come from independent.ts.
+ */
 export const RIGHTS = ['CONFIRMED', 'UNCONFIRMED', 'NOT ALLOWED'];
 export const RESULTS = ['PASS', 'CONDITIONAL PASS', 'FAIL'];
-export const GATES = {
-  G1: 'Horizontal geometry',
-  G2: 'Direction and lane layout',
-  G3: 'Road connections',
-  G4: 'Vertical reference',
-  G5: 'Vertical profile',
-  G6: 'Structure relationships',
-  G7: 'Vehicle clearance',
-  G8: 'Source rights',
-  G9: 'Data validation',
-} as const;
-export type GateId = keyof typeof GATES;
+export { GATES };
 export const STRATEGIES = [
   'RETAIN OSM',
   'ADOPT ALTERNATIVE, SUBJECT TO RIGHTS',
@@ -45,7 +39,6 @@ const LEVELS = ['VERIFIED', 'HIGH CONFIDENCE', 'ESTIMATED', 'UNKNOWN'];
 const CHECKED = '2026-12-29';
 const EXAT = 'REF-BKK-DDM-0033';
 const OSM = 'REF-BKK-DDM-0003';
-const DRT = 'REF-BKK-DDM-0035';
 const short = (id: string) => id.slice(-4);
 
 export interface LaneObservation {
@@ -162,11 +155,12 @@ interface Turn {
 export interface Inputs {
   published: PublishedZ;
   estimate: EstimatedRoad[];
-  relationships: { id: string; upper: string; lower: string; upperLayer: number | null; lowerLayer: number | null }[]; // prettier-ignore
+  relationships: { id: string; kind: string; upper: string; lower: string; upperLayer: number | null; lowerLayer: number | null }[]; // prettier-ignore
   rails: { rail: string; name: string | null; railLayer: string | null; road: string }[];
   datum: DatumFile;
   sources: { ownerApproval: { status: string; question: string; recommendation: string; untilThen: string }; sources: GeometrySource[] }; // prettier-ignore
   lanes: LaneFile;
+  secondReader: { status: string; readings: unknown[] };
   oldObservations: LaneObservation[];
   uncertainty: Uncertainty;
   positions: { road: string; classification: string; uncertaintyMetres: number | null }[];
@@ -201,6 +195,10 @@ export function loadInputs(root: URL): Inputs {
     datum: readJson(root, `${el}VERTICAL-DATUM.json`),
     sources: readJson(root, `${vf}GEOMETRY-SOURCE-DECISIONS.json`),
     lanes: readJson(root, `${vf}LANE-SEGMENTS.json`),
+    secondReader: readJson<{ review: Inputs['secondReader'] }>(
+      root,
+      `${vf}SECOND-READER-PACKET.json`,
+    ).review,
     oldObservations: readJson<{ observations: LaneObservation[] }>(
       root,
       `${vf}LANE-OBSERVATIONS.json`,
@@ -372,101 +370,6 @@ export function reconcile(input: Inputs) {
       };
     });
 
-  // Railways.
-  const unknown = (needed: string) => ({ value: null, status: 'UNKNOWN', needed });
-  const rails = published.rails
-    .map((r, i) => ({ r, info: input.rails[i] }))
-    .filter(({ r }) => TARGETS.includes(r.road))
-    .map(({ r, info }) => {
-      const kind = info.railLayer === '4' ? 'ARL' : info.railLayer === '-2' ? 'ORANGE' : 'GROUND';
-      const s = surface(r);
-      const above = kind === 'ARL';
-      const [upper, lower] = above ? ['railway', 'expressway'] : ['expressway', 'railway'];
-      return {
-        rail: r.rail,
-        line: { ARL: 'Airport Rail Link', ORANGE: 'MRT Orange Line, under construction', GROUND: /Mae Nam/.test(info.name ?? '') ? 'Mae Nam Line' : 'Eastern Line' }[kind], // prettier-ignore
-        road: r.road,
-        roadAt: r.roadAt,
-        upper,
-        lower,
-        orderConfidence: kind === 'ARL' ? 'HIGH CONFIDENCE' : 'ESTIMATED',
-        orderBasis: {
-          ARL: 'Map layer 4 above layer 2; videos of 2025 and 2026 pass under a viaduct with overhead-wire masts here',
-          ORANGE: 'Map layer -2, a tunnel under construction. Nothing seen',
-          GROUND:
-            'The map gives the track no layer and the road layer 2 on a viaduct. The ministry lists level crossings of the Eastern Line on both sides of the expressway, so the tracks here run at ground level nearby',
-        }[kind],
-        references: { ARL: [OSM, 'REF-BKK-DDM-0031', 'REF-BKK-DDM-0032'], ORANGE: [OSM], GROUND: [OSM, 'REF-BKK-DDM-0039'] }[kind], // prettier-ignore
-        quantities: {
-          trackElevation: unknown('Railway drawing or survey'),
-          topOfRail: unknown('Railway drawing or survey'),
-          railwayDeckElevation: above
-            ? unknown('Viaduct drawing of the State Railway, or a survey')
-            : { value: null, status: 'NOT APPLICABLE', needed: 'The track does not stand on a bridge here' }, // prettier-ignore
-          bottomOfRailwayStructure: above
-            ? unknown('Viaduct drawing, or a laser distance from the road')
-            : { value: null, status: 'NOT APPLICABLE', needed: 'Nothing of the railway stands above the road' }, // prettier-ignore
-          expresswaySurface: s
-            ? {
-                value: s.adjustedZ,
-                status: 'PUBLISHED Z, DATUM UNKNOWN',
-                needed: 'Zero level of the layer',
-                reference: EXAT,
-              }
-            : unknown('Published height'),
-          expresswayUnderside: unknown('Section drawing of the expressway deck'),
-          vehicleClearance: above
-            ? unknown('Clear height from the road to the viaduct: a height sign, a drawing or a survey')
-            : { value: null, status: 'NOT APPLICABLE', needed: 'Cars pass above the railway, so no clearance for cars is involved' }, // prettier-ignore
-          railwayClearance: above
-            ? { value: null, status: 'NOT APPLICABLE', needed: 'Nothing passes over the railway here' } // prettier-ignore
-            : unknown('Distance from the top of rail to the underside of the deck'),
-        },
-        electrical: 'Not assessed. Wires seen in a picture say nothing about distances',
-      };
-    });
-  const railRules = [
-    {
-      rule: 'Top of rail to the lowest part of a structure above, no overhead wires',
-      metres: 6,
-      reference: DRT,
-    },
-    { rule: 'The same, with overhead wires', metres: 7.25, reference: DRT },
-  ];
-
-  const clearances = {
-    crossings: [
-      ...crossings.map((c) => ({
-        kind: 'expressway over expressway',
-        record: c.relationship,
-        upper: c.upper.road,
-        lower: c.lower.road,
-        surfaceDifference: c.surfaceDifference,
-        deckThickness: null,
-        clearance: null,
-        status: 'UNKNOWN',
-      })),
-      ...rails
-        .filter((r) => r.upper === 'railway')
-        .map((r) => ({
-          kind: 'railway over expressway',
-          record: r.rail,
-          upper: r.line,
-          lower: r.road,
-          surfaceDifference: null,
-          deckThickness: null,
-          clearance: null,
-          status: 'UNKNOWN',
-        })),
-    ],
-    rules: [
-      { rule: 'Department of Highways, toll motorways: preferred clear height', metres: 5.25, reference: 'REF-BKK-DDM-0021' }, // prettier-ignore
-      { rule: 'Department of Highways, toll motorways: smallest clear height', metres: 5, reference: 'REF-BKK-DDM-0021' }, // prettier-ignore
-      ...railRules,
-    ],
-    pictures: input.pictures.map((p) => p.id),
-  };
-
   // Positions.
   const position = new Map(input.positions.map((p) => [p.road, p]));
   const spread = new Map(input.uncertainty.roads.map((u) => [u.road, u]));
@@ -513,96 +416,11 @@ export function reconcile(input: Inputs) {
     };
   });
 
-  // Integrated records and gates.
-  const crossingsOf = (road: string) =>
-    crossings.filter((c) => c.upper.road === road || c.lower.road === road);
-  const integrated = TARGETS.map((road) => {
-    const p = positions.find((x) => x.road === road)!;
-    const v = reconciledRoads.find((x) => x.road === road)!;
-    const l = input.lanes.roads.find((x) => x.road === road)!;
-    const segments = input.lanes.segments.filter((s) => s.road === road);
-    const turns = input.turns.filter((t) => t.from === road || t.to === road);
-    const confirmed = turns.filter((t) => t.status === 'CONFIRMED');
-    const open = turns.filter((t) => t.status !== 'CONFIRMED');
-    // A turn is meant to be driven when both its roads are in the first version.
-    const playable = turns.filter((t) => input.drivable.has(t.from) && input.drivable.has(t.to));
-    const mine = crossingsOf(road);
-    const rail = rails.filter((r) => r.road === road);
-    const overStreets = published.crossings.filter(
-      (c) => c.upper.road === road && !c.lower.line,
-    ).length;
-    const gate = (id: GateId, result: string, why: string) => ({ gate: id, result, why });
-    const unknownLanes = segments.filter((s) => s.confidence === 'UNKNOWN');
-    const roughLanes = segments.filter((s) => s.confidence === 'ESTIMATED');
-    const names = (s: LaneSegment[]) => s.map((x) => `${x.from} to ${x.to} m`).join(', ');
-    // The last points of a ramp may lack a height: the road it joins has one there.
-    const wide = v.gaps.filter(([a, b]) => b - a >= 20);
-    const hasGaps = wide.length > 0;
-    const disagreements = mine.filter((c) => !c.orderAgrees);
-    const under = [
-      ...mine.filter((c) => c.lower.road === road).map((c) => short(c.upper.road)),
-      ...rail.filter((r) => r.upper === 'railway').map((r) => r.line),
-    ];
-    const above = [
-      ...mine.filter((c) => c.upper.road === road).map((c) => short(c.lower.road)),
-      ...rail.filter((r) => r.lower === 'railway').map((r) => r.line),
-      ...(overStreets
-        ? [`other roads at ${overStreets} ${overStreets === 1 ? 'place' : 'places'}`]
-        : []),
-    ];
-    const gates = [
-      p.strategy === 'RETAIN OSM'
-        ? gate('G1', 'CONDITIONAL PASS', `Line kept from the map, about ${p.uncertaintyMetres} m on the compared part. No source of known accuracy confirms it`) // prettier-ignore
-        : gate('G1', 'FAIL', `${p.strategyReason}`),
-      unknownLanes.length
-        ? gate('G2', 'FAIL', `Direction known. No lane count on ${names(unknownLanes)}`)
-        : roughLanes.length
-          ? gate('G2', 'CONDITIONAL PASS', `Direction known. Lane count only estimated on ${names(roughLanes)}`) // prettier-ignore
-          : gate('G2', 'PASS', 'Direction and every stretch supported by recent video, read once'),
-      playable.every((t) => t.status === 'CONFIRMED') && playable.length > 0
-        ? gate('G3', 'PASS', `${playable.length} turns between the 12 roads, all confirmed. ${open.length ? `${open.length} other turns stay closed` : 'No other turn is open'}`) // prettier-ignore
-        : gate('G3', 'FAIL', 'A turn between drivable roads is not confirmed'),
-      gate('G4', 'FAIL', 'The zero level and the meaning of the published heights are unknown, and the Package 6 estimate is contradicted. No other method has been defended'), // prettier-ignore
-      hasGaps
-        ? gate('G5', 'FAIL', `Repeatable, but there is no published height on ${wide.map(([a, b]) => `${a} to ${b} m`).join(', ')}`) // prettier-ignore
-        : gate('G5', 'CONDITIONAL PASS', `Repeatable${v.gaps.length ? ', with a gap of one or two points at one end' : ' and without gaps'}; steepest part ${v.steepestAdjustedPercent} %. Conditional on G4`), // prettier-ignore
-      disagreements.length
-        ? gate('G6', 'FAIL', `Order disputed at ${disagreements.length} crossings`)
-        : gate('G6', 'CONDITIONAL PASS', `${mine.length ? `Map and published heights agree on the order at ${mine.length} crossings` : 'It crosses no other expressway road'}. The order over streets and ground railways comes from the map alone`), // prettier-ignore
-      gate('G7', 'FAIL', under.length ? `Blocked: no clear height is known below ${[...new Set(under)].join(', ')}` : 'Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown'), // prettier-ignore
-      gate('G8', 'FAIL', `The line may be used under ODbL. The heights may not: rights to ${EXAT} are UNCONFIRMED`), // prettier-ignore
-      gate('G9', 'PASS', 'Records pass every structural and cross-reference check'),
-    ];
-    return {
-      road,
-      geometry: { source: OSM, strategy: p.strategy, alternative: EXAT },
-      positionUncertaintyMetres: p.uncertaintyMetres,
-      positionConfidence: p.classification,
-      direction: l.direction,
-      lanes: { summary: l.summary, confidence: l.confidence, segments: segments.map((s) => s.id) },
-      confirmedTurns: confirmed.map((t) => t.id),
-      unconfirmedTurns: open.map((t) => t.id),
-      verticalDatum: input.datum.datumStatus,
-      zStatus: input.datum.zStatus,
-      roadSurface: { ...v.adjusted, unit: 'm', zero: 'unnamed', confidence: 'ESTIMATED' },
-      profile: 'references/elevation/BKK-DDM-RECONCILED-PROFILES.json',
-      heightUncertaintyMetres: null,
-      railways: rail.map((r) => ({ rail: r.rail, line: r.line, order: `${r.upper} above` })),
-      structures: { passesUnder: [...new Set(under)], passesOver: [...new Set(above)] },
-      clearance: 'UNKNOWN',
-      rights: { geometry: 'ODbL 1.0, CONFIRMED', heights: 'UNCONFIRMED' },
-      gates,
-      overall: gates.some((g) => g.result === 'FAIL')
-        ? 'FAIL'
-        : gates.some((g) => g.result !== 'PASS')
-          ? 'CONDITIONAL PASS'
-          : 'PASS',
-    };
-  });
+  // Current records: no published height or line takes part.
+  const current = independentRecords(input);
   const count = (list: Discontinuity[], cause: string) =>
     list.filter((d) => d.cause === cause).length;
   const used = discontinuities.filter((d) => d.roads.length);
-  const conflicts = buildConflicts(reconciledRoads, positions, input);
   return {
     discontinuities: {
       rule: `Two neighbouring points of one line count as a discontinuity when they differ by at least ${MIN_STEP} m and by more than ${MAX_GRADE * 100} % of their distance`,
@@ -620,33 +438,11 @@ export function reconcile(input: Inputs) {
     },
     profiles,
     vertical: { roads: reconciledRoads, crossings, chaturathit },
-    rails: { rules: railRules, crossings: rails },
-    clearances,
     positions,
-    integrated: { conflicts, roads: integrated },
+    ...current,
   };
 }
 export type Reconciled = ReturnType<typeof reconcile>;
-
-function buildConflicts(
-  vertical: { road: string; conflictWithPackage6: string }[],
-  positions: { road: string; classification: string }[],
-  input: Inputs,
-) {
-  const low = positions.filter((p) => p.classification !== 'HIGH CONFIDENCE').map((p) => p.road);
-  const c = (n: number, topic: string, roads: string[], a: string, b: string, evidence: string, decision: string) => ({ id: `CFL-BKK-DDM-${String(n).padStart(3, '0')}`, topic, roads, sideA: a, sideB: b, evidence, decision }); // prettier-ignore
-  return [
-    c(1, 'OSM and EXAT lines', low, 'Map line', 'Published line', 'references/verification/BKK-DDM-GEOMETRY-UNCERTAINTY.json', 'Not resolved. Neither has a known accuracy. The map stays as the working line and the stretches are named'), // prettier-ignore
-    c(2, 'Height estimate and published heights', TARGETS, 'Package 6: Si Rat and the ramps at 6.5 to 16 m above the street', 'Published: the same roads at 8.2 to 20.5 m', vertical.map((v) => `${short(v.road)}: ${v.conflictWithPackage6}`).join('. '), 'Not resolved. Both are kept. The estimate must not be built from'), // prettier-ignore
-    c(3, 'Largest height difference of package 10.2', ['LOC-BKK-DDM-0005'], 'Committed: 11.73 m', 'Now: the difference came from an end point that carries the height of ramp 0014', 'references/elevation/BKK-DDM-Z-DISCONTINUITIES.json', 'Corrected here. The old value stays in the old file, marked as false in the reports'), // prettier-ignore
-    c(4, 'Lanes of 0006 between its fork and joint', ['LOC-BKK-DDM-0006'], 'Map tag: 5', 'Video of November 2026: 3', 'LNO-BKK-DDM-078 to 080', 'Use 3. The tag was probably left from the stretch before the fork. The map record is not changed'), // prettier-ignore
-    c(5, 'Lanes of 0022', ['LOC-BKK-DDM-0022'], 'Map tag: 2 to the end', 'Video of May 2026: 3 before the joint', 'LNO-BKK-DDM-049 and 090 to 092', 'Both are right on their own stretch. The third lane starts between about 300 and 440 m'), // prettier-ignore
-    c(6, 'Start of ramp 0022', ['LOC-BKK-DDM-0022'], 'Map: leaves 0006 about 90 m earlier', 'Published: later', 'No published line on the first 85 m', 'Not resolved. The point where a road splits is a drawing choice in both sources'), // prettier-ignore
-    c(7, 'Chaturathit Road under the expressway', ['LOC-BKK-DDM-0001', 'LOC-BKK-DDM-0002', 'LOC-BKK-DDM-0021'], 'Package 6: this road at about 3 m, decks above it at about 10 m', 'Published: decks above it at 8.3 to 9.0 m', 'references/elevation/BKK-DDM-VERTICAL-RECONCILIATION.json', 'Not resolved. Taken together they leave about 5.4 m between the two road surfaces, before the deck is taken off. That is under any clear height for trucks once a deck is counted, so one of the two is wrong. The height of the road below stays UNKNOWN'), // prettier-ignore
-    c(8, 'Turns and drawn ends', input.turns.length ? ['LOC-BKK-DDM-0018', 'LOC-BKK-DDM-0019', 'LOC-BKK-DDM-0021', 'LOC-BKK-DDM-0022'] : [], 'Confirmed turns say the roads join', 'The published lines stop 10 to 90 m short of the map joints', 'Unmatched ends in the uncertainty file', 'The turns stay confirmed. Only the drawn place of the joint is uncertain'), // prettier-ignore
-    c(9, 'Licence of the published layer', ['LOC-BKK-DDM-0001'], 'Our record said that commercial use is allowed', 'Nothing published says so', 'REF-BKK-DDM-0033', 'Corrected to UNCONFIRMED for commercial use, derivatives and redistribution'), // prettier-ignore
-  ];
-}
 
 /** Returns every problem found; an empty list means the records keep the rules. */
 export function reconciliationProblems(input: Inputs, result: Reconciled): string[] {
@@ -698,8 +494,7 @@ export function reconciliationProblems(input: Inputs, result: Reconciled): strin
   for (const r of result.rails.crossings)
     for (const [k, q] of Object.entries(r.quantities)) {
       if (!q.needed) out.push(`${r.rail} over ${r.road}: ${k} names no missing evidence`);
-      if (q.value !== null && k !== 'expresswaySurface')
-        out.push(`${r.rail} over ${r.road}: ${k} without a source`);
+      if (q.value !== null) out.push(`${r.rail} over ${r.road}: ${k} without a source`);
     }
   const { heightAboveGround: h, missing } = result.vertical.chaturathit;
   if (h.value !== null || !missing.length) out.push('Chaturathit Road: height without a source');
@@ -772,6 +567,11 @@ export function reconciliationProblems(input: Inputs, result: Reconciled): strin
       out.push(`${road}: lane level differs from its weakest segment`);
   }
 
+  // The second reading is done by another person, or it is not done.
+  const { status, readings } = input.secondReader;
+  if (status !== 'PENDING' || readings.length)
+    out.push('second reading: only a separate person may complete it, with a decision record');
+
   // Positions and gates.
   for (const p of result.positions) {
     if (p.classification === 'VERIFIED') out.push(`${p.road}: agreement does not make a position VERIFIED`); // prettier-ignore
@@ -790,10 +590,15 @@ export function reconciliationProblems(input: Inputs, result: Reconciled): strin
     const result_ = (id: GateId) => r.gates.find((g) => g.gate === id)!.result;
     if (d.datumStatus === DATUM_UNKNOWN && result_('G4') === 'PASS')
       out.push(`${r.road}: G4 cannot pass while the datum is unknown`);
-    if (r.clearance === 'UNKNOWN' && result_('G7') !== 'FAIL')
+    if (r.vehicleClearance.value === null && result_('G7') !== 'FAIL')
       out.push(`${r.road}: G7 cannot pass without a clearance`);
-    if (r.rights.heights === 'UNCONFIRMED' && result_('G8') === 'PASS')
-      out.push(`${r.road}: G8 cannot pass with unconfirmed rights`);
+    if (r.verticalProfile.value === null && result_('G5') !== 'FAIL')
+      out.push(`${r.road}: G5 cannot pass without a profile`);
+    if (r.horizontalPosition.uncertaintyMetres === null && result_('G1') !== 'FAIL')
+      out.push(`${r.road}: G1 cannot pass with an unknown error`);
+    if (input.secondReader.status !== 'COMPLETED' && result_('G2') === 'PASS')
+      out.push(`${r.road}: G2 cannot pass before the second reading`);
+    if (r.mayBeBuilt || r.mayBeDriven) out.push(`${r.road}: opened by a research package`);
     if (r.gates.some((g) => g.result === 'FAIL') && r.overall !== 'FAIL')
       out.push(`${r.road}: overall result hides a failed gate`);
     if (!input.drivable.has(r.road))
@@ -813,8 +618,15 @@ const file = (head: object, lists: Record<string, unknown[]>) =>
 
 /** The generated data files, by path from the project root. */
 export function renderData(input: Inputs, r: Reconciled): Map<string, string> {
+  const now = (title: string) => ({
+    title,
+    schema: 1,
+    checked: CHECKED,
+    generatedBy: 'npm run reconciliation:build',
+  });
   const head = (title: string) => ({
     title,
+    projectUse: EXCLUDED_MARK,
     schema: 1,
     checked: CHECKED,
     generatedBy: 'npm run reconciliation:build',
@@ -833,9 +645,9 @@ export function renderData(input: Inputs, r: Reconciled): Map<string, string> {
     [`${el}Z-DISCONTINUITIES.json`, file({ ...head('Steps in the published heights'), ...rest }, { discontinuities: records })], // prettier-ignore
     [`${el}RECONCILED-PROFILES.json`, file({ ...head('Height profiles: published, adjusted, and the estimate of package 6 beside them'), columns: ['metres along the road', 'published line', 'metres along that line', 'raw Z', 'adjusted Z', 'method', 'package 6 estimate above the street', 'its low', 'its high'], warning: 'Raw and adjusted Z are road surface levels above an unnamed zero. The estimate is a height above a street taken as flat. They stand side by side for comparison and must not be mixed' }, { roads: short_ })], // prettier-ignore
     [`${el}VERTICAL-RECONCILIATION.json`, file({ ...head('Vertical records of the 12 roads and their crossings'), chaturathitRoad: r.vertical.chaturathit }, { roads: r.vertical.roads, crossings: r.vertical.crossings })], // prettier-ignore
-    [`${el}RAIL-CROSSINGS.json`, file({ ...head('Where railways cross the 12 roads'), rules: r.rails.rules, warning: 'A rule for new structures is not a measurement of an old one' }, { crossings: r.rails.crossings })], // prettier-ignore
-    [`${el}CLEARANCES.json`, file({ ...head('Clearances: what is known, crossing by crossing'), warning: 'The difference between two road surfaces is not a clearance. No clearance is known', rules: r.clearances.rules, pictureEstimates: r.clearances.pictures }, { crossings: r.clearances.crossings })], // prettier-ignore
-    ['references/verification/BKK-DDM-POSITION-RECONCILIATION.json', file({ title: 'Position and choice of line for the 12 roads', schema: 1, checked: CHECKED, generatedBy: 'npm run reconciliation:build', mapReference: OSM, independentReference: EXAT, note: 'HIGH CONFIDENCE means that two makers agree within 5 m on nearly all of the road. It is not survey accuracy. Absolute accuracy is UNKNOWN for every road' }, { roads: r.positions })], // prettier-ignore
-    ['references/audit/BKK-DDM-INTEGRATED-ROADS.json', file({ title: 'The 12 roads of the Makkasan slice: one record each', schema: 1, checked: CHECKED, generatedBy: 'npm run reconciliation:build', gates: GATES, vehicleUse: 'None may be built or driven yet' }, { conflicts: r.integrated.conflicts, roads: r.integrated.roads })], // prettier-ignore
+    [`${el}RAIL-CROSSINGS.json`, file({ ...now('Where railways cross the 12 roads'), rules: r.rails.rules, warning: 'A rule for new structures is not a measurement of an old one' }, { crossings: r.rails.crossings })], // prettier-ignore
+    [`${el}CLEARANCES.json`, file({ ...now('Clearances: what is known, crossing by crossing'), warning: 'No clear height and no deck thickness is known at any of these places. Neither may be worked out from the levels of two road surfaces', rules: r.clearances.rules, pictureEstimates: r.clearances.pictures }, { crossings: r.clearances.crossings })], // prettier-ignore
+    ['references/verification/BKK-DDM-POSITION-RECONCILIATION.json', file({ title: 'Position and choice of line for the 12 roads', projectUse: EXCLUDED_MARK, schema: 1, checked: CHECKED, generatedBy: 'npm run reconciliation:build', mapReference: OSM, independentReference: EXAT, note: 'HIGH CONFIDENCE means that two makers agree within 5 m on nearly all of the road. It is not survey accuracy. Absolute accuracy is UNKNOWN for every road' }, { roads: r.positions })], // prettier-ignore
+    ['references/audit/BKK-DDM-INTEGRATED-ROADS.json', file({ ...now('The 12 roads of the Makkasan slice: one record each'), replaces: 'The version of package 10.3 (commit 0d55148), which used an excluded source', excludedSources: 'references/audit/BKK-DDM-EXCLUDED-SOURCES.json', gates: GATES, vehicleUse: 'None may be built or driven yet' }, { conflicts: r.integrated.conflicts, roads: r.integrated.roads })], // prettier-ignore
   ]);
 }

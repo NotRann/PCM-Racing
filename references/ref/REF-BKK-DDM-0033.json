@@ -1,5 +1,6 @@
 {
   "id": "REF-BKK-DDM-0033",
+  "projectUse": "EXCLUDED FROM PROJECT USE",
   "type": "map-data",
   "title": "เส้นทางด่วน_กทพ (EXAT_Road_OpenData): expressway carriageways and ramps",
   "source": "Ministry of Transport geoportal, ArcGIS feature service, layer 0",

@@ -232,7 +232,9 @@ describe('package 10.3 records', () => {
     const seg = (i: Inputs, n: number) => i.lanes.segments.filter((s) => s.road === TARGETS[0])[n];
     expect(broken((i) => (seg(i, 1).from += 20))).toContain('gap or overlap');
     expect(broken((i) => (seg(i, 6).to = 2500))).toContain('do not cover the road');
-    expect(broken((i) => (seg(i, 1).throughLanes = 6))).toContain('must be UNKNOWN, and only that');
+    expect(broken((i) => (seg(i, 1).throughLanes = null))).toContain(
+      'must be UNKNOWN, and only that',
+    );
     expect(broken((i) => (seg(i, 3).throughLanes = 4))).toContain(
       'no clear observation supports 4',
     );
@@ -244,6 +246,16 @@ describe('package 10.3 records', () => {
         for (const o of [...i.lanes.observations, ...i.oldObservations]) o.published = '2020-01-01';
       }),
     ).toContain('no video of the last 24 months');
+  });
+
+  it('keeps the lane gate shut until another person has read the videos', () => {
+    const g2 = (r: Reconciled) => r.integrated.roads[1].gates.find((g) => g.gate === 'G2')!;
+    expect(g2(reconcile(loadInputs(root))).result).toBe('CONDITIONAL PASS');
+    expect(broken(keep, (r) => (g2(r).result = 'PASS'))).toContain('before the second reading');
+    expect(broken((i) => (i.secondReader.status = 'COMPLETED'))).toContain(
+      'only a separate person',
+    );
+    expect(broken(keep, (r) => (r.integrated.roads[0].mayBeDriven = true))).toContain('opened by a research package'); // prettier-ignore
   });
 
   it('keeps gates, positions and overall results honest', () => {
@@ -261,7 +273,7 @@ describe('package 10.3 records', () => {
     expect([...i.drivable].sort()).toEqual(TARGETS);
     expect(i.turns.filter((t) => t.status === 'CONFIRMED')).toHaveLength(25);
     for (const x of reconcile(i).integrated.roads)
-      for (const id of x.unconfirmedTurns) {
+      for (const id of x.movements.unconfirmed) {
         const t = i.turns.find((y) => y.id === id)!;
         expect(i.drivable.has(t.from) && i.drivable.has(t.to), id).toBe(false);
       }

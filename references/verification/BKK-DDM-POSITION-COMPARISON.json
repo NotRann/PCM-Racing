@@ -1,5 +1,6 @@
 {
   "title": "Distance between OpenStreetMap road lines and the published expressway lines",
+  "projectUse": "EXCLUDED FROM PROJECT USE",
   "schema": 1,
   "compared": "2026-12-29",
   "mapReference": "REF-BKK-DDM-0003",

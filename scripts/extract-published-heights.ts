@@ -12,10 +12,11 @@ import {
   type Clip,
   type V,
 } from './position';
+import { EXCLUDED_MARK, historyOnly } from './exclusion';
 
 /**
  * Takes the heights, and only what is needed to use them, out of the published expressway lines:
- * `npm run heights:extract -- path/to/exat-clip.json path/to/osm-buildings.json`.
+ * `npm run heights:extract -- path/to/exat-clip.json path/to/osm-buildings.json --repeat-history`.
  *
  * Every height is copied unchanged. No coordinate of the published layer is written, because the
  * right to pass its geometry on is not confirmed. All later height work starts from this extract.
@@ -26,6 +27,7 @@ const CROSS = 8;
 const root = new URL('../', import.meta.url);
 const readJson = async <T>(path: string) =>
   JSON.parse(await readFile(new URL(path, root), 'utf8')) as T;
+historyOnly();
 const [clipFile, railFile] = process.argv.slice(2);
 if (!clipFile || !railFile)
   throw new Error('usage: npm run heights:extract -- exat-clip.json osm-buildings.json');
@@ -184,6 +186,7 @@ const list = (key: string, items: unknown[]) =>
   `  "${key}": [\n${items.map((i) => `    ${JSON.stringify(i)}`).join(',\n')}\n  ]`;
 const head = {
   title: 'Heights of the published expressway lines, copied unchanged',
+  projectUse: EXCLUDED_MARK,
   schema: 1,
   extracted: '2026-12-29',
   reference: EXAT,

@@ -15,15 +15,17 @@ import {
   type Hit,
   type Rules,
 } from './position';
+import { EXCLUDED_MARK, historyOnly } from './exclusion';
 
 /**
  * Repeats the position comparison of package 10.2 with other rules, to show how much the result
- * depends on them: `npm run position:sensitivity -- path/to/exat-clip.json`.
+ * depends on them: `npm run position:sensitivity -- path/to/exat-clip.json --repeat-history`.
  */
 const root = new URL('../', import.meta.url);
 const readJson = async <T>(path: string) =>
   JSON.parse(await readFile(new URL(path, root), 'utf8')) as T;
 const EXAT = 'REF-BKK-DDM-0033';
+historyOnly();
 const file = process.argv[2];
 if (!file) throw new Error('usage: npm run position:sensitivity -- path/to/exat-clip.json');
 const bytes = await readFile(file);
@@ -122,6 +124,7 @@ const list = (key: string, items: unknown[]) =>
   `  "${key}": [\n${items.map((i) => `    ${JSON.stringify(i)}`).join(',\n')}\n  ]`;
 const head = {
   title: 'How far the position comparison depends on its rules',
+  projectUse: EXCLUDED_MARK,
   schema: 1,
   checked: '2026-12-29',
   mapReference: 'REF-BKK-DDM-0003',

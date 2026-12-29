@@ -47,7 +47,7 @@
     {"id": "CNF-TH-09", "topic": "Colour of work-zone barriers", "readings": [{"source": "TRS-TH-004", "page": "8-12", "says": "Orange and white"}, {"source": "TRS-TH-020", "page": "Picture and video catalogue", "says": "Red and white at Din Daeng"}], "assessment": "The rule is for highways; the pictures show city works. Follow the pictures at Din Daeng."}
   ],
   "gaps": [
-    {"id": "GAP-TH-01", "topic": "EXAT's own sign and marking standard", "effect": "The expressways are the main subject of the prototype, and their owner's rules are not public. Highway rules are used instead and marked so.", "next": "Ask EXAT, if the owner reopens that route"},
+    {"id": "GAP-TH-01", "topic": "EXAT's own sign and marking standard", "effect": "The expressways are the main subject of the prototype, and their owner's rules are not public. Highway rules are used instead and marked so.", "next": "None. The owner decided on 2026-12-29 that nobody contacts EXAT. Highway rules stay in use and marked"},
     {"id": "GAP-TH-02", "topic": "OTP part 1, volume 1 (signs) and volume 2 (markings)", "effect": "These would be the national manuals for city streets. The OTP page does not list them.", "next": "Ask OTP or a university library"},
     {"id": "GAP-TH-03", "topic": "Bangkok Metropolitan Administration standards", "effect": "City streets belong to the administration. No sign or marking manual of its own was found.", "next": "Ask the Traffic and Transportation Department"},
     {"id": "GAP-TH-04", "topic": "Department of Rural Roads and Department of Land Transport manuals", "effect": "Only a listing of a rural-roads safety manual was seen. Neither runs roads in this area, so the effect is small.", "next": "Low priority"},

@@ -34,6 +34,8 @@
     "reconciliation:build": "tsx scripts/build-reconciliation.ts",
     "reconciliation:report": "tsx scripts/reconciliation-report.ts",
     "reconciliation:validate": "tsx scripts/validate-reconciliation.ts",
+    "evidence:report": "tsx scripts/evidence-report.ts",
+    "evidence:validate": "tsx scripts/validate-evidence.ts",
     "audit:report": "tsx scripts/audit-report.ts",
     "audit:validate": "tsx scripts/validate-audit.ts",
     "benchmark": "tsx scripts/benchmark.ts",
@@ -44,7 +46,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run traffic:validate && npm run audit:validate && npm run verification:validate && npm run reconciliation:validate"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run traffic:validate && npm run audit:validate && npm run verification:validate && npm run reconciliation:validate && npm run evidence:validate"
   },
   "dependencies": {
     "three": "0.188.0"

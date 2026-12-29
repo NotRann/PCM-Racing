@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { format, resolveConfig } from 'prettier';
 import { loadAudit, type AuditData } from './audit';
+import { EXCLUDED_BANNER } from './exclusion';
 import {
   buildPositions,
   loadVerification,
@@ -42,6 +43,8 @@ function results(d: VerificationData, a: AuditData) {
   const g = groups(d, a);
   const lanes = d.lanes.roads.filter((r) => r.target);
   return `# Bangkok Prototype 01: results of package 10.2
+
+${EXCLUDED_BANNER}
 
 ${PKG}
 
@@ -122,6 +125,8 @@ function position(d: VerificationData) {
   const streets = d.positions.roads.length - main.length;
   return `# Bangkok Prototype 01: position verification
 
+${EXCLUDED_BANNER}
+
 ${PKG}
 
 **No position is VERIFIED.** ${d.positions.roads.filter((p) => p.classification === 'HIGH CONFIDENCE').length} roads reach high confidence, ${d.positions.roads.filter((p) => p.classification === 'ESTIMATED').length} were compared but fall short, and ${d.positions.roads.filter((p) => p.classification === 'UNKNOWN').length} have nothing usable to compare with.
@@ -184,6 +189,8 @@ function accuracy(d: VerificationData) {
   const c = d.comparison;
   const p = c.pooled;
   return `# Bangkok Prototype 01: position accuracy report
+
+${EXCLUDED_BANNER}
 
 ${PKG}
 
@@ -306,6 +313,7 @@ ${table(
 - **0001 and 0002 are separate carriageways** of the same expressway and were counted one by one.
 - **High confidence, not verified.** The counts come from one reading of still moments, with no second reader.
 - The two extra roads were seen on the way.
+- **Corrected in package 10.4:** ramp 0022 has 2 lanes at its end, not 3. The third lane opens at the joint and belongs to 0020 ([self-review](${doc('LANE_SELF_REVIEW')})).
 - **Continued in package 10.3:** the [lane segments](${doc('LANE_COMPLETION')}) cover all 12 roads and replace this list where they differ.
 
 ## Along each road

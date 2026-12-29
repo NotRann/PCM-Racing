@@ -1,5 +1,7 @@
 # Bangkok Prototype 01: master handover of package 10.3
 
+> **EXCLUDED FROM PROJECT USE where it rests on the EXAT expressway layer.** The owner excluded that layer on 2026-12-29 (`DEC-BKK-DDM-005`). This handover is kept unchanged below as history. Its position levels, published heights and gate results may not be used, and its request to write to the publisher is withdrawn. See the [package 10.4 handover](BANGKOK_PROTOTYPE_01_PACKAGE_10_4_MASTER_HANDOVER.md).
+
 Vertical, position and lane reconciliation, 2026-12-29. Four digits are a road: 0014 is `LOC-BKK-DDM-0014`.
 
 **Outcome 3: research required before reconstruction.** None of the 12 roads passes. The connections, the stacking order and nearly all lanes are now known. Three things stop every road: nobody states what the published heights are measured from, no clearance is known, and the right to use the published expressway layer is unconfirmed.

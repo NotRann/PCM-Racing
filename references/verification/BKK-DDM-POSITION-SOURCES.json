@@ -1,5 +1,6 @@
 {
   "title": "Sources examined for an independent check of road positions",
+  "projectUse": "EXCLUDED FROM PROJECT USE",
   "schema": 1,
   "checked": "2026-12-29",
   "note": "ACCEPTED means that offsets can be measured against it. It does not mean that the source is right.",

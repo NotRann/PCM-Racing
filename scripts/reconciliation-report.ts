@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { format, resolveConfig } from 'prettier';
 import { loadAudit } from './audit';
+import { EXCLUDED_BANNER } from './exclusion';
 import {
   GATES,
   loadInputs,
@@ -37,6 +38,8 @@ function datumDoc({ datum: d }: Inputs) {
       kind(k).map((f) => [f.text, f.source, refs(f.references)]),
     );
   return `# Bangkok Prototype 01: what the published heights mean
+
+${EXCLUDED_BANNER}
 
 ${PKG}
 
@@ -96,6 +99,8 @@ function verticalDoc(_: Inputs, r: Reconciled) {
   const used = records.filter((d) => d.roads.length);
   const diffs = r.vertical.crossings.map((x) => x.surfaceDifference!);
   return `# Bangkok Prototype 01: vertical reconciliation
+
+${EXCLUDED_BANNER}
 
 ${PKG}
 
@@ -247,7 +252,7 @@ Missing:
 
 ${c.missing.map((x) => `- ${x}.`).join('\n')}
 
-Railways are in [their own report](${doc('RAILWAY_CROSSINGS')}), clearances in the [clearance assessment](${doc('CLEARANCE_ASSESSMENT')}).
+Railways are in [their own report](${doc('RAILWAY_CROSSINGS')}), clearances in the [clearance assessment](${doc('CLEARANCE_ASSESSMENT')}). Later research on this road is in [package 10.4](${doc('CHATURATHIT_HEIGHT_RESEARCH')}).
 `;
 }
 
@@ -267,11 +272,7 @@ function railDoc(_: Inputs, r: Reconciled) {
   const block = (x: (typeof all)[number]) =>
     table(
       ['Quantity', 'State', 'Evidence needed'],
-      Object.entries(x.quantities).map(([k, q]) => [
-        RAIL_NAMES[k],
-        q.value === null ? low(q.status) : 'Published, zero level unknown (values above)',
-        q.needed,
-      ]),
+      Object.entries(x.quantities).map(([k, q]) => [RAIL_NAMES[k], low(q.status), q.needed]),
     );
   return `# Bangkok Prototype 01: railway crossings
 
@@ -282,19 +283,17 @@ ${PKG}
 ${KEY}
 
 ${table(
-  ['Railway', 'Road', 'At', 'Above', 'Confidence', 'Expressway surface', 'Basis'],
+  ['Railway', 'Road', 'Above', 'Confidence', 'Basis'],
   all.map((x) => [
     `${x.line} (${x.rail})`,
     n4(x.road),
-    `${x.roadAt} m`,
     x.upper === 'railway' ? 'railway' : 'expressway',
     low(x.orderConfidence),
-    m(x.quantities.expresswaySurface.value),
     `${x.orderBasis} (${refs(x.references)})`,
   ]),
 )}
 
-Two parallel tracks of the Airport Rail Link are mapped one by one. "At" is the distance along the road.
+Two parallel tracks of the Airport Rail Link are mapped one by one. No level of the expressway is given: the only published ones are [excluded from use](${doc('OWNER_DECISIONS')}).
 
 ## Airport Rail Link above the expressway
 
@@ -328,16 +327,16 @@ function clearanceDoc(_: Inputs, r: Reconciled) {
 
 ${PKG}
 
-**No clearance is known at any crossing of the 12 roads.** What exists is the distance between road surfaces. A deck and its beams take part of that, and no source gives their depth.
+**No clearance is known at any crossing of the 12 roads.** No drawing, sign or measurement gives a clear height or the depth of a deck.
 
 ${KEY}
 
 ${table(
-  ['Upper', 'Lower', 'Between surfaces', 'Deck thickness', 'Clear height'],
+  ['Upper', 'Lower', 'Order known from', 'Deck thickness', 'Clear height'],
   c.crossings.map((x) => [
     x.kind === 'railway over expressway' ? `${x.upper} (${x.record})` : n4(x.upper),
     n4(x.lower),
-    m(x.surfaceDifference),
+    x.order,
     'UNKNOWN',
     'UNKNOWN',
   ]),
@@ -347,10 +346,12 @@ ${table(
 
 | Quantity | What it is | Known here |
 | --- | --- | --- |
-| Surface to surface | Between two running surfaces | Estimated at 16 crossings |
+| Surface to surface | Between two running surfaces | No. Earlier figures came from an excluded source |
 | Deck thickness | From running surface to lowest beam | No |
 | Clear height | From lower surface to lowest part above | No |
 | Height limit on a sign | A limit for vehicles, below the clear height | Three map tags of 5 m on other roads |
+
+**A sign of 3.2 m hangs in the Easy Pass channels** of the Din Daeng toll plaza on 0001 ([video](https://www.youtube.com/watch?v=kFwUoqLOuhI&t=1257s)). It limits one kind of channel. It says nothing about the roof above or about any crossing.
 
 ## What is on file
 
@@ -364,7 +365,7 @@ ${table(
 
 ## Effect
 
-Gate G7 fails for all 12 roads. A truck or bus may not be given a route here from these data. What closes it: section drawings, height signs read at each crossing, or a laser distance at each. The first priority is the five roads that something passes over: 0001, 0002, 0005, 0006 and 0018.
+Gate G7 fails for all 12 roads. A truck or bus may not be given a route here from these data. What closes it: section drawings, height signs read at each crossing, or a laser distance at each. The first priority is the five roads that another expressway road or a railway passes over: 0001, 0002, 0005, 0006 and 0018.
 `;
 }
 
@@ -373,6 +374,8 @@ function geometryDoc(i: Inputs) {
   const u = i.uncertainty;
   const base = u.sensitivity[0];
   return `# Bangkok Prototype 01: geometry sources
+
+${EXCLUDED_BANNER}
 
 ${PKG}
 
@@ -482,6 +485,8 @@ ${table(
 function positionDoc(i: Inputs, r: Reconciled) {
   return `# Bangkok Prototype 01: position reconciliation
 
+${EXCLUDED_BANNER}
+
 ${PKG}
 
 **${r.positions.filter((p) => p.strategy === 'RETAIN OSM').length} of 12 roads can keep the map line. ${r.positions.filter((p) => p.strategy !== 'RETAIN OSM').length} have stretches where no line can be defended.** None may be built yet, and none is VERIFIED: the true position is not known for any road.
@@ -549,12 +554,12 @@ ${table(
   ['Road', 'Direction', 'Confirmed connections', 'Turns left open and closed off'],
   r.integrated.roads.map((x) => [
     n4(x.road),
-    `${x.direction}, high confidence`,
+    `${x.laneLayout.direction}, high confidence`,
     r.positions
       .find((p) => p.road === x.road)!
       .forksAndJoints.map((c) => `C${Number(n4(c))}`)
       .join(', '),
-    x.unconfirmedTurns
+    x.movements.unconfirmed
       .map((t) => i.turns.find((y) => y.id === t)!)
       .map((t) => `${n4(t.from)} to ${n4(t.to)}`)
       .join(', '),
@@ -581,7 +586,9 @@ function lanesDoc(i: Inputs) {
 
 ${PKG}
 
-**Every stretch but one has a count.** ${by('HIGH CONFIDENCE')} of ${l.segments.length} stretches reach high confidence, ${by('ESTIMATED')} are estimates, ${by('UNKNOWN')} is unknown: the widening to the booths of the Din Daeng toll plaza.
+**Every stretch has a count.** ${by('HIGH CONFIDENCE')} of ${l.segments.length} stretches reach high confidence, ${by('ESTIMATED')} are estimates, ${by('UNKNOWN') || 'none'} is unknown. One person has read them all. **The independent second reading is ${i.secondReader.status}.**
+
+Package 10.4 looked at every road again: see the [self-review](${doc('LANE_SELF_REVIEW')}), the [toll plaza](${doc('TOLL_PLAZA_LANE_RESEARCH')}) and the [packet for a second reader](${doc('SECOND_READER_PACKET')}).
 
 ![Map of the 12 roads coloured by the number of lanes](maps/bangkok-prototype-01-lane-segments.svg)
 
@@ -602,14 +609,15 @@ ${table(
   ]),
 )}
 
-## The two missing stretches of 0001
+## Stretches of 0001 that are estimates
 
 | Stretch | Result |
 | --- | --- |
+| Widening to the toll booths | **Estimated.** Four approach lanes spread out to 10 booth channels, of which 9 may be used in 2026. The channels are counted with high confidence; the lanes in between change along the way |
 | Toll plaza to ramp 0011 | **Estimated.** About six lanes narrow to three, plus the exit to 0011. Works of 2026 cover the right side, so the full width was read in a video of 2022 |
 | After 0019 joins | **Estimated.** Three lanes, with those of 0019 beside them, narrow to four before the rail viaduct. Cars also use the paved strip on the left; it is not a lane |
 
-**A third gap came to light.** Package 10.2 began at the toll plaza and did not mention the 600 m before it. The approach has four lanes. The widening to the booths is not counted.
+**Corrected in package 10.4:** ramp 0022 has two lanes up to its joint with 0014. Packages 10.2 and 10.3 said three.
 
 ## Stretch by stretch
 
@@ -639,7 +647,7 @@ ${table(
 
 ## New observations
 
-Read on ${l.checked}. Reviewer of all: Claude, one reading, no second reader. The recording date is given only where the uploader states it.
+Read on ${l.checked}. Reviewer of all: Claude, one reading and one recheck by the same reader. No second person has read them. The recording date is given only where the uploader states it.
 
 ${table(
   [
@@ -672,7 +680,7 @@ The ${i.oldObservations.length} observations of package 10.2 are in its [lane re
 `;
 }
 
-function integratedDoc(_: Inputs, r: Reconciled) {
+function integratedDoc(i: Inputs, r: Reconciled) {
   const roads = r.integrated.roads;
   const passes = (g: string, v: string) =>
     roads.filter((x) => x.gates.find((y) => y.gate === g)!.result === v).length;
@@ -680,9 +688,11 @@ function integratedDoc(_: Inputs, r: Reconciled) {
     low(x.gates.find((y) => y.gate === g)!.result);
   return `# Bangkok Prototype 01: the 12 roads, one record each
 
-${PKG}
+Work packages 10.3 and 10.4 of the [reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#work-packages). Generated by \`npm run reconciliation:report\`; do not edit by hand.
 
-**No road passes. The project stays at Outcome 3, research required before reconstruction.** Three things stop all 12: the zero level of the heights (G4), every clearance (G7), and the rights to the height source (G8).
+**No road passes. The project stays at Outcome 3, research required before reconstruction.** Four gates fail for all 12: the position has no check (G1), there is no reference level (G4), no height profile (G5) and no clearance (G7). No road may be built or driven.
+
+**The EXAT expressway layer is out.** The owner [excluded it](${doc('OWNER_DECISIONS')}) on 2026-12-29. Nothing on this page uses its lines or its heights, so some gates are worse than in package 10.3. The evidence did not get worse; a source was taken away.
 
 ${KEY} The data are in \`references/audit/BKK-DDM-INTEGRATED-ROADS.json\`.
 
@@ -704,30 +714,38 @@ ${table(
   ]),
 )}
 
+A good result at one gate does not make up for another. **Lane gate G2 cannot pass while the independent second reading is ${i.secondReader.status}.**
+
 ## Conflicts, and what was decided
 
 ${table(
   ['Topic', 'Roads', 'One side', 'Other side', 'Decision'],
   r.integrated.conflicts.map((c) => [
     c.topic,
-    c.roads.length === 12 ? 'All 12' : c.roads.map(n4).join(', '),
+    c.roads.map(n4).join(', '),
     c.sideA,
     c.sideB,
     c.decision,
   ]),
 )}
 
+The conflicts of package 10.3 that needed the excluded layer (001 to 003 and 006 to 009) are closed with it. They remain in its [handover](${doc('PACKAGE_10_3_MASTER_HANDOVER')}).
+
 ## Road by road
 
 ${roads
   .map(
-    (x) => `### ${n4(x.road)}: ${x.direction.toLowerCase().replace(/^./, (c) => c.toUpperCase())}
+    (
+      x,
+    ) => `### ${n4(x.road)}: ${x.laneLayout.direction.toLowerCase().replace(/^./, (c) => c.toUpperCase())}
 
-- **Line:** OpenStreetMap, ${x.geometry.strategy === 'RETAIN OSM' ? 'kept' : 'kept, but open in places'}; about ${x.positionUncertaintyMetres} m on the compared part (${low(x.positionConfidence)}).
-- **Lanes:** ${x.lanes.summary} (${low(x.lanes.confidence)}).
-- **Turns:** ${x.confirmedTurns.length} confirmed, ${x.unconfirmedTurns.length} not and closed.
-- **Road surface:** ${x.roadSurface.low} to ${x.roadSurface.high} m above an unnamed zero; error unknown.
-- **Passes under:** ${x.structures.passesUnder.join(', ') || 'nothing mapped'}. **Passes over:** ${x.structures.passesOver.join(', ')}.
+- **Horizontal position:** OpenStreetMap line, error UNKNOWN.
+- **Lane layout:** ${x.laneLayout.summary} (${low(x.laneLayout.confidence)}). Second reading ${low(x.laneLayout.secondReading)}.
+- **Movements:** ${x.movements.confirmed.length} confirmed, ${x.movements.unconfirmed.length} not and closed.
+- **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
+- **Structures:** passes under ${x.structures.passesUnder.join(', ') || 'nothing mapped'}. Passes over ${x.structures.passesOver.join(', ') || 'nothing mapped'}.
+- **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
+- **Source rights:** map line under ODbL. No height source in use.
 
 ${table(
   ['Gate', 'Result', 'Why'],

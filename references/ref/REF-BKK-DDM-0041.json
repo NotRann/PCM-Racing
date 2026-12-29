@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0041",
+  "type": "article",
+  "title": "Din Daeng toll plaza: poles between the cash and Easy Pass lanes (Thai)",
+  "source": "LINE TODAY, article of FM91 Trafficpro",
+  "url": "https://today.line.me/th/v3/article/XYLDXll",
+  "creator": "FM91 Trafficpro",
+  "published": "2025-10-23",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "Channel numbers and their use as announced; no measurement",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved. Facts may be cited",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "FM91 Trafficpro",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; read online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Text only. Gives channels 1 to 4 for cash and 5 to 10 for Easy Pass. Does not state the total in words. Says that channels 9 and 10 were changed from cash on 15 July 2025. This is a traffic notice, not the excluded map layer."
+}

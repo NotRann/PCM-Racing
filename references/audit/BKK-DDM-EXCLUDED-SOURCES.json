@@ -1,0 +1,39 @@
+{
+  "title": "Sources that the project may not use",
+  "schema": 1,
+  "decided": "2026-12-29",
+  "decision": "DEC-BKK-DDM-005",
+  "mark": "EXCLUDED FROM PROJECT USE",
+  "note": "Records that rest on an excluded source stay in the repository as research history. They are marked, and no current record may cite them. The integrated records, clearances and rail crossings of package 10.3 were made with this source; they were replaced here and remain in commit 0d55148.",
+  "current": ["references/audit/BKK-DDM-INTEGRATED-ROADS.json", "references/audit/BKK-DDM-READINESS.json", "references/elevation/BKK-DDM-RAIL-CROSSINGS.json", "references/elevation/BKK-DDM-CLEARANCES.json", "references/elevation/BKK-DDM-CHATURATHIT-HEIGHT.json", "references/elevation/BKK-DDM-ESTIMATED-PROFILE.json", "references/verification/BKK-DDM-LANE-OBSERVATIONS.json", "references/verification/BKK-DDM-LANE-SEGMENTS.json", "references/verification/BKK-DDM-LANE-SELF-REVIEW.json", "references/verification/BKK-DDM-SECOND-READER-PACKET.json", "references/verification/BKK-DDM-TOLL-PLAZA-LANES.json"],
+  "sources": [
+    {"reference": "REF-BKK-DDM-0033", "reason": "Excluded by the project owner. Not a pending licence question", "prohibited": ["Working or comparison geometry", "Heights, levels, datum or profiles", "New measurements or estimates made from it", "Contact with its publisher"]}
+  ],
+  "records": [
+    {"file": "references/elevation/BKK-DDM-PUBLISHED-Z.json", "holds": "Heights copied from the layer"},
+    {"file": "references/elevation/BKK-DDM-VERTICAL-DATUM.json", "holds": "Findings about what its heights mean"},
+    {"file": "references/elevation/BKK-DDM-Z-DISCONTINUITIES.json", "holds": "Steps in its heights"},
+    {"file": "references/elevation/BKK-DDM-RECONCILED-PROFILES.json", "holds": "Profiles made from its heights"},
+    {"file": "references/elevation/BKK-DDM-VERTICAL-RECONCILIATION.json", "holds": "Heights and crossings made from it"},
+    {"file": "references/verification/BKK-DDM-POSITION-SOURCES.json", "holds": "The list in which it was accepted"},
+    {"file": "references/verification/BKK-DDM-POSITION-COMPARISON.json", "holds": "Distances between the map and its lines"},
+    {"file": "references/verification/BKK-DDM-POSITION-VERIFICATION.json", "holds": "Position levels that rest on it"},
+    {"file": "references/verification/BKK-DDM-GEOMETRY-UNCERTAINTY.json", "holds": "The comparison repeated with other rules"},
+    {"file": "references/verification/BKK-DDM-GEOMETRY-SOURCE-DECISIONS.json", "holds": "The question whether to use it"},
+    {"file": "references/verification/BKK-DDM-POSITION-RECONCILIATION.json", "holds": "Choice of line that rests on it"}
+  ],
+  "documents": [
+    {"file": "docs/BANGKOK_PROTOTYPE_01_VERTICAL_DATUM.md"},
+    {"file": "docs/BANGKOK_PROTOTYPE_01_VERTICAL_RECONCILIATION.md"},
+    {"file": "docs/BANGKOK_PROTOTYPE_01_GEOMETRY_SOURCE_ASSESSMENT.md"},
+    {"file": "docs/BANGKOK_PROTOTYPE_01_POSITION_RECONCILIATION.md"},
+    {"file": "docs/BANGKOK_PROTOTYPE_01_POSITION_VERIFICATION.md"},
+    {"file": "docs/BANGKOK_PROTOTYPE_01_POSITION_ACCURACY_REPORT.md"},
+    {"file": "docs/BANGKOK_PROTOTYPE_01_PACKAGE_10_2_RESULTS.md"},
+    {"file": "docs/BANGKOK_PROTOTYPE_01_PACKAGE_10_2_MASTER_HANDOVER.md"},
+    {"file": "docs/BANGKOK_PROTOTYPE_01_PACKAGE_10_3_MASTER_HANDOVER.md"},
+    {"file": "docs/maps/bangkok-prototype-01-makkasan-stack.svg"},
+    {"file": "docs/maps/bangkok-prototype-01-geometry-decisions.svg"},
+    {"file": "docs/maps/bangkok-prototype-01-position-accuracy.svg"}
+  ]
+}

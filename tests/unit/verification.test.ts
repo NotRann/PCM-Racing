@@ -95,9 +95,9 @@ describe('position and lane verification', () => {
 
   it('protects the four owner decisions', () => {
     type Decided = { by: string; decision: string }[];
-    expect(broken((_, c) => ((c.decisions as Decided)[2].decision = 'The world shows 2027.'))).toBe(
-      'the four owner decisions were changed',
-    );
+    expect(
+      broken((_, c) => ((c.decisions as unknown as Decided)[2].decision = 'The world shows 2027.')),
+    ).toBe('the four owner decisions were changed');
     expect(broken((_, c) => (c.boundary.precision = 'verified'))).toContain('approximate status');
     expect(broken((_, c) => (c.boundary.geometry = {}))).toContain('boundary was moved');
     expect(

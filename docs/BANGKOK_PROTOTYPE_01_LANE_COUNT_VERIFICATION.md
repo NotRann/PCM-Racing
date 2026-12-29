@@ -24,6 +24,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 - **0001 and 0002 are separate carriageways** of the same expressway and were counted one by one.
 - **High confidence, not verified.** The counts come from one reading of still moments, with no second reader.
 - The two extra roads were seen on the way.
+- **Corrected in package 10.4:** ramp 0022 has 2 lanes at its end, not 3. The third lane opens at the joint and belongs to 0020 ([self-review](BANGKOK_PROTOTYPE_01_LANE_SELF_REVIEW.md)).
 - **Continued in package 10.3:** the [lane segments](BANGKOK_PROTOTYPE_01_LANE_COMPLETION.md) cover all 12 roads and replace this list where they differ.
 
 ## Along each road

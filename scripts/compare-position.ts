@@ -15,10 +15,11 @@ import {
   type Station,
   type V,
 } from './position';
+import { EXCLUDED_MARK, historyOnly } from './exclusion';
 
 /**
  * Measures how far the OpenStreetMap road lines lie from the lines that the expressway authority
- * publishes: `npm run position:compare -- path/to/exat-clip.json`. The result says how well two
+ * publishes: `npm run position:compare -- path/to/exat-clip.json --repeat-history`. The result says how well two
  * makers agree. It does not say which of them is right.
  */
 const EXAT = 'REF-BKK-DDM-0033';
@@ -40,6 +41,7 @@ const NOT_MATCHED: Record<number, string> = {
 const root = new URL('../', import.meta.url);
 const readJson = async <T>(path: string) =>
   JSON.parse(await readFile(new URL(path, root), 'utf8')) as T;
+historyOnly();
 const file = process.argv[2];
 if (!file) throw new Error('usage: npm run position:compare -- path/to/exat-clip.json');
 const bytes = await readFile(file);
@@ -152,6 +154,7 @@ const ends = ['F176', 'F178', 'F181', 'F186'].map((id) => {
 });
 const out = {
   title: 'Distance between OpenStreetMap road lines and the published expressway lines',
+  projectUse: EXCLUDED_MARK,
   schema: 1,
   compared: '2026-12-29',
   mapReference: OSM,

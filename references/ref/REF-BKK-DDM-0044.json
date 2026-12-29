@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0044",
+  "type": "video",
+  "title": "CITY DRIVE: Bangkok - Si Ayutthaya Rd, Chaturathit Rd, and Rama IX Rd",
+  "source": "YouTube",
+  "url": "https://www.youtube.com/watch?v=cyVQZkvpCFY",
+  "creator": "เจาะลึกไทยแลนด์",
+  "published": "2020-10-05",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": 100.5495,
+    "lat": 13.7565,
+    "heading": null
+  },
+  "accuracy": "Views from the road only; no measurement",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "เจาะลึกไทยแลนด์",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; watched online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Older than 24 months. Seen as still moments between 3:10 and 4:48. Camera, lens and height are not stated."
+}

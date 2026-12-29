@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { EXCLUDED_MARK } from './exclusion';
 
 /** Work package 10.2: position checks and lane counts, and the rules they must keep. */
 export const LEVELS = ['VERIFIED', 'HIGH CONFIDENCE', 'ESTIMATED', 'UNKNOWN'];
@@ -146,7 +147,7 @@ export interface VerificationData {
 export interface VerificationContext {
   references: Map<string, { published?: string | null; type: string; derivedFrom: string[] }>;
   roads: Map<string, string>;
-  decisions: unknown;
+  decisions: { id: string }[];
   boundary: { geometry: unknown; review: unknown; precision: unknown };
   turns: { id: string; status: string }[];
   readiness: { feature: string; status: string; firstVersion: string }[];
@@ -185,7 +186,7 @@ export function loadVerificationContext(root: URL, files: string[]): Verificatio
   return {
     references: new Map(refs.map((r) => [r.id, r])),
     roads: new Map(roads.map((r) => [r.id, r.role])),
-    decisions: readJson<{ decisions: unknown }>(root, `${audit}DECISIONS.json`).decisions,
+    decisions: readJson<{ decisions: { id: string }[] }>(root, `${audit}DECISIONS.json`).decisions,
     boundary: {
       geometry: area.geometry,
       review: area.properties.review,
@@ -243,6 +244,7 @@ export function buildPositions(
   const { indicativeMetres, publishedAccuracyMetres } = comparison.uncertainty;
   return {
     title: 'Position check of every road in Prototype 01',
+    projectUse: EXCLUDED_MARK,
     schema: 1,
     checked: comparison.compared,
     criteria: {
@@ -398,7 +400,8 @@ export function verificationProblems(data: VerificationData, context: Verificati
   }
 
   // The owner's decisions and the rules that protect them.
-  if (fingerprint(context.decisions) !== APPROVED.decisions)
+  // Later decisions may be added after the four of 2026-12-29 that this protects.
+  if (fingerprint(context.decisions.slice(0, 4)) !== APPROVED.decisions)
     out.push('the four owner decisions were changed');
   if (fingerprint(context.boundary.geometry) !== APPROVED.boundary)
     out.push('the approved boundary was moved');

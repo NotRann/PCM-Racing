@@ -1,5 +1,7 @@
 # Package 10.2 master handover: positions, lanes and the height conflict
 
+> **EXCLUDED FROM PROJECT USE where it rests on the EXAT expressway layer.** The owner excluded that layer on 2026-12-29 (`DEC-BKK-DDM-005`). This handover is kept unchanged below as history. Its position levels, published heights and gate results may not be used, and its request to write to the publisher is withdrawn. See the [package 10.4 handover](BANGKOK_PROTOTYPE_01_PACKAGE_10_4_MASTER_HANDOVER.md).
+
 Bangkok Prototype 01, Din Daeng–Makkasan. Written 2026-12-29 for an independent reviewer who has not seen the project. Built from the JSON records, scripts and Git history, not from the earlier reports.
 
 **Outcome 3: research required before reconstruction.**

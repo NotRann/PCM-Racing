@@ -75,7 +75,7 @@ export interface RoadReadiness {
   evidence: string[];
   properties: Record<string, string>;
   confidence: string;
-  /** From packages 10.2 and 10.3: the position check and the lanes counted on video. */
+  /** The position check, UNKNOWN since its source was excluded, and the lanes counted on video. */
   position: string;
   lanes: { confidence: string; summary: string } | null;
   status: string;
@@ -293,10 +293,11 @@ export function loadContext(root: URL): Context {
       ).roads.map((r) => r.id),
     ),
     positions: new Map(
-      readJson<{ roads: { road: string; classification: string }[] }>(
+      // The comparison behind these levels is excluded from use, so none of them counts any more.
+      readJson<{ roads: { road: string }[] }>(
         root,
         'references/verification/BKK-DDM-POSITION-VERIFICATION.json',
-      ).roads.map((r) => [r.road, r.classification]),
+      ).roads.map((r) => [r.road, 'UNKNOWN']),
     ),
     // Package 10.3 continues the lane list of 10.2; the later record counts.
     lanes: new Map(

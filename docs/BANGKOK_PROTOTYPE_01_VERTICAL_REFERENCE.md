@@ -35,7 +35,7 @@ The proposed project datum remains Ko Lak 1915, as set out in the [pipeline](BAN
 | Royal Thai Survey Department map, via Kapook (`-0016`) | District          | "Sea level", datum not named | None: a list of places | Din Daeng only of our 4 areas | Facts cited; original not found                                      | Context: 1 to 1.5 m for the whole district                                |
 | Don Muang Tollway annual report (`-0014`)              | Whole tollway     | Relative to the road below   | None                   | Tollway                       | All rights reserved; facts cited                                     | Context: about 15 m above Vibhavadi Rangsit Road. Also gives column sizes |
 | Silpa Wattanatham article (`-0015`)                    | Whole first stage | Relative to the ground       | None                   | Chaloem Mahanakhon            | All rights reserved; facts cited                                     | Context: about 8.1 m above ground. Secondary source                       |
-| EXAT (expressway authority) drawings                   | Would be per span | Would be stated              | Would be stated        | Expressways                   | On request                                                           | **Not public.** The project page could not be opened from here            |
+| EXAT (expressway authority) drawings                   | Would be per span | Would be stated              | Would be stated        | Expressways                   | Not pursued                                                          | **Not public.** The project page could not be opened from here            |
 | Aerial and satellite pictures, drive videos            | Visual            | None                         | Approximate            | Most of the area              | See the [catalogue](BANGKOK_PROTOTYPE_01_GROUND_LEVEL_REFERENCES.md) | Support the order. Not used to measure                                    |
 
 The first-stage and tollway figures look usable but are not. Each is one rounded number for a road many kilometres long, with no place, method or error. The first-stage road also comes down to street level near Din Daeng, so one number cannot be right along it. They are kept in `references/elevation/BKK-DDM-PUBLISHED-FIGURES.json` for plausibility checks later.
@@ -79,7 +79,7 @@ These agree with the OSM order. They do not confirm it, because no single crossi
 
 In order of value:
 
-1. **Ask EXAT and Don Muang Tollway** (skipped by the owner on 2026-12-29; can be reopened) for as-built levels, span drawings and signed clearances. This covers decks, columns and clearances at once. Ask for the datum and survey date.
+1. **Ask Don Muang Tollway** (EXAT is not to be contacted: owner decision `DEC-BKK-DDM-005`) for as-built levels, span drawings and signed clearances. This covers decks, columns and clearances at once. Ask for the datum and survey date.
 2. **Ask the Bangkok Metropolitan Administration** for street and underpass levels at Din Daeng, and for benchmark values.
 3. **Hire a surveyor** for a short control survey on public streets: laser distances to the undersides, and street levels tied to a benchmark.
 4. **Read the clearance signs** at each of the 19 streets that pass beneath a structure. A sign gives a limit, not a clearance, but it is a floor for one.

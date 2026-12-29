@@ -1,5 +1,6 @@
 {
   "title": "Steps in the published heights",
+  "projectUse": "EXCLUDED FROM PROJECT USE",
   "schema": 1,
   "checked": "2026-12-29",
   "generatedBy": "npm run reconciliation:build",
