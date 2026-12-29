@@ -82,7 +82,13 @@ export interface SelfReview {
   }[];
 }
 export interface Packet {
-  review: { status: string; reader: string | null; date: string | null; readings: unknown[] };
+  review: {
+    status: string;
+    decision?: string;
+    reader: string | null;
+    date: string | null;
+    readings: unknown[];
+  };
   rules: string[];
   after: string;
   items: {
@@ -228,8 +234,19 @@ export function evidenceProblems(e: Evidence): string[] {
   // Packet: blank, and blind to the answers.
   if (packet.items.map((r) => r.segment).join() !== ids)
     out.push('packet: does not cover every lane segment');
-  const { status, reader, date, readings } = packet.review;
-  if (status !== 'PENDING' || reader !== null || date !== null || readings.length)
+  const { status, decision, reader, date, readings } = packet.review;
+  const skipped = status === 'SKIPPED BY OWNER';
+  if (
+    skipped !== (decision !== undefined) ||
+    (skipped && !e.decisions.some((d) => d.id === decision))
+  )
+    out.push('packet: only a decision of the owner may skip the second reading');
+  if (
+    !['PENDING', 'SKIPPED BY OWNER'].includes(status) ||
+    reader !== null ||
+    date !== null ||
+    readings.length
+  )
     out.push('packet: a second reading may not be recorded without a separate person');
   for (const i of packet.items) {
     if (Object.values(i.answer).some((v) => v !== null)) out.push(`${i.id}: already answered`);

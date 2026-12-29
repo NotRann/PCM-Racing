@@ -53,7 +53,7 @@ Still moments of three videos, enlarged. Channels are counted by the signal boxe
 ## What this changes
 
 - **Lane list:** the stretch from 430 to 597 m on 0001 is no longer UNKNOWN. It is an estimate: four lanes that spread out.
-- **Lane gate G2 on 0001** moves from fail to conditional. It cannot pass: the taper is an estimate and the [second reading](BANGKOK_PROTOTYPE_01_SECOND_READER_PACKET.md) is pending.
+- **Lane gate G2 on 0001** moves from fail to conditional. It cannot pass: the taper is an estimate and the [second reading](BANGKOK_PROTOTYPE_01_SECOND_READER_PACKET.md) was skipped by the owner.
 - **Orange Line:** the works on the right side just after the plaza are now supported by a dated notice, so they may be shown as such where the videos show them.
 
 ## Reuse

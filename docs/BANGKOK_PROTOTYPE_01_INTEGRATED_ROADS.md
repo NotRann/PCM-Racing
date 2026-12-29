@@ -37,7 +37,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 | G8   | Source rights             | 0    | 12          | 0    |
 | G9   | Data validation           | 12   | 0           | 0    |
 
-A good result at one gate does not make up for another. **Lane gate G2 cannot pass while the independent second reading is PENDING.**
+A good result at one gate does not make up for another. **Lane gate G2 cannot pass without an independent second reading. That reading is SKIPPED BY OWNER.**
 
 ## Conflicts, and what was decided
 
@@ -54,263 +54,263 @@ The conflicts of package 10.3 that needed the excluded layer (001 to 003 and 006
 ### 0001: Southbound
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 4 lanes to the toll plaza with 10 channels (9 open in 2026), then 3 to the joint with 0019, 4 from the rail viaduct south (Estimated). Second reading Pending.
+- **Lane layout:** 4 lanes to the toll plaza with 10 channels (9 open in 2026), then 3 to the joint with 0019, 4 from the rail viaduct south (Estimated). Second reading Skipped by owner.
 - **Movements:** 7 confirmed, 5 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under a footbridge, 0005, 0006, 0021, 0018, Airport Rail Link. Passes over street 0029, street 0030, street 0033, street 0046, street 0047, street 0048, street 0050, street 0049, street 0042, street 0045, street 0054, street 0055, 0066, street 0069, Eastern Line, Mae Nam Line, MRT Orange Line, under construction.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                 |
-| ---------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                          |
-| G2 Direction and lane layout | Conditional pass | Direction known. Lane count only estimated on 430 to 597 m, 597 to 700 m, 2098 to 2230 m. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 6 turns between the 12 roads, all confirmed. 5 other turns stay closed                                                              |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                        |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                        |
-| G6 Structure relationships   | Conditional pass | Order at 19 mapped crossings comes from the map; at 12 of them the lower road has no layer tag. No second source checks most of it  |
-| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below a footbridge, 0005, 0006, 0021, 0018, Airport Rail Link               |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged               |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                           |
+| Gate                         | Result           | Why                                                                                                                                          |
+| ---------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                   |
+| G2 Direction and lane layout | Conditional pass | Direction known. Lane count only estimated on 430 to 597 m, 597 to 700 m, 2098 to 2230 m. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 6 turns between the 12 roads, all confirmed. 5 other turns stay closed                                                                       |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                 |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                 |
+| G6 Structure relationships   | Conditional pass | Order at 19 mapped crossings comes from the map; at 12 of them the lower road has no layer tag. No second source checks most of it           |
+| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below a footbridge, 0005, 0006, 0021, 0018, Airport Rail Link                        |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                        |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                    |
 
 ### 0002: Northbound
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 3 lanes all the way; ramp lanes come on top at the fork and the joint (High confidence). Second reading Pending.
+- **Lane layout:** 3 lanes all the way; ramp lanes come on top at the fork and the joint (High confidence). Second reading Skipped by owner.
 - **Movements:** 5 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under 0018, 0021, 0005, 0006, Airport Rail Link. Passes over street 0069, 0065, 0066, street 0054, street 0055, street 0040, street 0042, street 0045, street 0051, street 0049, street 0029, street 0030, street 0033, street 0046, street 0047, street 0048, Eastern Line, Mae Nam Line, MRT Orange Line, under construction.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 4 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 20 mapped crossings comes from the map; at 10 of them the lower road has no layer tag. No second source checks most of it       |
-| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below 0018, 0021, 0005, 0006, Airport Rail Link                                  |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 4 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 20 mapped crossings comes from the map; at 10 of them the lower road has no layer tag. No second source checks most of it                |
+| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below 0018, 0021, 0005, 0006, Airport Rail Link                                           |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0005: Eastbound
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 4 lanes, 3 between the fork and the joint, then 4 (High confidence). Second reading Pending.
+- **Lane layout:** 4 lanes, 3 between the fork and the joint, then 4 (High confidence). Second reading Skipped by owner.
 - **Movements:** 3 confirmed, 1 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under 0016, 0014. Passes over 0001, 0002, 0012, street 0050, street 0051, street 0049, street 0042, street 0041.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 3 turns between the 12 roads, all confirmed. 1 other turns stay closed                                                                   |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 10 mapped crossings comes from the map; at 3 of them the lower road has no layer tag. No second source checks most of it        |
-| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below 0016, 0014                                                                 |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 3 turns between the 12 roads, all confirmed. 1 other turns stay closed                                                                            |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 10 mapped crossings comes from the map; at 3 of them the lower road has no layer tag. No second source checks most of it                 |
+| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below 0016, 0014                                                                          |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0006: Westbound
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 4 lanes, 3 between the fork and the joint with 0017, then 4 (High confidence). Second reading Pending.
+- **Lane layout:** 4 lanes, 3 between the fork and the joint with 0017, then 4 (High confidence). Second reading Skipped by owner.
 - **Movements:** 4 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under 0014, 0016. Passes over 0001, 0002, street 0041, street 0042, 0012, street 0050, street 0051.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 4 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 9 mapped crossings comes from the map; at 2 of them the lower road has no layer tag. No second source checks most of it         |
-| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below 0014, 0016                                                                 |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 4 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 9 mapped crossings comes from the map; at 2 of them the lower road has no layer tag. No second source checks most of it                  |
+| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below 0014, 0016                                                                          |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0014: From phaya thai to 0020
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 2 lanes (High confidence). Second reading Pending.
+- **Lane layout:** 2 lanes (High confidence). Second reading Skipped by owner.
 - **Movements:** 2 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under nothing mapped. Passes over 0005, 0006, 0016, street 0049, street 0042.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 5 mapped crossings comes from the map; at 1 of them the lower road has no layer tag. No second source checks most of it         |
-| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                          |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 5 mapped crossings comes from the map; at 1 of them the lower road has no layer tag. No second source checks most of it                  |
+| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                                   |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0015: Westbound to the fork
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 4 lanes: the left 2 lead to 0017, the right 2 to 0016 (High confidence). Second reading Pending.
+- **Lane layout:** 4 lanes: the left 2 lead to 0017, the right 2 to 0016 (High confidence). Second reading Skipped by owner.
 - **Movements:** 2 confirmed, 2 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under nothing mapped. Passes over street 0042.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. 2 other turns stay closed                                                                   |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 1 mapped crossings comes from the map layers. No second source checks most of it                                                |
-| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                          |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. 2 other turns stay closed                                                                            |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 1 mapped crossings comes from the map layers. No second source checks most of it                                                         |
+| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                                   |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0017: To phaya thai
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 2 lanes (High confidence). Second reading Pending.
+- **Lane layout:** 2 lanes (High confidence). Second reading Skipped by owner.
 - **Movements:** 2 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under nothing mapped. Passes over street 0042.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 1 mapped crossings comes from the map layers. No second source checks most of it                                                |
-| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                          |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 1 mapped crossings comes from the map layers. No second source checks most of it                                                         |
+| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                                   |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0018: Towards din daeng
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 2 lanes (High confidence). Second reading Pending.
+- **Lane layout:** 2 lanes (High confidence). Second reading Skipped by owner.
 - **Movements:** 2 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under 0021. Passes over 0001, 0002, street 0042, street 0050, street 0051.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 6 mapped crossings comes from the map; at 2 of them the lower road has no layer tag. No second source checks most of it         |
-| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below 0021                                                                       |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 6 mapped crossings comes from the map; at 2 of them the lower road has no layer tag. No second source checks most of it                  |
+| G7 Vehicle clearance         | Fail             | Blocked: no clear height and no deck thickness is known below 0021                                                                                |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0019: Towards phloen chit
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 3 lanes (High confidence). Second reading Pending.
+- **Lane layout:** 3 lanes (High confidence). Second reading Skipped by owner.
 - **Movements:** 2 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under nothing mapped. Passes over street 0045.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 1 mapped crossings comes from the map layers. No second source checks most of it                                                |
-| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                          |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 1 mapped crossings comes from the map layers. No second source checks most of it                                                         |
+| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                                   |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0020: Eastbound to the split
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 5 lanes: the left 3 become 0019, the right 2 become 0018 (High confidence). Second reading Pending.
+- **Lane layout:** 5 lanes: the left 3 become 0019, the right 2 become 0018 (High confidence). Second reading Skipped by owner.
 - **Movements:** 4 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under nothing mapped. Passes over street 0037, street 0038.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 4 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 2 mapped crossings comes from the map layers. No second source checks most of it                                                |
-| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                          |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 4 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 2 mapped crossings comes from the map layers. No second source checks most of it                                                         |
+| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                                   |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0021: From phloen chit towards si rat
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 2 lanes (High confidence). Second reading Pending.
+- **Lane layout:** 2 lanes (High confidence). Second reading Skipped by owner.
 - **Movements:** 2 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under nothing mapped. Passes over 0001, 0002, 0018, street 0040, street 0045, street 0042, street 0043, street 0051, street 0050.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 10 mapped crossings comes from the map; at 2 of them the lower road has no layer tag. No second source checks most of it        |
-| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                          |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 10 mapped crossings comes from the map; at 2 of them the lower road has no layer tag. No second source checks most of it                 |
+| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                                   |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |
 
 ### 0022: From asok to 0020
 
 - **Horizontal position:** OpenStreetMap line, error UNKNOWN.
-- **Lane layout:** 2 lanes up to the joint with 0014 (High confidence). Second reading Pending.
+- **Lane layout:** 2 lanes up to the joint with 0014 (High confidence). Second reading Skipped by owner.
 - **Movements:** 2 confirmed, 0 not and closed.
 - **Vertical reference:** UNKNOWN. **Vertical profile:** UNKNOWN.
 - **Structures:** passes under nothing mapped. Passes over street 0041, street 0044.
 - **Vehicle clearance:** UNKNOWN. Deck thickness UNKNOWN.
 - **Source rights:** map line under ODbL. No height source in use.
 
-| Gate                         | Result           | Why                                                                                                                                      |
-| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                               |
-| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is PENDING |
-| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                       |
-| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                             |
-| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                             |
-| G6 Structure relationships   | Conditional pass | Order at 2 mapped crossings comes from the map layers. No second source checks most of it                                                |
-| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                          |
-| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                    |
-| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                |
+| Gate                         | Result           | Why                                                                                                                                               |
+| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Horizontal geometry       | Fail             | The map line is the only line in use. No allowed source checks it, so its error is unknown                                                        |
+| G2 Direction and lane layout | Conditional pass | Direction known. Every stretch counted on recent video and looked at again by the same reader. The independent second reading is SKIPPED BY OWNER |
+| G3 Road connections          | Pass             | 2 turns between the 12 roads, all confirmed. No other turn is open                                                                                |
+| G4 Vertical reference        | Fail             | No height datum and no reference level. The only published heights are excluded by the owner                                                      |
+| G5 Vertical profile          | Fail             | No height profile rests on evidence. Only the estimate of package 6 is left, and it follows from assumptions                                      |
+| G6 Structure relationships   | Conditional pass | Order at 2 mapped crossings comes from the map layers. No second source checks most of it                                                         |
+| G7 Vehicle clearance         | Fail             | Blocked: nothing passes above it, but the clear height it leaves for the roads below is unknown                                                   |
+| G8 Source rights             | Conditional pass | The map line may be used under ODbL, with credit and share-alike. No height source is in use, so none could be judged                             |
+| G9 Data validation           | Pass             | Records pass every structural and cross-reference check. This says nothing about the road                                                         |

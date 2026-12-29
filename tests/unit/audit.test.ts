@@ -88,7 +88,7 @@ describe('final research audit', () => {
       ),
     ).toContain('is not licensed');
     expect(broken((d) => (d.readiness.ready[0].use = 'copy'))).toContain('needs permission');
-    expect(broken((d) => d.gaps.gaps.pop())).toContain('unknown gap EVG');
+    expect(broken((d) => d.gaps.gaps.splice(31, 1))).toContain('unknown gap EVG');
     expect(broken((d) => (d.readiness.gates[0].result = 'PASS'))).toContain('cannot pass');
     expect(broken((d) => (d.readiness.recommendation.outcome = 1))).toContain('not ready');
   });

@@ -73,7 +73,7 @@ ${table(
 ## What this changes
 
 - **Lane list:** the stretch from 430 to 597 m on 0001 is no longer UNKNOWN. It is an estimate: four lanes that spread out.
-- **Lane gate G2 on 0001** moves from fail to conditional. It cannot pass: the taper is an estimate and the [second reading](${doc('SECOND_READER_PACKET')}) is pending.
+- **Lane gate G2 on 0001** moves from fail to conditional. It cannot pass: the taper is an estimate and the [second reading](${doc('SECOND_READER_PACKET')}) was skipped by the owner.
 - **Orange Line:** the works on the right side just after the plaza are now supported by a dated notice, so they may be shown as such where the videos show them.
 
 ## Reuse
@@ -101,7 +101,7 @@ ${KEY}
 
 ## The change that matters
 
-**Ramp 0022 has two lanes up to its joint with 0014, not three.** Both earlier packages said three at the end. The third lane opens on the left at the joint, so it belongs to 0020. The mistake passed two rounds with the same reader. That is why a [second person](${doc('SECOND_READER_PACKET')}) has to read the videos.
+**Ramp 0022 has two lanes up to its joint with 0014, not three.** Both earlier packages said three at the end. The third lane opens on the left at the joint, so it belongs to 0020. The mistake passed two rounds with the same reader. A [second person](${doc('SECOND_READER_PACKET')}) might catch others; the owner skipped that reading.
 
 ## Register
 
@@ -143,9 +143,9 @@ function packet({ packet: p }: Evidence) {
 
 ${PKG}
 
-**Status of the independent review: ${p.review.status}.** No second person has read the videos yet.
+**Status of the independent review: ${p.review.status}.** No second person has read the videos. The owner decided on 2026-12-29 to go on without it (\`${p.review.decision}\`), so every lane count rests on one reader. The questions stay here unanswered, in case they are wanted later.
 
-**For the reader:** please count lanes at ${p.items.length} places in public videos. Do not open other pages of this project before you finish; they contain earlier answers.
+**For a reader, if there is ever one:** please count lanes at ${p.items.length} places in public videos. Do not open other pages of this project before you finish; they contain earlier answers.
 
 ## Rules
 

@@ -36,8 +36,12 @@ describe('package 10.4 evidence', () => {
     expect(broken((e) => (e.review.reviews[0].changed = true))).toContain('change not explained');
   });
 
-  it('keeps the second reading pending, blank and blind', () => {
+  it('keeps the skipped second reading blank, blind and tied to a decision', () => {
     expect(broken((e) => (e.packet.review.status = 'COMPLETED'))).toContain('separate person');
+    expect(broken((e) => delete e.packet.review.decision)).toContain(
+      'only a decision of the owner',
+    );
+    expect(broken((e) => (e.packet.review.status = 'PENDING'))).toContain('only a decision of the owner'); // prettier-ignore
     expect(broken((e) => (e.packet.review.reader = 'Someone'))).toContain('separate person');
     expect(broken((e) => (e.packet.items[4].answer.lanes = 3))).toContain('already answered');
     expect(broken((e) => (e.packet.items[4].place = 'Three lanes'))).toContain('gives the answer away'); // prettier-ignore

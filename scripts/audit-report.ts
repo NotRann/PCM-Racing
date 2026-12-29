@@ -37,7 +37,7 @@ ${PKG}
 
 Audited on ${r.audited}. Three of six gates fail. Nothing in the project is VERIFIED: that level needs measured data or two independent sources.
 
-**The owner's five decisions of 2026-12-29 are included.** Rann Teva approved the south edge, signed the movement list as documented, set the world in 2026, made ordinary streets scenery and excluded the EXAT expressway layer. No decision raised a confidence level. See [owner decisions](${doc('OWNER_DECISIONS')}).
+**The owner's six decisions of 2026-12-29 are included.** Rann Teva approved the south edge, signed the movement list as documented, set the world in 2026, made ordinary streets scenery, excluded the EXAT expressway layer and skipped an independent second reading of the lanes. No decision raised a confidence level. See [owner decisions](${doc('OWNER_DECISIONS')}).
 
 **The 12 roads of the first slice were judged gate by gate,** last in package 10.4 and without the excluded layer. None passes. See [one record for each road](${doc('INTEGRATED_ROADS')}).
 
@@ -156,7 +156,7 @@ ${table(
 
 ## B. Conditional
 
-**These wait for four gaps: a checked position (G2), heights with a known zero (G32), clearances (G14) and a second reading of the lanes (G34).** Package 10.4 tested all 12 against nine stricter gates, and [none passes](${doc('INTEGRATED_ROADS')}).
+**These wait for three gaps: a checked position (G2), heights with a known zero (G32) and clearances (G14).** Package 10.4 tested all 12 against nine stricter gates, and [none passes](${doc('INTEGRATED_ROADS')}).
 
 ${r.conditional
   .map(
@@ -458,7 +458,7 @@ ${PKG}
 
 The owner's questions are answered: see [owner decisions](${doc('OWNER_DECISIONS')}). **The EXAT expressway layer is out, and nobody writes to EXAT or the ministry.** Positions and heights must come from another source.
 
-**Next task: the second reading of the lanes (G34).** One person who took no part so far answers the [packet](${doc('SECOND_READER_PACKET')}). It needs no visit and no software, only the videos.
+**Next task: one reference level (G32).** Look for a public benchmark near the 12 roads with a published height and a named datum. Every height in the project waits for it. The independent second reading of the lanes was skipped by the owner, so their counts rest on one reader.
 
 ${KEYS}
 
@@ -469,7 +469,7 @@ ${KEYS}
 | 1 | Connections | List signed. Look for 2026 drives of the three movements last seen in 2025 | Find drives for 0008, 0010, 0011, 0012, 0013, 0016 and the tollway (G4 to G8). Record street junctions (G10) | Every road is confirmed, closed or scenery |
 | 2 | Boundary | South edge approved. Corners stay approximate (G2) | Move the north edge past the tollway climb (G16) | The boundary file says verified |
 | 3 | Vertical data | **No allowed source gives a level.** Tie three places to a public benchmark, then rebuild the profile (G32). Chaturathit Road was [searched without result](${doc('CHATURATHIT_HEIGHT_RESEARCH')}): ask the city for a drawing or a water level (G15). Clear height under the rail link (G17) | Underpass depth (G19) | Every included deck has a height, a range and a method |
-| 4 | Road and structure references | **Lanes are counted on all 12 roads, with the [toll plaza](${doc('TOLL_PLAZA_LANE_RESEARCH')}). Now the second reading (G34) and a position check from an allowed source (G2).** Count columns (G18). Views of the streets below (G20) | Night and rain (G23) | One line is chosen and its uncertainty is stated in metres |
+| 4 | Road and structure references | **Lanes are counted on all 12 roads, with the [toll plaza](${doc('TOLL_PLAZA_LANE_RESEARCH')}). Now a position check from an allowed source (G2).** Count columns (G18). Views of the streets below (G20) | Night and rain (G23) | One line is chosen and its uncertainty is stated in metres |
 | 5 | Buildings | Match the towers seen in the confirmed drives to outlines (G26) | Front row, then the rest (G25, G27) | The front row has floors, category and a picture |
 | 6 | Signs and markings | Read each gantry in the confirmed drives (G29). Count dashes (G30). Look for dated 2026 views of the Orange Line works (G28) | Ask for permission for symbols and letters (G31) | Each sign has a road, a place along it and a date |
 | 7 | Datasets | Agree one spelling of confidence (X13). Turn the confirmed roads into a road network file, with closed ends | Extend the connection file to streets | \`world:validate\` accepts it with every estimate listed |

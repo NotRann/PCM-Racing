@@ -251,7 +251,7 @@ describe('package 10.3 records', () => {
   it('keeps the lane gate shut until another person has read the videos', () => {
     const g2 = (r: Reconciled) => r.integrated.roads[1].gates.find((g) => g.gate === 'G2')!;
     expect(g2(reconcile(loadInputs(root))).result).toBe('CONDITIONAL PASS');
-    expect(broken(keep, (r) => (g2(r).result = 'PASS'))).toContain('before the second reading');
+    expect(broken(keep, (r) => (g2(r).result = 'PASS'))).toContain('without a second reading');
     expect(broken((i) => (i.secondReader.status = 'COMPLETED'))).toContain(
       'only a separate person',
     );

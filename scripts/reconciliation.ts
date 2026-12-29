@@ -569,7 +569,7 @@ export function reconciliationProblems(input: Inputs, result: Reconciled): strin
 
   // The second reading is done by another person, or it is not done.
   const { status, readings } = input.secondReader;
-  if (status !== 'PENDING' || readings.length)
+  if (!['PENDING', 'SKIPPED BY OWNER'].includes(status) || readings.length)
     out.push('second reading: only a separate person may complete it, with a decision record');
 
   // Positions and gates.
@@ -597,7 +597,7 @@ export function reconciliationProblems(input: Inputs, result: Reconciled): strin
     if (r.horizontalPosition.uncertaintyMetres === null && result_('G1') !== 'FAIL')
       out.push(`${r.road}: G1 cannot pass with an unknown error`);
     if (input.secondReader.status !== 'COMPLETED' && result_('G2') === 'PASS')
-      out.push(`${r.road}: G2 cannot pass before the second reading`);
+      out.push(`${r.road}: G2 cannot pass without a second reading`);
     if (r.mayBeBuilt || r.mayBeDriven) out.push(`${r.road}: opened by a research package`);
     if (r.gates.some((g) => g.result === 'FAIL') && r.overall !== 'FAIL')
       out.push(`${r.road}: overall result hides a failed gate`);

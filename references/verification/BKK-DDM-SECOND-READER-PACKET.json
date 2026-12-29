@@ -2,7 +2,7 @@
   "title": "Lane questions for an independent second reader",
   "schema": 1,
   "prepared": "2026-12-29",
-  "review": {"status": "PENDING", "reader": null, "date": null, "readings": []},
+  "review": {"status": "SKIPPED BY OWNER", "decision": "DEC-BKK-DDM-006", "reader": null, "date": null, "readings": []},
   "rules": ["The reader is a separate person who did not take part in packages 10.2 to 10.4", "Answer before opening any other lane record of this project", "A lane lies between two painted lines. The paved strip outside an edge line, hatched areas and the shoulder are not lanes", "Lanes that leave or join are counted on their own", "Count lines, not cars", "Leave a field empty when the picture does not settle it"],
   "after": "Compare with BKK-DDM-LANE-SEGMENTS.json only when all answers are written down. Record every difference; do not change an answer. The owner then records who read it and when.",
   "items": [

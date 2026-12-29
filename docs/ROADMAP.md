@@ -54,7 +54,7 @@ Documents only; no features.
 
 - Research so far (work packages 1 to 10): the map extract and the [final audit](BANGKOK_PROTOTYPE_01_FINAL_RESEARCH_AUDIT.md) are complete. Boundary, connections, videos, heights, pictures, [buildings](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md) and [Thai road standards](BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md) are partly complete. Official data was closed without data.
 - Lanes were counted on road-level video (packages 10.2 to 10.4). The position check of package 10.2 is excluded from use, with the EXAT layer that it rested on.
-- [One record for each of the 12 first roads](BANGKOK_PROTOTYPE_01_INTEGRATED_ROADS.md) (packages 10.3 and 10.4). None passes its nine gates. Open: a checked position, a reference level, height profiles, every clearance, and an [independent second reading](BANGKOK_PROTOTYPE_01_SECOND_READER_PACKET.md) of the lanes.
+- [One record for each of the 12 first roads](BANGKOK_PROTOTYPE_01_INTEGRATED_ROADS.md) (packages 10.3 and 10.4). None passes its nine gates. Open: a checked position, a reference level, height profiles and every clearance. The owner skipped an independent second reading of the lanes.
 - **Result of the audit: research required before reconstruction.** The [first version](BANGKOK_PROTOTYPE_01_OWNER_DECISIONS.md) shows 2026, with documented main routes drivable and ordinary streets as scenery. Next is the evidence for a first slice at Makkasan, in the [next phase plan](BANGKOK_PROTOTYPE_01_NEXT_PHASE_PLAN.md).
 - Verified Din Daeng–Makkasan reconstruction. The gate is in [BANGKOK_PROTOTYPE_01.md](BANGKOK_PROTOTYPE_01.md).
 

@@ -116,6 +116,7 @@ export function independentRecords(input: Current) {
     pictures: input.pictures.map((p) => p.id),
   };
 
+  // A skipped reading is no reading: it never lifts the lane gate.
   const review = input.secondReader.status;
   const roads = TARGETS.map((road) => {
     const l = input.lanes.roads.find((x) => x.road === road)!;

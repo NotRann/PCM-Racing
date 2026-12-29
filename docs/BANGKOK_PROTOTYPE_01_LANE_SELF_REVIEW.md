@@ -14,7 +14,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 ## The change that matters
 
-**Ramp 0022 has two lanes up to its joint with 0014, not three.** Both earlier packages said three at the end. The third lane opens on the left at the joint, so it belongs to 0020. The mistake passed two rounds with the same reader. That is why a [second person](BANGKOK_PROTOTYPE_01_SECOND_READER_PACKET.md) has to read the videos.
+**Ramp 0022 has two lanes up to its joint with 0014, not three.** Both earlier packages said three at the end. The third lane opens on the left at the joint, so it belongs to 0020. The mistake passed two rounds with the same reader. A [second person](BANGKOK_PROTOTYPE_01_SECOND_READER_PACKET.md) might catch others; the owner skipped that reading.
 
 ## Register
 

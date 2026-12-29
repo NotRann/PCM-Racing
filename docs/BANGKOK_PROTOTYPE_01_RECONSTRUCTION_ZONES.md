@@ -68,7 +68,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 - **Known:** Two main roads, both directions, with signs read in 2025 and 2026.
 - **Missing:** A checked position, heights, three ramps
-- **Next:** Second lane reading; one reference level. Gaps G2, G32, G4, G8, G12, G14, G17.
+- **Next:** One reference level from an allowed source. Gaps G2, G32, G4, G8, G12, G14, G17.
 
 | Evidence     | Level   | Why                                                                                |
 | ------------ | ------- | ---------------------------------------------------------------------------------- |
@@ -86,7 +86,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 - **Known:** Eight ramps, their forks and merges, stacking order and most signs.
 - **Missing:** Ramps 0012 and 0016, heights, columns, streets below
-- **Next:** Second lane reading; find drives to Rama IX from the north. Gaps G2, G32, G4, G5, G14, G15, G18, G20.
+- **Next:** Find drives to Rama IX from the north. Gaps G2, G32, G4, G5, G14, G15, G18, G20.
 
 | Evidence     | Level   | Why                                                                  |
 | ------------ | ------- | -------------------------------------------------------------------- |
@@ -104,7 +104,7 @@ Through Makkasan from 100.5432 to 100.5571 E, expressway 0005 and 0006. Roads 00
 
 - **Known:** Both main roads, lanes, gantry texts.
 - **Missing:** A checked position, heights, columns
-- **Next:** Second lane reading; one reference level. Gaps G2, G32, G14, G18.
+- **Next:** One reference level from an allowed source. Gaps G2, G32, G14, G18.
 
 | Evidence     | Level   | Why                                                                                            |
 | ------------ | ------- | ---------------------------------------------------------------------------------------------- |

@@ -714,7 +714,7 @@ ${table(
   ]),
 )}
 
-A good result at one gate does not make up for another. **Lane gate G2 cannot pass while the independent second reading is ${i.secondReader.status}.**
+A good result at one gate does not make up for another. **Lane gate G2 cannot pass without an independent second reading. That reading is ${i.secondReader.status}.**
 
 ## Conflicts, and what was decided
 
