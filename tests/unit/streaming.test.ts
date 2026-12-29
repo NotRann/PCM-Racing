@@ -132,6 +132,21 @@ describe('SectorStreamer', () => {
     expect(streamer.stats().totalUnloads).toBe(0);
   });
 
+  it('does not leave a late sector waiting when the player has moved on', async () => {
+    const consumer = new FakeConsumer();
+    const streamer = new SectorStreamer(new FakeSource(), [consumer], config());
+    streamer.update(still(256, 256));
+    await flush();
+    // Some sectors loaded for the first place now lie between the two radii.
+    for (let i = 0; i < 3; i++) {
+      streamer.update(still(256 + 700, 256));
+      await flush();
+    }
+    streamer.update(still(256 + 700, 256));
+    expect(streamer.stats().waiting).toBe(0);
+    expect(streamer.stats().cached).toBeGreaterThan(0);
+  });
+
   it('loads ahead of a fast vehicle', async () => {
     const consumer = new FakeConsumer();
     const streamer = new SectorStreamer(new FakeSource(), [consumer], config());

@@ -108,7 +108,10 @@ export class SectorStreamer {
     const distance = (c: SectorCoord) => this.effectiveDistance(focus, c);
 
     for (const [id, record] of this.records) {
-      if (distance(record.coord) > this.config.unloadRadius) this.unload(id, record);
+      const away = distance(record.coord);
+      // A sector that arrived after the player left goes to the cache instead of waiting for ever.
+      const stranded = record.state === 'loaded' && away > this.config.loadRadius;
+      if (away > this.config.unloadRadius || stranded) this.unload(id, record);
     }
 
     const wanted = this.candidates(focus)
