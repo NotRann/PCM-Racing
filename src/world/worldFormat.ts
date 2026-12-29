@@ -2,7 +2,7 @@ import type { BarrierRange, CrossSection, RoadStructure, RoadSurface } from '../
 import { parseSectorId, sectorId, type SectorId } from './sectorGrid';
 
 /** Bump when the compiled tile layout changes; the loader rejects other versions. */
-export const WORLD_FORMAT_VERSION = 1;
+export const WORLD_FORMAT_VERSION = 2;
 
 /**
  * What may be claimed about a world's geography. The UI shows this value, so a world cannot be
@@ -27,6 +27,11 @@ export interface WorldManifest {
   sectorSize: number;
   sectors: { id: SectorId; bytes: number }[];
   spawns: SpawnPoint[];
+  /** Files beside the manifest, where the world has them. */
+  evidence?: string;
+  traffic?: string;
+  /** Lines of text on the sign boards; a gantry names its board by number. */
+  signs?: string[][];
 }
 
 /** Numbers per frame: station, position (3), unit tangent (3). */
@@ -41,10 +46,22 @@ export interface RoadPiece {
   barriers: BarrierRange[];
   /** [s, x, y, z, tx, ty, tz] repeated. `s` is measured along the whole road. */
   frames: number[];
+  /** Left and right paved edge at every frame, where the width changes; replaces `section`. */
+  edges?: number[];
+  /** Painted lines as [station, lateral offset] pairs. Replaces the lines derived from `section`. */
+  lines?: { style: LineStyle; points: number[] }[];
+  /** Depth of deck and beams, and what the road is for. Absent in simple test worlds. */
+  deck?: number;
+  use?: RoadUse;
+  /** Lamp rhythm along the road in metres; 0 or absent means unlit. */
+  lampSpacing?: number;
   /** True when the piece continues in another sector with an identical frame. */
   startSeam: boolean;
   endSeam: boolean;
 }
+
+export type RoadUse = 'drivable' | 'closed' | 'scenery';
+export type LineStyle = 'solid-white' | 'solid-yellow' | 'dashed-white' | 'wide-white';
 
 export interface JunctionPatch {
   nodeId: string;
@@ -59,6 +76,70 @@ export interface Pier {
   bottom: number;
   top: number;
   heading: number;
+  width?: number;
+  /** Beam on top, from left to right of the column, metres. */
+  cap?: [left: number, right: number];
+}
+
+export type WallKind = 'closure' | 'works' | 'island' | 'fence';
+
+/** A barrier that belongs to no road edge: closed ends, plaza islands. Can be hit. */
+export interface Wall {
+  kind: WallKind;
+  /** x, y, z triples along the foot. */
+  path: number[];
+  height: number;
+  thickness: number;
+}
+
+export interface Building {
+  id: string;
+  /** x, z pairs, counter-clockwise seen from above, not closed. */
+  ring: number[];
+  height: number;
+  style: BuildingStyle;
+  /** 0-1, for variety that is the same at every start. */
+  seed: number;
+  /** False when the height is a placeholder. */
+  known: boolean;
+}
+export type BuildingStyle = 'shophouse' | 'apartment' | 'office' | 'glass' | 'industrial' | 'house';
+
+export type AreaKind = 'green' | 'water' | 'bare' | 'track';
+export interface Area {
+  kind: AreaKind;
+  /** x, z pairs. */
+  ring: number[];
+}
+
+export type PropKind =
+  | 'tree'
+  | 'palm'
+  | 'bush'
+  | 'lamp'
+  | 'pole'
+  | 'gantry'
+  | 'billboard'
+  | 'booth'
+  | 'cone'
+  | 'cushion'
+  | 'tank'
+  | 'sign'
+  | 'car'
+  | 'footbridge';
+/** Numbers per prop: x, y, z, heading, size, variant. */
+export const PROP_STRIDE = 6;
+
+export interface Scenery {
+  buildings: Building[];
+  areas: Area[];
+  walls: Wall[];
+  /** Flat arrays, PROP_STRIDE numbers each. */
+  props: Partial<Record<PropKind, number[]>>;
+  /** Overhead cables: x, y, z of both ends and the sag. */
+  cables: number[];
+  /** Roofs over the toll plaza: centre, heading, half width, half length, underside. */
+  canopies: { x: number; y: number; z: number; heading: number; width: number; length: number }[];
 }
 
 export interface SectorTile {
@@ -68,6 +149,7 @@ export interface SectorTile {
   roads: RoadPiece[];
   junctions: JunctionPatch[];
   piers: Pier[];
+  scenery?: Scenery;
 }
 
 export class WorldFormatError extends Error {
@@ -113,6 +195,9 @@ export function parseSectorTile(json: unknown, expectedId: SectorId): SectorTile
       r.frames.length >= 2 * FRAME_STRIDE &&
       r.frames.length % FRAME_STRIDE === 0;
     if (!ok) fail(`Sector ${expectedId}: road ${r.roadId} has invalid frames`);
+    if (r.edges && r.edges.length !== (r.frames.length / FRAME_STRIDE) * 2) {
+      fail(`Sector ${expectedId}: road ${r.roadId} has invalid edges`);
+    }
   }
   for (const j of t.junctions) {
     if (!finiteArray(j.outline) || j.outline.length < 9 || j.outline.length % 3 !== 0) {

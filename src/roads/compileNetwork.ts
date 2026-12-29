@@ -31,11 +31,11 @@ const PIER_SPACING = 40;
 const PIER_MIN_HEIGHT = 3.5;
 const PIER_MARGIN = 2;
 
-interface Frame extends CurveSample {
+export interface Frame extends CurveSample {
   s: number;
 }
 
-const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
+export const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
 
 /**
  * Splits a source network into sector tiles. Every road is sampled once in world space and then
@@ -171,9 +171,15 @@ export function compileNetwork(network: RoadNetwork): CompiledWorld {
   };
 }
 
-function sampleFrames(curve: ReferenceCurve): Frame[] {
-  const crossings = sectorCrossings(curve);
-  const steps = Math.max(1, Math.round(curve.length / FRAME_SPACING));
+/** Frames every few metres, at both ends, at sector boundaries and at `extra` stations. */
+export function sampleFrames(
+  curve: ReferenceCurve,
+  extra: readonly number[] = [],
+  spacing = FRAME_SPACING,
+): Frame[] {
+  const crossings = [...sectorCrossings(curve)];
+  for (const s of extra) if (!crossings.some((c) => Math.abs(c - s) < 0.05)) crossings.push(s);
+  const steps = Math.max(1, Math.round(curve.length / spacing));
   const regular = Array.from({ length: steps + 1 }, (_, i) => (i / steps) * curve.length).filter(
     (s) => !crossings.some((c) => Math.abs(c - s) < 0.05),
   );

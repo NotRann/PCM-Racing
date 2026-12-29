@@ -30,6 +30,8 @@ export interface BarrierRange {
   fromS: number;
   /** Omitted means "to the end of the road". */
   toS?: number;
+  /** Movable barriers of a closure, or the fixed parapet when absent. */
+  style?: 'works';
 }
 
 /** Where a road's shape came from, and whether somebody has checked it. */

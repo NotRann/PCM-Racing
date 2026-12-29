@@ -1,10 +1,13 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { compileNetwork } from '../src/roads/compileNetwork';
 import { OUTPUT_ROOT, WORLDS } from './worlds';
 
-for (const network of WORLDS) {
-  const { manifest, tiles } = compileNetwork(network);
-  const directory = new URL(`${network.id}/`, OUTPUT_ROOT);
+for (const world of WORLDS) {
+  const problems = world.check();
+  if (problems.length > 0) {
+    throw new Error(`${world.id} is invalid:\n  ${problems.join('\n  ')}`);
+  }
+  const { manifest, tiles, files, summary } = world.build();
+  const directory = new URL(`${world.id}/`, OUTPUT_ROOT);
   await rm(directory, { recursive: true, force: true });
   await mkdir(new URL('sectors/', directory), { recursive: true });
   await writeFile(new URL('manifest.json', directory), JSON.stringify(manifest));
@@ -14,7 +17,10 @@ for (const network of WORLDS) {
     bytes += json.length;
     await writeFile(new URL(`sectors/${id}.json`, directory), json);
   }
+  for (const [name, content] of Object.entries(files)) {
+    await writeFile(new URL(name, directory), JSON.stringify(content));
+  }
   console.log(
-    `${network.id}: ${network.roads.length} roads, ${tiles.size} sectors, ${(bytes / 1024).toFixed(0)} KiB (${network.geographicStatus})`,
+    `${world.id}: ${summary}, ${tiles.size} sectors, ${(bytes / 1024).toFixed(0)} KiB (${manifest.geographicStatus})`,
   );
 }

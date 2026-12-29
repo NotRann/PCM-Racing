@@ -1,6 +1,5 @@
 import { cpus } from 'node:os';
 import { PreliminaryPhysics } from '../src/physics/preliminaryPhysics';
-import { compileNetwork } from '../src/roads/compileNetwork';
 import { RoadSurfaceIndex } from '../src/roads/roadSurfaceIndex';
 import { buildSectorMeshes } from '../src/roads/sectorMesh';
 import { COMPACT_SEDAN } from '../src/vehicles/catalog';
@@ -15,8 +14,8 @@ const time = (fn: () => void): number => {
 const report = (name: string, value: string) => console.log(`${name.padEnd(34)}${value}`);
 
 report('CPU', cpus()[0]?.model ?? 'unknown');
-for (const network of WORLDS) {
-  const { tiles, manifest } = compileNetwork(network);
+for (const world of WORLDS) {
+  const { tiles, manifest } = world.build();
   const withRoads = [...tiles.values()].filter((t) => t.roads.length > 0);
   const build = () =>
     withRoads.map((t) =>
