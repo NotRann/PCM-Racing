@@ -1,25 +1,25 @@
 {
   "id": "REF-BKK-DDM-0001",
   "type": "map-data",
-  "title": "OpenStreetMap roads, Din Daeng–Makkasan and surroundings",
-  "source": "OpenStreetMap via Overpass API (overpass-turbo.eu export)",
-  "url": "https://overpass-turbo.eu",
+  "title": "OpenStreetMap roads, Din Daeng–Makkasan, as of 2026-12-29T08:15:49Z",
+  "source": "Overpass API, overpass-api.de; query: [out:json][timeout:120];way[highway](13.735,100.530,13.780,100.570);out body geom;",
+  "url": "https://overpass-api.de/query_form.html",
   "creator": "OpenStreetMap contributors",
-  "captured": "2026-12-29",
+  "captured": null,
   "obtained": "2026-12-29",
-  "coverage": { "south": 13.735, "west": 100.535, "north": 13.775, "east": 100.575 },
-  "accuracy": "Not stated by the source. Not yet compared with an independent reference.",
+  "coverage": { "lon": 100.55, "lat": 13.7575, "heading": null },
+  "accuracy": "Varies by mapper; not checked",
   "licence": {
     "name": "ODbL 1.0",
     "commercialUse": true,
     "derivatives": true,
     "attribution": "© OpenStreetMap contributors",
-    "proof": "https://www.openstreetmap.org/copyright"
+    "proof": "https://osmfoundation.org/wiki/Licence_and_Legal_FAQ"
   },
   "file": {
-    "storage": "Kept outside Git by the project owner (export.json)",
-    "sha256": "33bd4b43db998c981e6fef9877dc4cc3fdc4e0265649ab46b1b0da46eb95c163"
+    "storage": "osm-din-daeng-makkasan-2026-12-29.json (outside Git)",
+    "sha256": "58bb5b5fe67d385c83f868bbc0ae55e962f5340dfd2853004c327685082eb922"
   },
   "derivedFrom": [],
-  "limitations": "No heights or lane widths. Railways and buildings were not requested. Several Phetchaburi–Phloen Chit ways carry the mapper note 'to be confirmed on the ground'."
+  "limitations": "Coverage point is the centre of the query box. Share-alike applies to derived databases. Roads only: no turn restrictions, signals, toll booths or buildings. No heights. Survey dates of individual roads are not recorded, so 'captured' is null."
 }
