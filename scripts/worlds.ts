@@ -2,7 +2,10 @@ import { compileNetwork } from '../src/roads/compileNetwork';
 import type { RoadNetwork } from '../src/roads/model';
 import { validateNetwork } from '../src/roads/validateNetwork';
 import { validateTrafficNetwork } from '../src/traffic/network';
-import { validateEvidenced } from '../src/world/data/assumptions/assumption-schema';
+import {
+  validateAssumptions,
+  validateEvidenced,
+} from '../src/world/data/assumptions/assumption-schema';
 import type { SectorId } from '../src/world/sectorGrid';
 import type { SectorTile, WorldManifest } from '../src/world/worldFormat';
 import { WORLD_ID, buildBangkokWorld, confirmedLinks } from '../world-data/bkk-ddm-01/world';
@@ -47,13 +50,17 @@ const bangkok: WorldSource = {
   check: () => checkBangkok(buildBangkokWorld()),
 };
 
+/** The EXAT layer: no permission to use it (owner decision). */
+const EXCLUDED = ['REF-BKK-DDM-0033'];
+
 /** Rules that the Bangkok world has to keep whatever values are chosen. */
 export function checkBangkok(world: ReturnType<typeof buildBangkokWorld>): string[] {
   const out = validateTrafficNetwork(world.traffic, confirmedLinks());
   const { roads, assumptions } = world.evidence;
+  out.push(...validateAssumptions(assumptions, EXCLUDED));
   const known = new Set(assumptions.map((a) => a.id));
   for (let i = 1; i <= 60; i++) known.add(`REF-BKK-DDM-${String(i).padStart(4, '0')}`);
-  known.delete('REF-BKK-DDM-0033');
+  EXCLUDED.forEach((id) => known.delete(id));
   for (const r of roads) {
     for (const k of ['line', 'direction', 'height', 'clearance'] as const) {
       out.push(...validateEvidenced(`${r.id} ${k}`, r[k], known));

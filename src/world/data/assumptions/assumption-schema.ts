@@ -53,8 +53,14 @@ export interface Evidenced<T> {
   notes?: string;
 }
 
-/** Returns human-readable problems; empty when the registry may be used. */
-export function validateAssumptions(list: readonly Assumption[]): string[] {
+/**
+ * Returns human-readable problems; empty when the registry may be used. `excluded` lists reference
+ * records that may not support anything in the game.
+ */
+export function validateAssumptions(
+  list: readonly Assumption[],
+  excluded: readonly string[] = [],
+): string[] {
   const out: string[] = [];
   const ids = new Set<string>();
   for (const a of list) {
@@ -68,7 +74,8 @@ export function validateAssumptions(list: readonly Assumption[]): string[] {
     for (const k of ['name', 'method', 'uncertainty', 'replaceWith'] as const)
       if (!a[k].trim()) out.push(`${a.id}: missing ${k}`);
     if (!/^\d{4}-\d\d-\d\d$/.test(a.reviewed)) out.push(`${a.id}: no review date`);
-    if (a.references.includes('REF-BKK-DDM-0033')) out.push(`${a.id}: rests on an excluded source`);
+    if (a.references.some((r) => excluded.includes(r)))
+      out.push(`${a.id}: rests on an excluded source`);
   }
   return out;
 }

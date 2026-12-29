@@ -37,11 +37,11 @@ The developer overlay (H) shows the status and the assumptions for the place whe
 
 - **Exits and joints.** Maps draw a ramp to the middle of the main road. The build moves it beside the last lane, by up to 10 m near the joint, and lets it drift back to the mapped line. `evidence.json` records the largest move for each road.
 - **Shared median.** Where two carriageways are mapped close together, both give way so that one barrier each fits between them.
-- **Heights at crossings.** Rounding the estimated profile brings some decks too close. The upper road is then raised, by up to 4.2 m on road 0001 where it climbs over Mit Maitri Road and its neighbours. These changes are listed per road and never written back to the research.
+- **Heights at crossings.** Rounding the estimated profile brings some decks too close. The upper road is then raised, by up to 4.2 m on road 0001 where it climbs over the streets 0028, 0029, 0030 and 0050. These changes are listed per road and never written back to the research.
 - **Closed ends.** Red and white barriers stand at both ends of the four main roads and at every unconfirmed connection: ramps 0011, 0012, 0013, 0016 and 0064, and the right-hand lanes of 0015. They belong to the game. None is a real closure.
 - **Toll plaza.** Ten channels and the closed tenth come from videos and notices. Channel width, islands, roof and booths are assumed. Traffic uses the four middle channels only.
 - **Left out.** Roads 0010, 0065, 0066 and 0067 are not built. Their lines and estimated heights cut into other roads near the closed ends. The Din Daeng underpass 0047 appears as a surface street, because nothing is known about its depth.
 - **Streets.** All 42 ordinary streets are scenery. About a thousand minor streets, water, green areas and 177 trees come from the map; their widths are placeholders.
-- **Buildings.** Outlines are mapped. Only about one in fifteen has a height with a source; the rest gets a height from its outline size. Buildings that would cut into a deck are lowered or left out.
+- **Buildings.** Outlines are mapped. Only 188 of 2,782 have a height with a source; the rest gets a height from its outline size. Buildings that would cut into a deck are lowered or left out.
 - **Airport Rail Link.** The line is mapped. Its height above the expressway is assumed; only the order (railway on top) is known.
 - **Everything else** (lamps, poles, cables, signs, posters, parked cars, most trees) is placed by rule.

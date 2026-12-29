@@ -47,17 +47,17 @@ Targets for 60 fps on a mid-range desktop GPU, defined in `src/core/performance.
 
 Taken in a cloud container with **no GPU**. It draws in software at about 0.7 frames a second at 960 x 540, which says nothing about real hardware. **Frame time on a physical GPU has not been measured**, so no claim about smoothness can be made yet.
 
-| Measure                                            | Result                                                |
-| -------------------------------------------------- | ----------------------------------------------------- |
-| Draw calls, including shadows and effects (medium) | 220 to 360                                            |
-| Triangles, including shadows (medium)              | about 1.8 million in a dense place: over budget       |
-| GPU memory reported by three.js                    | about 205 MB at 960 x 540                             |
-| JavaScript heap                                    | 100 to 150 MB                                         |
-| CPU work per frame                                 | 27 to 41 ms, mostly waiting for the software renderer |
-| Physics and traffic (150 vehicles)                 | 2 to 3 ms per frame, 12 steps each                    |
-| Bangkok world on disk                              | 3.7 MB in 129 sectors, uncompressed                   |
-| Road meshing per sector (both levels)              | 2.6 ms median, 53 ms worst                            |
-| Application code                                   | 1,136 kB, 328 kB compressed; car model 2.6 MB         |
+| Measure                                            | Result                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------ |
+| Draw calls, including shadows and effects (medium) | 220 to 360                                                               |
+| Triangles, including shadows                       | 1.8 million (medium) and 2.3 million (high) in dense places: over budget |
+| GPU memory reported by three.js                    | 205 MB (medium, 960 x 540), 270 MB (high, 1280 x 720)                    |
+| JavaScript heap                                    | 100 to 150 MB                                                            |
+| CPU work per frame                                 | 27 to 41 ms, mostly waiting for the software renderer                    |
+| Physics and traffic (150 vehicles)                 | 2 to 3 ms per frame, 12 steps each                                       |
+| Bangkok world on disk                              | 3.7 MB in 129 sectors, uncompressed                                      |
+| Road meshing per sector (both levels)              | 2.6 ms median, 53 ms worst                                               |
+| Application code                                   | 1,136 kB, 328 kB compressed; car model 2.6 MB                            |
 
 The worst sector needs one step of about 40 ms on this processor. That can be felt as a hitch when it loads while driving; a worker is the remedy.
 

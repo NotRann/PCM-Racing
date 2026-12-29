@@ -44,7 +44,7 @@ describe('assumptions', () => {
     );
     for (const a of ASSUMPTIONS) for (const r of a.references) expect(files, r).toContain(r);
     const excluded = { ...ASSUMPTIONS[0], references: ['REF-BKK-DDM-0033'] };
-    expect(validateAssumptions([excluded])[0]).toContain('excluded');
+    expect(validateAssumptions([excluded], ['REF-BKK-DDM-0033'])[0]).toContain('excluded');
   });
 
   it('can be changed one at a time, within their range', () => {
