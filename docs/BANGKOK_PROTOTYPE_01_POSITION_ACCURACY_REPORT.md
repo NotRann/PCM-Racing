@@ -89,6 +89,8 @@ A 10 m satellite picture was not used: it cannot support a claim of 1 m. The sha
 
 ## A lead on heights, not used
 
+**Corrected on 2026-12-29:** the largest difference given here before, 11.73 m on 0005, is false. It came from an end point that carries the height of the road above. The largest sound one is 8.88 m, on 0014 ([package 10.3](BANGKOK_PROTOTYPE_01_VERTICAL_RECONCILIATION.md)). The table below keeps the first, uncorrected figures.
+
 The published lines also carry a height at every point. No datum is named. They were compared with our [design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md) only to test it. **The estimate fails that test at Makkasan:** it is about 3 to 7 m lower on the ramps and on Si Rat.
 
 | Road | Published        | Estimate minus published, mean | Range            | Points inside our range |

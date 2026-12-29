@@ -67,7 +67,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 13.7497 to 13.7718 N, expressway 0001 and 0002. Roads 0001, 0002, 0010, 0011, 0013.
 
 - **Known:** Two main roads, both directions, with signs read in 2025 and 2026.
-- **Missing:** Position to 1 m, two lane counts, heights, three ramps
+- **Missing:** Position to 1 m, booth lanes, heights, three ramps
 - **Next:** Choose the line, rebuild the heights. Gaps G2, G32, G4, G8, G12, G14, G17.
 
 | Evidence     | Level   | Why                                                                                |
@@ -102,7 +102,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 Through Makkasan from 100.5432 to 100.5571 E, expressway 0005 and 0006. Roads 0005, 0006.
 
-- **Known:** Both main roads, lane counts from the map, gantry texts.
+- **Known:** Both main roads, lanes, gantry texts.
 - **Missing:** Position to 1 m, heights, columns
 - **Next:** Choose the line, rebuild the heights. The best first piece. Gaps G2, G32, G14, G18.
 

@@ -1,6 +1,20 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
-import { WorldProjection } from '../src/geography/worldProjection';
+import {
+  MATCHES,
+  RULES,
+  flat,
+  linePieces,
+  match,
+  mean,
+  r2,
+  stations,
+  stats,
+  within,
+  type Clip,
+  type Station,
+  type V,
+} from './position';
 
 /**
  * Measures how far the OpenStreetMap road lines lie from the lines that the expressway authority
@@ -9,30 +23,7 @@ import { WorldProjection } from '../src/geography/worldProjection';
  */
 const EXAT = 'REF-BKK-DDM-0033';
 const OSM = 'REF-BKK-DDM-0003';
-const STEP = 10;
-const REACH = 25;
-const MAX_ANGLE = 20;
-/** Expressway (F = Chaloem Mahanakhon, S = Si Rat) and path numbers that stand for each road. */
-const MATCHES: Record<number, string[]> = {
-  1: ['F193', 'F191', 'F185', 'F177'],
-  2: ['F170', 'F182', 'F184', 'F188', 'F190'],
-  5: ['S259', 'S253', 'S246', 'S229', 'S217', 'S208'],
-  6: ['S193', 'S204', 'S207', 'S213', 'S228', 'S244', 'S251'],
-  8: ['S263'],
-  11: ['F192'],
-  12: ['S263', 'S252', 'S250', 'S243'],
-  14: ['S253', 'S247', 'S224', 'S216', 'S212', 'S210'],
-  15: ['S243'],
-  16: ['S222', 'S227', 'S230', 'S225', 'S208'],
-  17: ['S223', 'S244'],
-  18: ['S221', 'S249'],
-  19: ['S220'],
-  20: ['S210'],
-  21: ['S209', 'S248'],
-  22: ['S206'],
-  63: ['F176'],
-  67: ['F159'],
-};
+const { step: STEP, reach: REACH, maxAngle: MAX_ANGLE } = RULES;
 const NOT_MATCHED: Record<number, string> = {
   3: 'The tollway is not in the layer: another company runs it',
   4: 'The tollway is not in the layer: another company runs it',
@@ -46,13 +37,6 @@ const NOT_MATCHED: Record<number, string> = {
   68: 'Several ramp lines lie within a lane of each other; no safe match',
 };
 
-type V = [x: number, y: number];
-interface Seg {
-  a: V;
-  b: V;
-  za: number;
-  zb: number;
-}
 const root = new URL('../', import.meta.url);
 const readJson = async <T>(path: string) =>
   JSON.parse(await readFile(new URL(path, root), 'utf8')) as T;
@@ -63,90 +47,7 @@ const reference = await readJson<{ file: { sha256: string } }>(`references/ref/$
 if (createHash('sha256').update(bytes).digest('hex') !== reference.file.sha256)
   throw new Error(`the file is not the one recorded as ${EXAT}`);
 
-const projection = new WorldProjection();
-const flat = (lon: number, lat: number): V => {
-  const w = projection.toWorld({ lon, lat });
-  return [w.x, -w.z];
-};
-const clip = JSON.parse(bytes.toString('utf8')) as {
-  d: { a: { route: string }; p: { i: number; c: [number, number, number][] }[] }[];
-};
-const paths = new Map<string, Seg[]>();
-for (const route of clip.d)
-  for (const p of route.p) {
-    const key = `${route.a.route[0]}${p.i}`;
-    const segs = paths.get(key) ?? [];
-    p.c.slice(1).forEach((q, k) => {
-      const o = p.c[k];
-      segs.push({ a: flat(o[0], o[1]), b: flat(q[0], q[1]), za: o[2], zb: q[2] });
-    });
-    paths.set(key, segs);
-  }
-
-interface Station {
-  at: number;
-  p: V;
-  dir: V;
-}
-function stations(line: [number, number][]): Station[] {
-  const out: Station[] = [];
-  let done = 0;
-  let next = STEP / 2;
-  const pts = line.map(([lon, lat]) => flat(lon, lat));
-  for (let i = 1; i < pts.length; i++) {
-    const [a, b] = [pts[i - 1], pts[i]];
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    for (; length > 0 && next <= done + length; next += STEP) {
-      const t = (next - done) / length;
-      out.push({
-        at: next,
-        p: [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])],
-        dir: [(b[0] - a[0]) / length, (b[1] - a[1]) / length],
-      });
-    }
-    done += length;
-  }
-  return out;
-}
-/** Nearest point of the matched lines that runs the same way and lies square to the road. */
-function match(s: Station, segs: Seg[]) {
-  let best: { d: number; side: number; e: number; n: number; z: number } | null = null;
-  for (const { a, b, za, zb } of segs) {
-    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-    const length = Math.hypot(dx, dy);
-    if (length < 0.01) continue;
-    const cos = (dx * s.dir[0] + dy * s.dir[1]) / length;
-    if (cos < Math.cos((MAX_ANGLE * Math.PI) / 180)) continue;
-    const raw = ((s.p[0] - a[0]) * dx + (s.p[1] - a[1]) * dy) / length ** 2;
-    const t = Math.min(1, Math.max(0, raw));
-    const e = a[0] + t * dx - s.p[0];
-    const n = a[1] + t * dy - s.p[1];
-    const d = Math.hypot(e, n);
-    if (d > REACH || (best && d >= best.d)) continue;
-    // Positive: the published line lies to the right of the map line.
-    best = { d, side: e * s.dir[1] - n * s.dir[0], e, n, z: za + t * (zb - za) };
-  }
-  if (!best) return null;
-  const along = Math.abs(best.e * s.dir[0] + best.n * s.dir[1]);
-  return along <= Math.max(1.5, 0.35 * best.d) ? best : null;
-}
-const r2 = (v: number) => Math.round(v * 100) / 100 + 0;
-const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
-function stats(d: number[]) {
-  const s = [...d].sort((a, b) => a - b);
-  const q = (f: number) => {
-    const i = f * (s.length - 1);
-    const k = Math.floor(i);
-    return s[k] + (i - k) * ((s[k + 1] ?? s[k]) - s[k]);
-  };
-  return {
-    mean: r2(mean(s)),
-    median: r2(q(0.5)),
-    p95: r2(q(0.95)),
-    max: r2(s[s.length - 1]),
-    rmse: r2(Math.sqrt(mean(s.map((x) => x * x)))),
-  };
-}
+const paths = linePieces(JSON.parse(bytes.toString('utf8')) as Clip);
 
 const { features } = await readJson<{
   features: { id: string; geometry: { coordinates: [number, number][] } }[];
@@ -155,14 +56,7 @@ const area = await readJson<{ features: { geometry: { coordinates: [number, numb
   'references/areas/BKK-DDM-BOUNDARY-02.geojson',
 );
 const ring = area.features[0].geometry.coordinates[0].map(([lon, lat]) => flat(lon, lat));
-const inside = ([x, y]: V) => {
-  let c = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [a, b] = [ring[i], ring[j]];
-    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c;
-  }
-  return c;
-};
+const inside = within(ring);
 const { roads: profile } = await readJson<{
   roads: { id: string; stations: { at: number; height: number; low: number; high: number }[] }[];
 }>('references/elevation/BKK-DDM-ESTIMATED-PROFILE.json');

@@ -15,16 +15,19 @@
   },
   "accuracy": "Not published. The catalogue gives a scale of 1:4,000 for the whole group of layers and leaves positional accuracy blank",
   "licence": {
-    "name": "Open Data Common (as written in the catalogue; no version named)",
-    "commercialUse": true,
-    "derivatives": true,
+    "name": "Open Data Common (as written in the catalogue; no version, terms or link given)",
+    "commercialUse": null,
+    "derivatives": null,
+    "redistribution": null,
+    "status": "UNCONFIRMED",
     "attribution": "Expressway Authority of Thailand, Ministry of Transport",
-    "proof": "https://datagov.mot.go.th/dataset/transportgis"
+    "proof": "",
+    "correction": "Until package 10.3 this record said that commercial use and derivatives are allowed. Nothing published supports that, so both are now open."
   },
   "file": {
     "storage": "exat-clip.json (outside Git): the answer of the service, cut to 100.538-100.564 E, 13.742-13.788 N. The full answer had sha256 1ae2e8af5961337cccfa0265efa533d06a6bbe119e91036a7a1c2d605198d333",
     "sha256": "b72a407450ad54e16194e26bb780dc7e5885155fe322c1e7ac574addb9233f7d"
   },
   "derivedFrom": [],
-  "limitations": "The layer says \"data as of December 2022\". No survey method, accuracy or height datum is stated. Lines carry heights, which are recorded here as a lead only. The licence wording should be confirmed before any of its geometry is shipped. Nothing was requested from EXAT."
+  "limitations": "The layer says \"data as of December 2022\". No survey method, accuracy, attribute definition or height datum is stated. The licence wording matches no licence in the catalogue's own list. No coordinate of the layer is in this repository. Its heights are, unchanged, in references/elevation/BKK-DDM-PUBLISHED-Z.json. Nothing was requested from EXAT."
 }

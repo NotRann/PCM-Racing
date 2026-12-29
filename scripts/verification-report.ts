@@ -25,6 +25,8 @@ const PKG =
 const KEY = `Four digits are a road: 0014 is \`LOC-BKK-DDM-0014\` in the [road inventory](${doc('ROAD_INVENTORY')}).`;
 const MAP =
   '![Map of the area with expressways coloured by the distance between two sources, beside bars for each road](maps/bangkok-prototype-01-position-accuracy.svg)';
+/** The committed comparison is kept as it was; package 10.3 explains what is wrong in it. */
+const CORRECTION = `**Corrected on 2026-12-29:** the largest difference given here before, 11.73 m on 0005, is false. It came from an end point that carries the height of the road above. The largest sound one is 8.88 m, on 0014 ([package 10.3](${doc('VERTICAL_RECONCILIATION')})).`;
 const num = (v: number | null) => (v === null ? 'Unknown' : String(v));
 /** Compared roads by result; "first" are the roads planned for the first version. */
 function groups(d: VerificationData, a: AuditData) {
@@ -47,7 +49,7 @@ ${PKG}
 
 **Lanes are counted on five of six roads,** and on most of the sixth.
 
-**The project stays at Outcome 3.** The same source carries heights, and they contradict our height estimate by up to ${Math.max(...d.comparison.heightLead.map((h) => Math.abs(h.lowest)))} m.
+**The project stays at Outcome 3.** The same source carries heights, and they contradict our height estimate. ${CORRECTION}
 
 | Document | Answers |
 | --- | --- |
@@ -94,7 +96,7 @@ ${table(
 
 1. **Which line is right?** Neither has a known accuracy.
 2. **Heights.** The published lines carry heights without a named datum. They must be checked and the estimate redone.
-3. **0001.** The taper after the toll plaza and the joint with 0019 have no lane count.
+3. **0001.** The taper after the toll plaza and the joint with 0019 have no lane count. [Package 10.3](${doc('LANE_COMPLETION')}) has since estimated both.
 4. **The tollway, the streets and four Phetchaburi ramps** have no position check.
 
 ## Recommendation
@@ -257,6 +259,8 @@ A 10 m satellite picture was not used: it cannot support a claim of 1 m. The sha
 
 ## A lead on heights, not used
 
+${CORRECTION} The table below keeps the first, uncorrected figures.
+
 The published lines also carry a height at every point. No datum is named. They were compared with our [design estimate](${doc('ESTIMATED_HEIGHTS')}) only to test it. **The estimate fails that test at Makkasan:** it is about 3 to 7 m lower on the ramps and on Si Rat.
 
 ${table(
@@ -302,6 +306,7 @@ ${table(
 - **0001 and 0002 are separate carriageways** of the same expressway and were counted one by one.
 - **High confidence, not verified.** The counts come from one reading of still moments, with no second reader.
 - The two extra roads were seen on the way.
+- **Continued in package 10.3:** the [lane segments](${doc('LANE_COMPLETION')}) cover all 12 roads and replace this list where they differ.
 
 ## Along each road
 

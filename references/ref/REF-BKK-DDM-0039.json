@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0039",
+  "type": "map-data",
+  "title": "RailIntersection: level crossings of the State Railway",
+  "source": "Ministry of Transport geoportal, ArcGIS feature service, layer 0",
+  "url": "https://giportal.mot.go.th/arcgis/rest/services/Hosted/RailIntersection/FeatureServer",
+  "creator": "Ministry of Transport",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "Not published",
+  "licence": {
+    "name": "Not stated",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "Ministry of Transport",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; read online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Read in the browser. Lists level crossings on the Eastern Line at km 5.33 (Makkasan works) and km 6.98 (Asok-Din Daeng Road), on both sides of the expressway. Points only, no heights."
+}

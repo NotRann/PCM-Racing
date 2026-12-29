@@ -75,7 +75,7 @@ export interface RoadReadiness {
   evidence: string[];
   properties: Record<string, string>;
   confidence: string;
-  /** From package 10.2: the position check and the lanes counted on video. */
+  /** From packages 10.2 and 10.3: the position check and the lanes counted on video. */
   position: string;
   lanes: { confidence: string; summary: string } | null;
   status: string;
@@ -298,11 +298,14 @@ export function loadContext(root: URL): Context {
         'references/verification/BKK-DDM-POSITION-VERIFICATION.json',
       ).roads.map((r) => [r.road, r.classification]),
     ),
+    // Package 10.3 continues the lane list of 10.2; the later record counts.
     lanes: new Map(
-      readJson<{ roads: { road: string; confidence: string; summary: string }[] }>(
-        root,
-        'references/verification/BKK-DDM-LANE-OBSERVATIONS.json',
-      ).roads.map((r) => [r.road, r]),
+      ['OBSERVATIONS', 'SEGMENTS'].flatMap((f) =>
+        readJson<{ roads: { road: string; confidence: string; summary: string }[] }>(
+          root,
+          `references/verification/BKK-DDM-LANE-${f}.json`,
+        ).roads.map((r) => [r.road, r] as const),
+      ),
     ),
     permissionNeeded: new Set(
       devices.filter((i) => i.artwork === 'PERMISSION_REQUIRED').map((i) => i.id),

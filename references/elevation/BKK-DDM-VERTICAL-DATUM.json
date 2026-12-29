@@ -1,0 +1,41 @@
+{
+  "title": "What the published heights are measured from, and what they mean",
+  "schema": 1,
+  "checked": "2026-12-29",
+  "reference": "REF-BKK-DDM-0033",
+  "datumStatus": "VERTICAL_DATUM_UNKNOWN",
+  "zStatus": "Z_SEMANTICS_UNKNOWN",
+  "datumType": null,
+  "zeroLevel": null,
+  "verticalAccuracyMetres": null,
+  "howObtained": "UNKNOWN",
+  "workingReading": "Road surface level in metres above an unnamed zero close to street level. An interpretation, used to compare heights with each other and never as an elevation",
+  "projectDatum": "Ko Lak 1915 (proposed). No published height was converted to it",
+  "independentTest": {"question": "Do the highest published heights fit published figures for the two river bridges?", "result": "NOT PASSED", "spreadMetres": 5.52, "why": "The deck should lie one deck thickness above the clearance. The two bridges leave 10.4 m and 4.9 m. One zero level cannot explain both unless the figures mean different things, and their sources are secondary. The test neither proves nor refutes a sea-level zero. It shows no agreement better than about 5 m"},
+  "findings": [
+    {"id": "VDF-BKK-DDM-001", "kind": "FACT", "text": "The layer is declared with Z and M values. Every point has a Z; no point has an M.", "source": "Service description, read 2026-12-29", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-002", "kind": "FACT", "text": "The only coordinate system declared is EPSG:4326. No vertical coordinate system is declared.", "source": "Service description, read 2026-12-29", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-003", "kind": "FACT", "text": "No field or text of the layer says what Z is. Its description, copyright and licence fields are empty.", "source": "Service description, read 2026-12-29", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-004", "kind": "FACT", "text": "The catalogue leaves positional accuracy blank. It names a scale of 1:4,000 for the whole group of layers and says nothing about heights.", "source": "https://datagov.mot.go.th/dataset/transportgis", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-005", "kind": "FACT", "text": "Over all 8 expressways, 86,053 points have Z from 0 to 57.07. None is negative and 962 are exactly 0.", "source": "Whole layer read in the browser, 2026-12-29", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-006", "kind": "FACT", "text": "EXAT's own catalogue entry for the network holds a web page only, with licence \"not specified\". It describes no height.", "source": "https://datagov.mot.go.th/dataset/exat", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-007", "kind": "FACT", "text": "The railway layers on the same portal, the Airport Rail Link among them, have no Z.", "source": "Service descriptions, read 2026-12-29", "references": ["REF-BKK-DDM-0039"]},
+    {"id": "VDF-BKK-DDM-008", "kind": "INTERPRETATION", "text": "Z behaves like a level of the road surface in metres. It is smooth along each road, keeps two values where roads cross, and falls to about 0.5 where ramps meet the street.", "source": "references/elevation/BKK-DDM-PUBLISHED-Z.json", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-009", "kind": "INTERPRETATION", "text": "Z is not a height above the ellipsoid. Bangkok lies roughly 30 m below it (general knowledge, not looked up), so street level would then be about -30.", "source": "Reasoning from the values", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-010", "kind": "INTERPRETATION", "text": "Z is probably measured from sea level or from the ground nearby. These two differ by only 1 to 1.5 m here, so the values cannot tell them apart.", "source": "Reasoning from the values; district ground level from REF-BKK-DDM-0016", "references": ["REF-BKK-DDM-0016", "REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-011", "kind": "INTERPRETATION", "text": "The network was cut where lines cross in plan, and each cut point got one height for both roads. This explains 44 of the 50 steps found.", "source": "references/elevation/BKK-DDM-Z-DISCONTINUITIES.json", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-012", "kind": "UNKNOWN", "text": "Whether Z was measured, taken from drawings, modelled or filled in between points.", "source": "Nothing published", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-013", "kind": "UNKNOWN", "text": "Which level is zero, and whether all expressways share it.", "source": "Nothing published", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-014", "kind": "UNKNOWN", "text": "Vertical accuracy.", "source": "Nothing published", "references": ["REF-BKK-DDM-0033"]},
+    {"id": "VDF-BKK-DDM-015", "kind": "UNKNOWN", "text": "Which line across the road Z belongs to: centre, edge or crown.", "source": "Nothing published", "references": ["REF-BKK-DDM-0033"]}
+  ],
+  "bridges": [
+    {"id": "VDB-BKK-DDM-001", "name": "Rama IX Bridge", "publishedZ": 51.39, "figure": 41, "figureMeans": "Above mean sea level; the source does not say which part. Elsewhere given as the clearance below", "difference": 10.39, "references": ["REF-BKK-DDM-0033", "REF-BKK-DDM-0037"]},
+    {"id": "VDB-BKK-DDM-002", "name": "Kanchanaphisek Bridge", "publishedZ": 57.07, "figure": 52.2, "figureMeans": "Clearance below", "difference": 4.87, "references": ["REF-BKK-DDM-0033", "REF-BKK-DDM-0038"]}
+  ],
+  "evidenceNeeded": [
+    {"what": "A statement from EXAT or the Ministry of Transport of what Z is, its zero level and its accuracy", "closes": "Datum, meaning and accuracy at once"},
+    {"what": "Levels from drawings or a surveyor at three or more places on the 12 roads, one at street level, one at 9 m and one at 18 m", "closes": "The zero level, and whether the error grows with height"},
+    {"what": "The published control points of the Department of Highways, if one lies on a road in the layer", "closes": "A first test only. The list was found but its preview did not load, and the points stand beside highways, not on expressway decks"}
+  ]
+}

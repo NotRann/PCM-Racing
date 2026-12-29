@@ -29,6 +29,11 @@
     "position:compare": "tsx scripts/compare-position.ts",
     "verification:report": "tsx scripts/verification-report.ts",
     "verification:validate": "tsx scripts/validate-verification.ts",
+    "heights:extract": "tsx scripts/extract-published-heights.ts",
+    "position:sensitivity": "tsx scripts/position-sensitivity.ts",
+    "reconciliation:build": "tsx scripts/build-reconciliation.ts",
+    "reconciliation:report": "tsx scripts/reconciliation-report.ts",
+    "reconciliation:validate": "tsx scripts/validate-reconciliation.ts",
     "audit:report": "tsx scripts/audit-report.ts",
     "audit:validate": "tsx scripts/validate-audit.ts",
     "benchmark": "tsx scripts/benchmark.ts",
@@ -39,7 +44,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run traffic:validate && npm run audit:validate && npm run verification:validate"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run traffic:validate && npm run audit:validate && npm run verification:validate && npm run reconciliation:validate"
   },
   "dependencies": {
     "three": "0.188.0"

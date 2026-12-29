@@ -1,0 +1,30 @@
+{
+  "id": "REF-BKK-DDM-0035",
+  "type": "document",
+  "title": "มขร. C-015-2568: standard for structures in ground-level railway zones",
+  "source": "Department of Rail Transport website",
+  "url": "https://www.drt.go.th/wp-content/uploads/2026/02/8.-%E0%B8%A1%E0%B8%82%E0%B8%A3.-C-015-2568.pdf",
+  "creator": "Department of Rail Transport, Thailand",
+  "published": "2025",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "States a rule for design, not a measurement",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved. Facts may be cited",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "Department of Rail Transport, Thailand",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; read online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Read as an extract, not in full. Asks for at least 6.00 m from the top of rail to the lowest part of a structure above a railway without overhead wires, and 7.25 m with them. Dated 2568 (2025), long after the expressways were built, so it says nothing about what stands there."
+}

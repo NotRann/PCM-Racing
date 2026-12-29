@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0038",
+  "type": "article",
+  "title": "Kanchanaphisek Bridge",
+  "source": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Kanchanaphisek_Bridge",
+  "creator": "Wikipedia contributors",
+  "captured": null,
+  "obtained": "2026-12-29",
+  "coverage": {
+    "lon": null,
+    "lat": null,
+    "heading": null
+  },
+  "accuracy": "Rounded figure, secondary source; the article asks for more citations",
+  "licence": {
+    "name": "No open licence found; treat as all rights reserved. Facts may be cited",
+    "commercialUse": false,
+    "derivatives": false,
+    "attribution": "Wikipedia contributors",
+    "proof": ""
+  },
+  "file": {
+    "storage": "Not stored; read online only",
+    "sha256": ""
+  },
+  "derivedFrom": [],
+  "limitations": "Gives a clearance below of 52.2 m. An older copy says the bridge is 52 m above sea level. Text is CC BY-SA; only the figure is used."
+}

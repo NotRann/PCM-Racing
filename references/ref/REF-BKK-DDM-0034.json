@@ -14,11 +14,14 @@
   },
   "accuracy": "Not published. Catalogue scale 1:4,000",
   "licence": {
-    "name": "Open Data Common (as written in the catalogue; no version named)",
-    "commercialUse": true,
-    "derivatives": true,
+    "name": "Open Data Common (as written in the catalogue; no version, terms or link given)",
+    "commercialUse": null,
+    "derivatives": null,
+    "redistribution": null,
+    "status": "UNCONFIRMED",
     "attribution": "Department of Highways, Ministry of Transport",
-    "proof": "https://datagov.mot.go.th/dataset/transportgis"
+    "proof": "",
+    "correction": "Until package 10.3 this record said that commercial use and derivatives are allowed. Nothing published supports that, so both are now open."
   },
   "file": {
     "storage": "Not stored; read in the browser",

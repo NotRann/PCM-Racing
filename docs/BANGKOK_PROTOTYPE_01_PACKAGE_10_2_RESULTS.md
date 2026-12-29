@@ -6,7 +6,7 @@ Work package 10.2 of the [reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#work
 
 **Lanes are counted on five of six roads,** and on most of the sixth.
 
-**The project stays at Outcome 3.** The same source carries heights, and they contradict our height estimate by up to 11.73 m.
+**The project stays at Outcome 3.** The same source carries heights, and they contradict our height estimate. **Corrected on 2026-12-29:** the largest difference given here before, 11.73 m on 0005, is false. It came from an end point that carries the height of the road above. The largest sound one is 8.88 m, on 0014 ([package 10.3](BANGKOK_PROTOTYPE_01_VERTICAL_RECONCILIATION.md)).
 
 | Document                                                                     | Answers                                          |
 | ---------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -52,7 +52,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 1. **Which line is right?** Neither has a known accuracy.
 2. **Heights.** The published lines carry heights without a named datum. They must be checked and the estimate redone.
-3. **0001.** The taper after the toll plaza and the joint with 0019 have no lane count.
+3. **0001.** The taper after the toll plaza and the joint with 0019 have no lane count. [Package 10.3](BANGKOK_PROTOTYPE_01_LANE_COMPLETION.md) has since estimated both.
 4. **The tollway, the streets and four Phetchaburi ramps** have no position check.
 
 ## Recommendation

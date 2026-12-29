@@ -129,20 +129,21 @@ Every elevation record therefore needs: value, datum, method, date and expected 
 
 ## 5. From sources to game
 
-| #    | Step                 | Input to output                                          | Gate                                                      | Today           |
-| ---- | -------------------- | -------------------------------------------------------- | --------------------------------------------------------- | --------------- |
-| 1    | Acquire              | Source to dated, unmodified file with checksum           | Licence recorded and allows our use                       | Manual          |
-| 2    | Check coordinates    | Confirm horizontal and vertical datum with known points  | Control points agree                                      | Projection only |
-| 3    | Clean                | Remove duplicates, split at real changes, flag conflicts | Original kept; every edit logged                          | Not built       |
-| 4    | Extract road network | Source features to draft `RoadNetwork`                   | All `gaps` listed                                         | Importer only   |
-| 5    | Elevation            | Heights and clearances to a smooth profile               | Datum stated; grades plausible; clearances kept           | Not built       |
-| 6    | Road geometry        | Network to lanes, ramps and surfaces                     | `validateNetwork` passes; connection review signed        | Basic           |
-| 7    | Building footprints  | Footprints and height classes to building records        | No overlap with roads; confidence set                     | Not built       |
-| 8    | Terrain              | Heights to ground surface matching road edges            | No gaps or steps at roads                                 | Flat only       |
-| 9    | Environment          | References to structures, buildings, street objects      | Realism checklist, and evidence linked                    | Not built       |
-| 10   | Validate             | Compare result with references                           | Section 9                                                 | Not built       |
-| 10.2 | Position and lanes   | Independent position check; lanes on six roads           | **Complete.** 1 m not shown; five of six lane counts done | 10              |
-| 11   | Export               | `compileNetwork` to sector tiles                         | `npm run world:validate`                                  | Working         |
+| #    | Step                                | Input to output                                          | Gate                                                                                                                  | Today           |
+| ---- | ----------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------- |
+| 1    | Acquire                             | Source to dated, unmodified file with checksum           | Licence recorded and allows our use                                                                                   | Manual          |
+| 2    | Check coordinates                   | Confirm horizontal and vertical datum with known points  | Control points agree                                                                                                  | Projection only |
+| 3    | Clean                               | Remove duplicates, split at real changes, flag conflicts | Original kept; every edit logged                                                                                      | Not built       |
+| 4    | Extract road network                | Source features to draft `RoadNetwork`                   | All `gaps` listed                                                                                                     | Importer only   |
+| 5    | Elevation                           | Heights and clearances to a smooth profile               | Datum stated; grades plausible; clearances kept                                                                       | Not built       |
+| 6    | Road geometry                       | Network to lanes, ramps and surfaces                     | `validateNetwork` passes; connection review signed                                                                    | Basic           |
+| 7    | Building footprints                 | Footprints and height classes to building records        | No overlap with roads; confidence set                                                                                 | Not built       |
+| 8    | Terrain                             | Heights to ground surface matching road edges            | No gaps or steps at roads                                                                                             | Flat only       |
+| 9    | Environment                         | References to structures, buildings, street objects      | Realism checklist, and evidence linked                                                                                | Not built       |
+| 10   | Validate                            | Compare result with references                           | Section 9                                                                                                             | Not built       |
+| 10.2 | Position and lanes                  | Independent position check; lanes on six roads           | **Complete.** 1 m not shown; five of six lane counts done                                                             | 10              |
+| 10.3 | Heights, positions and lanes joined | One record and nine gates for each of the 12 first roads | **Complete.** [No road passes](BANGKOK_PROTOTYPE_01_INTEGRATED_ROADS.md): height zero, clearances and rights are open | 10.2            |
+| 11   | Export                              | `compileNetwork` to sector tiles                         | `npm run world:validate`                                                                                              | Working         |
 
 Source data never reaches the browser. Raw files live outside Git (size and licence), in dated folders with checksums. The reference records live in Git.
 
