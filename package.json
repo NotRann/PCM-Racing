@@ -24,6 +24,8 @@
     "heights:estimate": "tsx scripts/estimate-heights.ts",
     "visual:report": "tsx scripts/visual-report.ts",
     "buildings:build": "tsx scripts/build-buildings.ts",
+    "traffic:report": "tsx scripts/traffic-report.ts",
+    "traffic:validate": "tsx scripts/validate-traffic.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -32,7 +34,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run traffic:validate"
   },
   "dependencies": {
     "three": "0.188.0"

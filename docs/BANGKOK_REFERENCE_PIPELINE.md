@@ -204,7 +204,7 @@ Name files with the reference id. Keep the originals with their position and tim
 
 ### Signs and markings
 
-The Department of Highways publishes manuals on traffic signs, including a volume for special highways [15]. A copy of its standard drawings for letters, numbers and signs is also in circulation [16]. Get current editions from the department itself. **Confirm which standard EXAT uses on its expressways**; it may differ. Until then, markings in the engine remain test patterns.
+The Department of Highways publishes manuals on traffic signs, including a volume for special highways [15]. A copy of its standard drawings for letters, numbers and signs is also in circulation [16]. Get current editions from the department itself. **Confirm which standard EXAT uses on its expressways**; it may differ. Until then, markings in the engine remain test patterns. What was found so far is in [Thai road standards](BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md).
 
 ## 7. Reference database
 
@@ -343,18 +343,18 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 
 ### Work packages
 
-| #   | Package            | Result                                                                        | Needs                                    |
-| --- | ------------------ | ----------------------------------------------------------------------------- | ---------------------------------------- |
-| 1   | Map extract        | Dated OSM extract, importer run, list of gaps                                 | Access to an OSM server                  |
-| 2   | Boundary           | Exact polygon and list of included roads. **Approved, south edge to confirm** | 1                                        |
-| 3   | Connections        | Movement list for Makkasan and each ramp                                      | 1, 4                                     |
-| 4   | Drive survey       | Video in every direction, day and night, dry and wet                          | A car, cameras, a driver and an operator |
-| 5   | Official data      | **Closed without data on 2026-12-29:** the owner chose to skip EXAT           | Can be reopened                          |
-| 6   | Heights            | Deck and street profiles with stated datum                                    | A hired survey, or 5                     |
-| 7   | Ground photography | Shot list for pillars, shops, poles, signs                                    | Permission where private                 |
-| 8   | Buildings          | Footprints, height classes, priority list                                     | 2                                        |
-| 9   | Standards          | Current sign and marking manuals                                              | Department of Highways                   |
-| 10  | Review             | Research report; decision on whether v0.5 can start                           | All                                      |
+| #   | Package            | Result                                                                        | Needs                                                       |
+| --- | ------------------ | ----------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1   | Map extract        | Dated OSM extract, importer run, list of gaps                                 | Access to an OSM server                                     |
+| 2   | Boundary           | Exact polygon and list of included roads. **Approved, south edge to confirm** | 1                                                           |
+| 3   | Connections        | Movement list for Makkasan and each ramp                                      | 1, 4                                                        |
+| 4   | Drive survey       | Video in every direction, day and night, dry and wet                          | A car, cameras, a driver and an operator                    |
+| 5   | Official data      | **Closed without data on 2026-12-29:** the owner chose to skip EXAT           | Can be reopened                                             |
+| 6   | Heights            | Deck and street profiles with stated datum                                    | A hired survey, or 5                                        |
+| 7   | Ground photography | Shot list for pillars, shops, poles, signs                                    | Permission where private                                    |
+| 8   | Buildings          | Footprints, height classes, priority list                                     | 2                                                           |
+| 9   | Standards          | Current sign and marking manuals. **Remote part done, for review**            | Department of Highways, OTP; EXAT and the city for the rest |
+| 10  | Review             | Research report; decision on whether v0.5 can start                           | All                                                         |
 
 **Package 1 was completed on 2026-12-29:** see the [gap list](OSM_GAPS_PROTOTYPE_01.md). **Package 2 was approved on 2026-12-29, then extended at the owner's request; the new south edge needs confirmation:** see the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md). The [connection report](research/BKK-DDM-osm-report.md) adds candidate ramp movements. **Package 3 is drafted from map data only:** see [ramp connections](BANGKOK_PROTOTYPE_01_RAMP_CONNECTIONS.md) and [Makkasan Junction](BANGKOK_PROTOTYPE_01_MAKKASAN_JUNCTION.md). No connection is confirmed. **Package 4 has a remote part, for review:** public videos were [catalogued](BANGKOK_PROTOTYPE_01_VIDEO_REFERENCES.md) and [described](BANGKOK_PROTOTYPE_01_ROAD_LEVEL_OBSERVATIONS.md). Our own drive survey has not been done. **Packages 6 and 7 have a remote part, for review:** the [vertical reference](BANGKOK_PROTOTYPE_01_VERTICAL_REFERENCE.md) and [structure list](BANGKOK_PROTOTYPE_01_STRUCTURE_HEIGHTS.md) give order but no heights, and the [ground-level catalogue](BANGKOK_PROTOTYPE_01_GROUND_LEVEL_REFERENCES.md) links public pictures. Package 6 stays open until drawings or a survey supply heights.
 
@@ -362,7 +362,9 @@ Known facts, conflicts and the proposed boundary are in the [prototype brief](BA
 
 **Package 8 has a remote part, for review:** [building inventory](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md), [architecture](BANGKOK_PROTOTYPE_01_ARCHITECTURE_REFERENCES.md), [urban environment](BANGKOK_PROTOTYPE_01_URBAN_ENVIRONMENT.md) and [coverage](BANGKOK_PROTOTYPE_01_BUILDING_COVERAGE.md). Outlines are mapped; almost all heights are UNKNOWN.
 
-Next: 9, and our own drive for 4.
+**Package 9 has a remote part, for review, and is not complete:** [Thai road standards](BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md) lists 20 sources with licences and conflicts, and links the documents on signs, markings, signals, equipment and expressways. Highway and signal manuals were read in part. EXAT and city rules were not found; see [coverage and gaps](BANGKOK_PROTOTYPE_01_STANDARDS_COVERAGE.md). Nothing in it places a device at a real spot.
+
+Next: our own drive for 4, a reviewer for 3 and 9, then 10.
 
 **Modelling may start** when boundary, connections, direction and alignment are at least HIGH CONFIDENCE for every included road, and heights are at least ESTIMATED with a stated method.
 

@@ -38,7 +38,7 @@ Documents only; no features.
 
 - Lane tapers, widening, superelevation and crossfall; line, arc and clothoid curves.
 - Gore areas, merges, proper junction surfaces, sidewalks, medians, tunnels.
-- Thai markings and signs from confirmed standards.
+- Thai markings and signs from confirmed standards. A [first set](BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md) is collected and awaits review.
 
 **Exit test:** a multi-level interchange can be described and driven without manual mesh work.
 
@@ -52,7 +52,7 @@ Documents only; no features.
 
 ## v0.5 Bangkok prototype
 
-- Research so far: boundary, connections, videos, heights, pictures and [buildings](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md) (work packages 1 to 8). None of it is confirmed yet, and no part may be modelled as verified.
+- Research so far: boundary, connections, videos, heights, pictures, [buildings](BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md) and [Thai road standards](BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md) (work packages 1 to 9; package 5 was skipped). None of it is confirmed yet, and no part may be modelled as verified.
 - Verified Din Daeng–Makkasan reconstruction. The gate is in [BANGKOK_PROTOTYPE_01.md](BANGKOK_PROTOTYPE_01.md).
 
 ## v0.6 Living roads
