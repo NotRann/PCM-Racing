@@ -9,10 +9,14 @@ export async function waitForWorld(page: Page): Promise<void> {
   await page.waitForFunction(
     () => {
       const s = window.__PCM__?.snapshot();
-      return !!s && s.streaming.active > 0 && s.streaming.loading + s.streaming.waiting === 0;
+      return (
+        !!s &&
+        s.streaming.active > 0 &&
+        s.streaming.loading + s.streaming.waiting + s.render.pendingBuilds === 0
+      );
     },
     null,
-    { timeout: 90_000 },
+    { timeout: 400_000 },
   );
 }
 

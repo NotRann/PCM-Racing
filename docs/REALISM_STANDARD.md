@@ -203,29 +203,29 @@ Every external asset must have a complete licence record before it enters the pr
 
 ## Where the project stands
 
-Everything visible in v0.1 is **T0**.
+Nothing visible in the first playable build is T2. **It does not look like a photograph**, and must not be described that way. Most of it is T1; the items marked T0 are stand-ins.
 
-| Item                        | Today                                                                     | Gap                                                    |
-| --------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Vehicle                     | Boxes and cylinders with correct overall dimensions                       | The entire vehicle. **A realistic vehicle is missing** |
-| Interior, mirrors           | None                                                                      | All                                                    |
-| Vehicle lights              | None                                                                      | All                                                    |
-| Suspension, wheel spin      | None; only the front wheels steer                                         | Needs v0.4 physics for suspension                      |
-| Road surface                | Noise texture on flat ribbons                                             | Real materials, wear, edges, crossfall                 |
-| Concrete roads              | Drawn with the asphalt material, although physics treats them as concrete | A separate concrete pavement material                  |
-| Barriers                    | Plain extrusion with open ends                                            | Real profiles and ends                                 |
-| Shadows                     | One 180 m map                                                             | Cascades and contact shadows                           |
-| Reflections                 | Sky only                                                                  | Local surroundings                                     |
-| LOD                         | Two levels with an instant switch, by distance                            | Selection by screen size, and blending                 |
-| Exposure                    | Fixed                                                                     | Adaptation                                             |
-| Buildings, traffic, weather | None                                                                      | All                                                    |
+| Item                    | Today                                                                      | Tier  | Gap                                                                 |
+| ----------------------- | -------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------- |
+| Player's car            | Licensed concept car with interior, working instruments, lights and wheels | T1    | Not a production model; centre seat; mirrors show only the sky      |
+| Test sedan and pickup   | Generic shapes from cross-sections                                         | T0    | Visibly low in detail; no interior                                  |
+| Traffic                 | The same generic shapes in seven classes                                   | T0    | Detail, drivers, variety                                            |
+| Road surface            | Computed stones, wear, repairs, joints, wet film and puddles               | T1    | Scanned materials, drains, crossfall                                |
+| Barriers and viaducts   | Profiled parapets with rail, box decks, columns with cross beams, stains   | T1    | Real sections, bearings, drain pipes; all sizes are assumed         |
+| Buildings               | Mapped outlines, ten drawn wall patterns, lit windows                      | T0/T1 | Real fronts, depth, balconies, roofs. Most heights are placeholders |
+| Street furniture, trees | Lamps, poles with cables, signs, tanks, leaf-card trees                    | T0/T1 | Shape detail; positions are mostly invented                         |
+| Ground beside the roads | One mixed surface                                                          | T0    | Pavements, kerbs, yards                                             |
+| Shadows                 | One map around the player                                                  | T1    | Cascades and contact shadows                                        |
+| Reflections             | Sky only                                                                   | T1    | Local surroundings, wet-road reflections of lights                  |
+| LOD                     | Two levels by distance with an instant switch                              | T1    | Selection by screen size, and blending                              |
+| Exposure                | Follows the sun, cloud and decks overhead                                  | T1    | Measured from the picture                                           |
+| Weather                 | Clear, cloudy, overcast, rain; the road wets and dries                     | T1    | Spray, drops on glass, wipers                                       |
 
 ### Conflicts with the current architecture
 
 None block this standard. These need decisions as work proceeds:
 
 1. **Triangle budget.** 1.5 million triangles per frame is tight for a hero vehicle, dense traffic and a city, especially with several shadow passes. Measure on a real GPU before changing it.
-2. **No physical GPU has been measured yet.** Until then, no quality or performance trade-off can be settled.
+2. **No physical GPU has been measured yet.** Until then, no quality or performance trade-off can be settled. In dense places the medium setting draws about 1.8 million triangles with shadows, above the budget.
 3. **WebGL 2 fallback.** Some techniques will only be affordable on WebGPU. Both must stay realistic; WebGL 2 may use lower resolution and fewer effects.
-4. **Asset loading.** There is no loader for models or compressed textures yet.
-5. **Third-person camera.** It moves back slightly with speed. The field of view stays fixed, so it complies.
+4. **Third-person camera.** It moves back slightly with speed and widens its view by up to 9 degrees. Section 9 has to say whether that is allowed.

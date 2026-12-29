@@ -464,6 +464,10 @@ body {
   width: 100%;
 }
 
+.hud-plain .hud-side {
+  display: none;
+}
+
 .hud-cluster path {
   fill: none;
   stroke-width: 8;

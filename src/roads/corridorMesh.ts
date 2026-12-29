@@ -99,7 +99,7 @@ function strip(
   rows: readonly Row[],
   a: (r: Row) => P,
   b: (r: Row) => P,
-  options: { color?: readonly number[]; road?: boolean } = {},
+  options: { color?: readonly number[] | ((r: Row) => readonly number[]); road?: boolean } = {},
 ): void {
   let previous = -1;
   for (const r of rows) {
@@ -120,8 +120,9 @@ function strip(
     const at = (p: P) => [r.x + r.rx * p[0], r.y + p[1], r.z + r.rz * p[0]];
     const ua = options.road ? r.lane - pa[0] : 0;
     const ub = options.road ? r.lane - pb[0] : length;
-    const ia = out.vertex(at(pa), n, [ua, r.s], options.color);
-    const ib = out.vertex(at(pb), n, [ub, r.s], options.color);
+    const color = typeof options.color === 'function' ? options.color(r) : options.color;
+    const ia = out.vertex(at(pa), n, [ua, r.s], color);
+    const ib = out.vertex(at(pb), n, [ub, r.s], color);
     if (previous >= 0) out.quad(previous, previous + 1, ib, ia);
     previous = ia;
   }
@@ -140,8 +141,8 @@ export function addCorridorPiece(
   const all = piecePoints(piece);
   const rows = full ? all : all.filter((_, i) => i % 4 === 0 || i === all.length - 1);
   // Red: on a deck, with joints. Green: lamp light, as a share of the normal rhythm. Blue: use.
-  const color = [
-    piece.structure === 'elevated' ? 1 : 0,
+  const color = (r: Row) => [
+    r.y - ground > 1 ? 1 : 0,
     piece.lampSpacing ? 1 : 0,
     piece.use === 'scenery' ? 0 : 1,
   ];

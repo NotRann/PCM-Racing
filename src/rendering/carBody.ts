@@ -59,10 +59,10 @@ function part(g: BufferGeometry, value: number): BufferGeometry {
 }
 
 /** Outer skin by cross-sections from nose to tail. The car faces -z and stands on y = 0. */
-function skin(b: BodyShape): BufferGeometry {
+function skin(b: BodyShape, steps: number): BufferGeometry {
   const half = b.width / 2;
   const stations: number[] = [];
-  for (let i = 0; i <= 44; i++) stations.push(i / 44);
+  for (let i = 0; i <= steps; i++) stations.push(i / steps);
   stations.push(b.hood, b.screen, b.roof, b.roofEnd, b.deck, ...b.pillars, ...b.pillars.map((p) => p + 0.022)); // prettier-ignore
   const sorted = [...new Set(stations)].sort((p, q) => p - q);
   const cabin = (t: number) => {
@@ -114,6 +114,24 @@ function skin(b: BodyShape): BufferGeometry {
     const middle = (a.t + e.t) / 2;
     const pillar = b.pillars.some((p) => middle > p && middle < p + 0.022);
     const slope = (e.h - a.h) / (e.z - a.z || 1);
+    // Floor pan, so that light does not fall through the car.
+    const [fa, fe] = [a.points[0], e.points[0]];
+    tri(
+      [
+        [-fa[0], fa[1], a.z],
+        [fa[0], fa[1], a.z],
+        [fe[0], fe[1], e.z],
+      ],
+      PART.trim,
+    );
+    tri(
+      [
+        [-fa[0], fa[1], a.z],
+        [fe[0], fe[1], e.z],
+        [-fe[0], fe[1], e.z],
+      ],
+      PART.trim,
+    );
     for (let k = 0; k < 6; k++) {
       let kind = PART.paint;
       const tall = Math.min(a.c, e.c) > 0.12;
@@ -196,8 +214,9 @@ const block = (
   return part(g, kind);
 };
 
-export function createBodyGeometry(b: BodyShape): BufferGeometry {
-  const parts = [skin(b)];
+/** `steps` is the number of cross-sections; parked cars make do with fewer. */
+export function createBodyGeometry(b: BodyShape, steps = 44): BufferGeometry {
+  const parts = [skin(b, steps)];
   const front = -b.length / 2;
   const back = b.length / 2;
   const w = b.width;
@@ -210,7 +229,12 @@ export function createBodyGeometry(b: BodyShape): BufferGeometry {
     ); // prettier-ignore
     // Dark wheel housings, a little proud of the body so that they read as openings.
     for (const z of b.kind === 'truck' ? [b.front, b.rear, b.rear + 1.1] : [b.front, b.rear]) {
-      const arch = new CylinderGeometry(b.wheelRadius * 1.17, b.wheelRadius * 1.17, 0.02, 22);
+      const arch = new CylinderGeometry(
+        b.wheelRadius * 1.17,
+        b.wheelRadius * 1.17,
+        0.02,
+        steps > 20 ? 18 : 8,
+      );
       arch.rotateZ(Math.PI / 2);
       arch.translate(side * (w / 2 - 0.004), b.wheelRadius * 1.05, z);
       parts.push(part(arch, PART.trim));
@@ -241,19 +265,23 @@ export function createBodyGeometry(b: BodyShape): BufferGeometry {
 }
 
 /** One wheel, axle along x, centred on its hub. */
-export function createWheelGeometry(radius: number, width = 0.21): BufferGeometry {
+export function createWheelGeometry(radius: number, width = 0.21, plain = false): BufferGeometry {
   const lay = (g: BufferGeometry, kind: number) => {
     g.rotateZ(Math.PI / 2);
     return part(g, kind);
   };
   const parts = [
-    lay(new CylinderGeometry(radius, radius, width, 26, 1), PART.trim),
-    lay(new CylinderGeometry(radius * 0.66, radius * 0.66, width + 0.012, 22, 1), PART.rim),
-    lay(new CylinderGeometry(radius * 0.2, radius * 0.2, width + 0.03, 12, 1), PART.trim),
+    lay(new CylinderGeometry(radius, radius, width, plain ? 10 : 18, 1), PART.trim),
+    lay(
+      new CylinderGeometry(radius * 0.66, radius * 0.66, width + 0.012, plain ? 8 : 14, 1),
+      PART.rim,
+    ),
   ];
+  if (plain) return merged(parts);
+  parts.push(lay(new CylinderGeometry(radius * 0.2, radius * 0.2, width + 0.03, 7, 1), PART.trim));
   for (let i = 0; i < 5; i++) {
     // Gaps between the spokes.
-    const gap = new CylinderGeometry(radius * 0.13, radius * 0.13, width + 0.022, 9, 1);
+    const gap = new CylinderGeometry(radius * 0.13, radius * 0.13, width + 0.022, 6, 1);
     const a = (i / 5) * Math.PI * 2;
     gap.translate(Math.cos(a) * radius * 0.43, 0, Math.sin(a) * radius * 0.43);
     parts.push(lay(gap, PART.trim));

@@ -105,7 +105,7 @@ export class PropLibrary {
       tree: {
         parts: [
           { geometry: trunk(0.17, 3.4), material: this.solid, shadow: true },
-          { geometry: crown(2.6, 5.1, 30, 2.7), material: leaves, shadow: true },
+          { geometry: crown(2.6, 5.1, 22, 3.0), material: leaves, shadow: true },
         ],
         range: 760,
       },
@@ -127,8 +127,8 @@ export class PropLibrary {
       cushion: solid(500, cushion()),
       tank: solid(560, tank()),
       car: {
-        parts: [{ geometry: parkedCar(), material: this.cars, shadow: true }],
-        range: 420,
+        parts: [{ geometry: parkedCar(), material: this.cars, shadow: false }],
+        range: 260,
       },
     };
   }
@@ -218,10 +218,10 @@ export function addPaint(g: BufferGeometry, count: number, tint: (i: number) => 
 
 function parkedCar(): BufferGeometry {
   const b = BODIES.hatchback;
-  const parts = [createBodyGeometry(b)];
+  const parts = [createBodyGeometry(b, 8)];
   for (const z of [b.front, b.rear]) {
     for (const side of [-1, 1]) {
-      const w = createWheelGeometry(b.wheelRadius);
+      const w = createWheelGeometry(b.wheelRadius, 0.21, true);
       w.translate(side * (b.width / 2 - 0.09), b.wheelRadius, z);
       parts.push(w);
     }

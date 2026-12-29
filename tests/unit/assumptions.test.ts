@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { renderAssumptions } from '../../scripts/assumptions-report';
 import { ASSUMPTIONS, assumption } from '../../src/world/data/assumptions/assumption-registry';
 import {
   validateAssumptions,
@@ -23,6 +24,11 @@ const value = (change: Partial<Evidenced<unknown>> = {}): Evidenced<unknown> => 
 const known = new Set(['ASM-001', 'REF-BKK-DDM-0031']);
 
 describe('assumptions', () => {
+  it('have a list in the documents that matches', async () => {
+    const doc = new URL('../../docs/BANGKOK_PROTOTYPE_01_ASSUMPTIONS.md', import.meta.url);
+    expect(readFileSync(doc, 'utf8')).toBe(await renderAssumptions());
+  });
+
   it('are complete and never claim to be verified', () => {
     expect(validateAssumptions(ASSUMPTIONS)).toEqual([]);
     expect(ASSUMPTIONS.map((a) => a.status)).not.toContain('VERIFIED');

@@ -2,7 +2,9 @@
 
 A browser-based driving simulator that aims, over many milestones, to make driving through a connected, geographically accurate Bangkok feel real.
 
-**Current state: v0.1, foundation.** You can drive a generic test car around an invented road layout that streams in and out as you move. There is no Bangkok content yet, no traffic, no sound, no vehicle interior and no collisions. The app labels the test world as synthetic.
+**Current state: first playable build.** You can drive a fictional concept car on twelve expressway roads between Din Daeng and Makkasan, with traffic, day and night, and rain. Road lines come from OpenStreetMap, lanes were read from videos, and heights are estimates. Widths, columns, most buildings and all street furniture are assumptions. **It is not a verified copy of Bangkok and it does not look photographic yet.** The game says so under "What is real here?".
+
+![The toll plaza at Din Daeng in the game](docs/images/package-11/toll-plaza.webp)
 
 ## Run it
 
@@ -17,37 +19,44 @@ npm run dev
 
 Open the address it prints (normally http://localhost:5173).
 
-| Key              | Action                                                 |
-| ---------------- | ------------------------------------------------------ |
-| W A S D / arrows | Drive. Hold S at a standstill to reverse               |
-| Space            | Handbrake                                              |
-| C                | Third person, driver eye point, free camera            |
-| [ ] or wheel     | Third-person distance                                  |
-| R                | Return to the last start point                         |
-| B                | Show sector boundaries                                 |
-| H                | Hide the debug panel                                   |
-| Free camera      | W A S D, Q/E down/up, Shift faster, drag to look round |
+| Key              | Action                                                  |
+| ---------------- | ------------------------------------------------------- |
+| W A S D / arrows | Drive. Hold S at a standstill to reverse                |
+| Space            | Handbrake                                               |
+| C                | Third person, cockpit, bonnet                           |
+| Drag, wheel      | Look around, third-person distance                      |
+| Q E, L           | Indicators, headlights (automatic, on, off)             |
+| Z X              | Gear down and up, with the manual gearbox               |
+| R                | Back onto the nearest lane                              |
+| T                | Change direction at a closed end (a jump, not a road)   |
+| Esc or P         | Pause                                                   |
+| H                | Developer overlay: road id, evidence, assumptions, load |
 
-URL options: `?backend=webgl` skips WebGPU, `?vehicle=double-cab-pickup` picks the vehicle, `?profile` turns on GPU timing and DevTools measures.
+With the overlay open, C also reaches a free camera (W A S D, Q/E, Shift, drag) and B shows sector boundaries. Controllers with the standard layout work too.
+
+URL options: `?quality=low|medium|high`, `?drive` skips the menu, `?world=engineering-test-01` opens the invented test world, `?backend=webgl` skips WebGPU, `?vehicle=double-cab-pickup` picks the vehicle, `?profile` turns on GPU timing and DevTools measures.
 
 ## Commands
 
-| Command                                                 | Purpose                                                 |
-| ------------------------------------------------------- | ------------------------------------------------------- |
-| `npm run dev`                                           | Compile the test world and start the development server |
-| `npm run build` / `npm run preview`                     | Type-check and build to `dist/` / serve that build      |
-| `npm test`                                              | Unit and simulation tests                               |
-| `npm run test:e2e`                                      | Browser tests (build first; see below)                  |
-| `npm run check`                                         | Formatting, lint, types, unit tests, build, world data  |
-| `npm run world:build` / `world:validate`                | Compile world tiles / check source networks and tiles   |
-| `npm run audit:report` / `audit:validate`               | Rebuild / check the research audit                      |
-| `npm run verification:report` / `verification:validate` | Rebuild / check positions and lane counts               |
-| `npm run benchmark`                                     | CPU cost of meshing and physics                         |
+| Command                                                 | Purpose                                                               |
+| ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`                                           | Compile the worlds and start the development server                   |
+| `npm run build` / `npm run preview`                     | Type-check and build to `dist/` / serve that build                    |
+| `npm test`                                              | Unit and simulation tests                                             |
+| `npm run test:e2e`                                      | Browser tests (build first; see below)                                |
+| `npm run check`                                         | Formatting, lint, types, unit tests, build, world data                |
+| `npm run world:build` / `world:validate`                | Compile world tiles / check source networks and tiles                 |
+| `npm run audit:report` / `audit:validate`               | Rebuild / check the research audit                                    |
+| `npm run verification:report` / `verification:validate` | Rebuild / check positions and lane counts                             |
+| `npm run vertical:derive`                               | Rewrite the game's height profiles from the estimate (discards edits) |
+| `npm run context:extract`                               | Take scenery from two OpenStreetMap extracts                          |
+| `npm run benchmark`                                     | CPU cost of meshing and physics                                       |
 
 Browser tests need a browser once: `npx playwright install chromium`. To use one you already have, set `PCM_CHROME` to its path.
 
 ## Documentation
 
+- **[First playable build: handover](docs/PCM_RACING_PACKAGE_11_MASTER_HANDOVER.md)**, [how the Bangkok world is built](docs/BANGKOK_PROTOTYPE_01_WORLD_BUILD.md), [all assumptions](docs/BANGKOK_PROTOTYPE_01_ASSUMPTIONS.md), [assets and licences](docs/ASSETS.md)
 - [Vision](docs/VISION.md) and [roadmap](docs/ROADMAP.md)
 - [Visual realism standard](docs/REALISM_STANDARD.md): mandatory quality rules for all visual work
 - [Vehicle asset pipeline](docs/VEHICLE_ASSET_PIPELINE.md) (design only): sourcing, licensing, formats, benchmark vehicle
@@ -59,5 +68,5 @@ Browser tests need a browser once: `npx playwright install chromium`. To use one
 - [Geographic data](docs/GEOGRAPHIC_DATA.md): coordinates, sources, road format, verification
 - [Rendering](docs/RENDERING.md): includes performance budgets and measurements
 - [Vehicle physics](docs/VEHICLE_PHYSICS.md)
-- [Traffic system](docs/TRAFFIC_SYSTEM.md) (design only)
+- [Traffic system](docs/TRAFFIC_SYSTEM.md): the design; the first part is built
 - [Bangkok Prototype 01](docs/BANGKOK_PROTOTYPE_01.md): what is known and what must be verified

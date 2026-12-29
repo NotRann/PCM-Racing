@@ -1,6 +1,10 @@
 # Traffic system
 
-**Design only. There is no traffic code in v0.1.** Implementation is planned for v0.6.
+**A first part is built** (`src/traffic`); the rest of this document is the design.
+
+Built: up to 150 vehicles of seven classes on the lanes of the twelve drivable roads, using confirmed turns only. They follow the Intelligent Driver Model, slow for bends and booths, change lanes for gain or because their lane ends, keep a distance to the player, react to being hit, and appear and vanish away from the player. Lanes, links and speeds come from `traffic.json`, compiled with the world. The simulation is repeatable for a given seed.
+
+Not built: traffic on ordinary streets, motorcycles (not allowed on these expressways), tuk-tuks, signals, junctions, stops at cash booths, density by hour, and flow beyond the active range. Speeds, class shares and density are assumptions ASM-028 to ASM-030; no traffic was counted.
 
 ## What already exists to build on
 
@@ -10,7 +14,7 @@
 - Sector activation events for spawning and removal.
 - `VehicleSpec`, which can describe any vehicle class.
 
-Compiled tiles do **not** yet carry lane links or speed limits. The tile format will need a version 2 for that.
+Lane links and speeds are not in the tiles but in one file per world, because vehicles need the whole network at once.
 
 ## Vehicle classes
 
@@ -41,7 +45,7 @@ At the edge of active sectors, out of view, matching the stored flow. Remove veh
 
 ## Performance target
 
-300 lane-level vehicles and 20 full-physics vehicles within 2 ms per frame, in a worker if needed. The preliminary physics costs about 26 µs per vehicle step, or roughly 1 ms per 60 Hz frame for 20 vehicles; the v0.4 model will cost more.
+300 lane-level vehicles and 20 full-physics vehicles within 2 ms per frame, in a worker if needed. The wheel-level physics costs about 35 µs per vehicle step on a 2.3 GHz Xeon, or 1.4 ms per 60 Hz frame for 20 vehicles.
 
 ## Open questions
 

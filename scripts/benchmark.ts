@@ -1,5 +1,5 @@
 import { cpus } from 'node:os';
-import { PreliminaryPhysics } from '../src/physics/preliminaryPhysics';
+import { WheelPhysics } from '../src/physics/wheelPhysics';
 import { RoadSurfaceIndex } from '../src/roads/roadSurfaceIndex';
 import { buildSectorMeshes } from '../src/roads/sectorMesh';
 import { COMPACT_SEDAN } from '../src/vehicles/catalog';
@@ -15,6 +15,7 @@ const report = (name: string, value: string) => console.log(`${name.padEnd(34)}$
 
 report('CPU', cpus()[0]?.model ?? 'unknown');
 for (const world of WORLDS) {
+  console.log(`\n${world.id}`);
   const { tiles, manifest } = world.build();
   const withRoads = [...tiles.values()].filter((t) => t.roads.length > 0);
   const build = () =>
@@ -31,10 +32,10 @@ for (const world of WORLDS) {
 
   const index = new RoadSurfaceIndex();
   tiles.forEach((t) => index.activateSector(t));
-  const physics = new PreliminaryPhysics(index);
+  const physics = new WheelPhysics(index);
   const [x, y, z] = manifest.spawns[0].position;
   const { heading } = manifest.spawns[0];
-  const VEHICLES = 50;
+  const VEHICLES = 20;
   for (let i = 0; i < VEHICLES; i++) {
     physics.addVehicle(`v${i}`, COMPACT_SEDAN, { position: { x, y, z }, heading });
   }

@@ -3,7 +3,7 @@ import { measurePicture, snapshot, waitForWorld, watchForErrors } from './helper
 
 test('renders through WebGPU', async ({ page }) => {
   const expectNoErrors = watchForErrors(page);
-  await page.goto('/?debug-api');
+  await page.goto('/?debug-api&quality=low&world=engineering-test-01');
   const adapter = await page.evaluate(
     async () => 'gpu' in navigator && (await navigator.gpu.requestAdapter()) !== null,
   );
@@ -14,5 +14,21 @@ test('renders through WebGPU', async ({ page }) => {
   const picture = await measurePicture(page);
   expect(picture.colours).toBeGreaterThan(500);
   expect(picture.contrast).toBeGreaterThan(80);
+  expectNoErrors();
+});
+
+test('draws the Bangkok world through WebGPU', async ({ page }) => {
+  test.setTimeout(600_000);
+  const expectNoErrors = watchForErrors(page);
+  await page.goto('/?debug-api&quality=medium&drive');
+  const adapter = await page.evaluate(
+    async () => 'gpu' in navigator && (await navigator.gpu.requestAdapter()) !== null,
+  );
+  test.skip(!adapter, 'This machine offers no WebGPU adapter');
+  await waitForWorld(page);
+  const s = await snapshot(page);
+  expect(s.render.backend).toBe('WebGPU');
+  expect(s.vehicle.roadId).toBe('LOC-BKK-DDM-0002');
+  expect((await measurePicture(page)).colours).toBeGreaterThan(1500);
   expectNoErrors();
 });

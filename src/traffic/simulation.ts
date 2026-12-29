@@ -342,6 +342,7 @@ export class TrafficSimulation {
     const tries = this.filled ? 3 : maxVehicles * 8;
     let reachable = 0;
     const open = this.lanes.filter((l) => l.length > 60);
+    if (open.length === 0) return;
     const total = open.reduce((s, l) => s + l.length, 0);
     for (let i = 0; i < tries && this.vehicles.size < maxVehicles; i++) {
       let pick = this.next() * total;

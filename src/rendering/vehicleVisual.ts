@@ -8,6 +8,7 @@ import {
   MeshPhysicalNodeMaterial,
   MeshStandardNodeMaterial,
   Object3D,
+  PointLight,
   SRGBColorSpace,
   SpotLight,
   type BufferGeometry,
@@ -76,10 +77,15 @@ class Chassis {
   readonly body = new Group();
   private readonly beam = new SpotLight(0xfff1dc, 0, 130, 0.52, 0.75, 1.55);
 
+  /** Street light on the car itself; the road's own light is part of its surface. */
+  private readonly lamp = new PointLight(0xffd2a0, 0, 16, 1.6);
+
   constructor(
     spec: VehicleSpec,
     private readonly uniforms: WorldUniforms,
   ) {
+    this.lamp.position.set(-1.5, 6.5, 1);
+    this.root.add(this.lamp);
     this.root.rotation.order = 'YXZ';
     this.root.add(this.body);
     this.beam.position.set(0, 0.72, -spec.dimensions.length / 2 + 0.1);
@@ -90,6 +96,7 @@ class Chassis {
   pose(state: VehicleState, origin: FloatingOrigin, headlights: boolean): void {
     this.root.position.set(...origin.toRender(state.position));
     this.root.rotation.set(state.pitch, -state.heading, -state.roll);
+    this.lamp.intensity = 55 * this.uniforms.night.value;
     this.beam.intensity = headlights ? 260 * (0.25 + this.uniforms.night.value) : 0;
   }
 }
@@ -251,15 +258,15 @@ class Dashboard {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#ffb469';
+    ctx.font = '700 205px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+    ctx.fillText(String(kph), 512, 186);
+    ctx.font = '600 38px Arial, sans-serif';
+    ctx.fillText('km/h', 512, 230);
     ctx.font = '700 150px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-    ctx.fillText(String(kph), 512, 178);
-    ctx.font = '500 30px Arial, sans-serif';
-    ctx.fillText('km/h', 512, 226);
-    ctx.font = '700 110px "Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-    ctx.fillText(gear, 770, 170);
+    ctx.fillText(gear, 775, 180);
     ctx.textAlign = 'left';
-    ctx.font = '500 26px Arial, sans-serif';
-    ctx.fillText('rpm × 1000', 170, 226);
+    ctx.font = '600 34px Arial, sans-serif';
+    ctx.fillText('rpm', 215, 230);
     for (let i = 0; i < 16; i++) {
       const on = rpm >= i * 5;
       ctx.fillStyle = i > 12 ? (on ? '#ff3b20' : '#3a0d07') : on ? '#ffb469' : '#33230f';

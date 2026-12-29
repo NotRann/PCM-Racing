@@ -61,6 +61,8 @@ export function hash(...v: number[]): number {
 /** Which ground is covered by a road, and how low its deck hangs there. */
 class Occupancy {
   private readonly cells = new Map<number, number>();
+  /** Undersides of every deck over a cell, for tall things that stand below. */
+  private readonly decks = new Map<number, Set<number>>();
   private key(e: number, n: number): number {
     return (Math.floor(e / CELL) + 32768) * 65536 + Math.floor(n / CELL) + 32768;
   }
@@ -73,8 +75,16 @@ class Occupancy {
       for (let o = l - margin; o <= r + margin; o += CELL * 0.8) {
         const k = this.key(q.x - (t.z / h) * o, -(q.z + (t.x / h) * o));
         this.cells.set(k, Math.min(this.cells.get(k) ?? Infinity, under));
+        if (under <= 0) continue;
+        const set = this.decks.get(k);
+        if (set) set.add(Math.round(under * 2) / 2);
+        else this.decks.set(k, new Set([Math.round(under * 2) / 2]));
       }
     }
+  }
+  /** True when a post from `from` to `to` metres would run into a deck. */
+  pierces(e: number, n: number, from: number, to: number): boolean {
+    return [...(this.decks.get(this.key(e, n)) ?? [])].some((d) => d > from - 1 && d < to + 1);
   }
   /** Underside of the lowest road at a point; Infinity in the open. */
   at(e: number, n: number): number {
@@ -192,7 +202,7 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): string[]
     }
   }
 
-  addLamps(uses, tiles, p, prop);
+  addLamps(uses, structures, p, prop);
   if (density > 0) {
     addPoles(
       minor,
@@ -206,7 +216,7 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): string[]
   }
   addRails(context, tiles, data, p, free, prop);
   addFootbridge(corridors.get(longId('0001'))!, prop);
-  return addSigns(corridors, prop);
+  return addSigns(corridors, structures, prop);
 }
 
 type AddProp = (
@@ -413,15 +423,23 @@ function addShopSigns(
   }
 }
 
-function addLamps(uses: CorridorUse[], tiles: TileSet, p: WorldParameters, prop: AddProp): void {
-  void tiles;
+function addLamps(
+  uses: CorridorUse[],
+  structures: Occupancy,
+  p: WorldParameters,
+  prop: AddProp,
+): void {
   for (const { corridor: c, structure } of uses) {
     const holes = [...c.openings];
     for (let s = p.lampSpacing / 2; s < c.curve.length; s += p.lampSpacing) {
       if (holes.some((h) => s > h.from - 2 && s < h.to + 2)) continue;
       if (c.id === PLAZA.road && s > PLAZA.booths - 60 && s < PLAZA.booths + 40) continue;
       const q = beside(c, s, c.paved(s)[0] - (structure ? 0.18 : 1));
-      prop('lamp', q.x, -q.z, structure ? q.y + 0.9 : 0, q.heading, p.lampHeight / 10, structure ? 0 : 1); // prettier-ignore
+      const base = structure ? q.y + 0.9 : 0;
+      const head = beside(c, s, c.paved(s)[0] + 2);
+      const top = base + p.lampHeight;
+      if ([q, head].some((w) => structures.pierces(w.x, -w.z, base + 1.5, top))) continue;
+      prop('lamp', q.x, -q.z, base, q.heading, p.lampHeight / 10, structure ? 0 : 1); // prettier-ignore
     }
   }
 }
@@ -460,7 +478,7 @@ function addPoles(
     }
     // Parked cars at the kerb.
     for (let s = 12; s < c.curve.length - 8; s += 7.5) {
-      if (hash(middle.x, s) > 0.2) continue;
+      if (hash(middle.x, s) > 0.13) continue;
       const q = beside(c, s, -m.width / 2 + 0.95);
       prop('car', q.x, -q.z, 0.04, q.heading, 1, Math.floor(hash(q.x, s) * 16));
     }
@@ -548,7 +566,11 @@ function addFootbridge(c: Corridor, prop: AddProp): void {
 }
 
 /** Direction boards. Wording follows the confirmed movements; design and places are the game's. */
-function addSigns(corridors: Map<string, Corridor>, prop: AddProp): string[][] {
+function addSigns(
+  corridors: Map<string, Corridor>,
+  structures: Occupancy,
+  prop: AddProp,
+): string[][] {
   const boards: [road: string, joint: string | number, text: string[]][] = [
     ['0002', '0021', ['ทางพิเศษศรีรัช', 'Si Rat Expressway', 'Phaya Thai', 'left']],
     ['0002', 760, ['ดินแดง', 'Din Daeng', 'Vibhavadi Rangsit', 'ahead']],
@@ -565,10 +587,20 @@ function addSigns(corridors: Map<string, Corridor>, prop: AddProp): string[][] {
   ];
   boards.forEach(([road, joint, text], i) => {
     const c = corridors.get(longId(road))!;
-    const s =
+    let s =
       typeof joint === 'number'
         ? c.fromSource(joint)
         : (c.openings.find((o) => shortId(o.road) === joint)?.from ?? 200) - 95;
+    // Move back until no deck is in the way of the frame.
+    for (let k = 0; k < 12; k++) {
+      const hit = [0, 0.25, 0.5, 0.75, 1].some((t) => {
+        const [l, r] = c.paved(s);
+        const w = beside(c, s, l + (r - l) * t);
+        return structures.pierces(w.x, -w.z, w.y + 1, w.y + 9);
+      });
+      if (!hit) break;
+      s -= 12;
+    }
     const [l, r] = c.paved(s);
     const q = beside(c, s, (l + r) / 2);
     prop('gantry', q.x, -q.z, q.y, q.heading, r - l + 0.9, i);

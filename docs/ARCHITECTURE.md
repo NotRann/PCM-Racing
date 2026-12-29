@@ -9,28 +9,31 @@ world-data/ (source networks)
 public/world/<id>/ (manifest + sector tiles, generated)
       |  fetch
       v
-SectorStreamer ---> RoadSurfaceIndex ---> PhysicsSystem ---> VehicleState
-      |                                                          |
-      +-----------> SectorRenderer <--- RenderEngine <--- CameraView
+SectorStreamer ---> RoadSurfaceIndex, WallIndex ---> PhysicsSystem ---> VehicleState
+      |                                                ^                   |
+      |                          TrafficSimulation ----+                   |
+      +-----------> SectorRenderer <--- RenderEngine <--- FrameInput <-----+
 ```
+
+The Bangkok world has a longer road before the first box: research records in `references/` and the [assumption registry](../src/world/data/assumptions/assumption-registry.ts) go through `world-data/bkk-ddm-01/` into corridors, tiles, `traffic.json` and `evidence.json`. See [the world build](BANGKOK_PROTOTYPE_01_WORLD_BUILD.md).
 
 `src/app.ts` is the only place where systems meet. Everything else depends on small interfaces.
 
-| Folder            | Responsibility                                                     |
-| ----------------- | ------------------------------------------------------------------ |
-| `src/core`        | Maths, fixed-step clock, budgets and profiling                     |
-| `src/geography`   | Map projection, OpenStreetMap import                               |
-| `src/world`       | Sector grid, tile format, tile source, streaming                   |
-| `src/roads`       | Road model, curves, validation, compiler, meshing, surface queries |
-| `src/vehicles`    | Vehicle specs and validation                                       |
-| `src/physics`     | Physics interfaces and the preliminary model                       |
-| `src/environment` | Sun position                                                       |
-| `src/camera`      | Camera rigs, as plain maths                                        |
-| `src/gameplay`    | Input and driver controls                                          |
-| `src/rendering`   | Everything that touches three.js                                   |
-| `src/ui`          | Debug panel, sector map, error screen                              |
-
-There are no folders for traffic or audio yet, because there is no code for them.
+| Folder            | Responsibility                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| `src/core`        | Maths, fixed-step clock, budgets and profiling                                             |
+| `src/geography`   | Map projection, OpenStreetMap import                                                       |
+| `src/world`       | Sector grid, tile format, tile source, streaming, evidence and assumptions                 |
+| `src/roads`       | Road model, curves, corridors with tapers, validation, compilers, meshing, surface queries |
+| `src/vehicles`    | Vehicle specs and validation                                                               |
+| `src/physics`     | Physics interfaces, the wheel-level model, collisions, and the older bicycle model         |
+| `src/traffic`     | Lane network, car following, lane changes                                                  |
+| `src/audio`       | Synthesised engine, tyres, wind, rain and knocks                                           |
+| `src/environment` | Sun position, weather                                                                      |
+| `src/camera`      | Camera rigs, as plain maths                                                                |
+| `src/gameplay`    | Keyboard, controller, driver controls, settings                                            |
+| `src/rendering`   | Everything that touches three.js                                                           |
+| `src/ui`          | Menus, instruments, developer overlay, error screen                                        |
 
 ## Rules that keep it scalable
 
@@ -47,7 +50,7 @@ There are no folders for traffic or audio yet, because there is no code for them
 | three.js r188, `WebGPURenderer` | Physically based materials, shadows and environment lighting; WebGPU with automatic WebGL 2 fallback | Raw WebGPU: years of engine work first. `WebGLRenderer`: custom shaders would need rewriting for WebGPU later |
 | TypeScript (strict)             | Large data model shared by build scripts, simulation and renderer                                    | Plain JavaScript                                                                                              |
 | Vite, Vitest, Playwright        | One toolchain for development, builds and tests, including real browsers                             | -                                                                                                             |
-| Own preliminary vehicle model   | Small, testable, and enough to exercise the interfaces                                               | Rapier or Jolt (WASM) for collisions: decide in v0.4, behind the same `PhysicsSystem` interface               |
+| Own wheel-level vehicle model   | Small, testable, no download; collisions on the ground plane are enough on a road between barriers   | Rapier or Jolt (WASM), if cars ever need to roll over, behind the same `PhysicsSystem` interface              |
 | JSON tiles                      | Easy to inspect while the format is changing                                                         | Binary tiles: planned for v0.2, when size matters                                                             |
 
 three.js is pinned to an exact version. Its releases often remove features without a deprecation period, so upgrades should be deliberate and run through the browser tests.
@@ -56,22 +59,16 @@ TypeScript stays on 6.0 because the current typescript-eslint does not support 7
 
 ## Cameras
 
-`CameraView` (position, target, field of view) is all the renderer receives, so replay and cinematic cameras can be added without touching it. Today: third person with adjustable distance and ground clearance, a right-hand-drive eye point, and a free debug camera. There is **no interior model, mirror or dashboard yet**, and the third-person camera does not avoid walls.
+`CameraView` (position, target, field of view, lean) is all the renderer receives. There are four: third person, which stays above the road and below decks, the driver's eye, the bonnet, and a free debug camera. `CameraBlend` carries the picture from one to the next. The third-person camera does not avoid buildings.
 
 ## Environment
 
-Working: the sun's true position for the date, time and place drives sunlight, sky, ambient light and haze. `PhysicsEnvironment.wetness` lowers grip, though nothing sets it during play.
+The sun's true position for the date, time and place drives sunlight, sky, ambient light, haze and exposure. `Weather` owns cloud, rain, visibility and water on the road; rendering, sound and grip read it. Water is one value for the whole world: it does not collect or drain by place, although the road material lets low spots fill first.
 
-Planned (v0.6): one `EnvironmentState` (time, cloud, rain, surface water, fog density) owned by simulation. Rendering, physics, traffic and audio read it; none of them own weather. Surface water accumulates and drains per sector, so puddles and grip agree.
+## Audio
 
-## Audio (planned, no code)
-
-- Web Audio, with one mixer: engine, tyres, wind, traffic, ambience and interface buses.
-- Emitters take simulation values such as rpm, load, slip and speed. They never read input or rendering.
-- Engines use granular or cross-faded loops by rpm and load. Gear changes come from drivetrain events.
-- Spatial sources use the camera as listener, with a fixed voice budget and distance priority.
-- Tunnel acoustics follow road `structure`, which the surface query can already locate by road id.
+`CarAudio` synthesises everything with Web Audio from rpm, throttle, speed, slip and impact. Traffic makes no sound, and there are no city sounds.
 
 ## Game state
 
-Not present: saves, settings, events, vehicle ownership. Per-sector persistent changes are planned as a layer over tiles, keyed by sector and format version.
+A menu, driving and pause. Settings are kept in the browser. There are no saves, events or vehicle ownership. Per-sector persistent changes are planned as a layer over tiles, keyed by sector and format version.

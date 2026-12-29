@@ -1,6 +1,6 @@
 # Rendering
 
-Visual quality is governed by the [visual realism standard](REALISM_STANDARD.md). Everything drawn today is engineering-tier.
+Visual quality is governed by the [visual realism standard](REALISM_STANDARD.md). Where each part stands is listed at the end of that document. The picture is not photographic yet.
 
 ## Technology
 
@@ -8,21 +8,24 @@ three.js r188 with `WebGPURenderer`. It uses WebGPU where available and WebGL 2 
 
 ## Working now
 
-- **Materials**: metal/rough physically based materials, shared by all sectors. Textures are procedural placeholders.
-- **Light**: sun, physically based sky, environment map generated from that sky for ambient light and reflections, AgX tone mapping, and a dim fill light at night.
-- **Shadows**: one 2048 px map covering 180 m around the focus point, snapped to whole texels so edges do not shimmer.
-- **Large world**: sector geometry is stored relative to its corner. The render origin follows the camera in whole sectors, so GPU coordinates stay small.
-- **Depth**: reversed depth buffer, falling back to standard depth where unsupported. The debug panel shows which is active.
-- **Detail levels**: two per sector. Beyond 850 m from its centre, a sector drops markings and three quarters of its road frames.
-- **Culling**: per-mesh frustum culling. Geometry is merged by material, so a sector costs at most four draw calls (more in the shadow pass).
-- **Cleanup**: unloading a sector disposes of its buffers.
-- **Device loss**: stops the app with a message.
+- **Surfaces**: asphalt with stones, wheel tracks, repairs, cracks, deck joints, wet film and puddles; stained concrete; paint that wears. All textures are computed at start-up (`textures.ts`), no photograph is used.
+- **Buildings**: mapped outlines with ten drawn wall patterns in a texture array, shop fronts, windows that light up at night.
+- **Furniture**: trees, lamps, poles with cables, signs, booths and parked cars, instanced per sector and hidden by distance.
+- **Vehicles**: the licensed coupé from a compressed glTF file; traffic from generated bodies, one draw call per class.
+- **Light**: sun, sky and clouds, an environment map from that sky, haze, night glow, ACES tone mapping, exposure that follows sun, cloud and decks overhead. The light of street lamps is part of the road material, because hundreds of real lights would be too slow. The player's head lamps are a real light.
+- **Weather**: cloud, rain streaks, visibility, wet roads.
+- **Shadows**: one map around the player, 120 to 260 m wide depending on quality.
+- **Effects**: bloom on medium and high quality.
+- **Large world**: sector geometry is stored relative to its corner. The render origin follows the camera in whole sectors.
+- **Depth**: reversed depth buffer, falling back to standard depth where unsupported.
+- **Detail levels**: two per sector for roads, switching at 700 m.
+- **Loading**: a loaded sector is turned into meshes in up to four parts, about 5 ms per frame, nearest first.
+- **Quality**: low, medium and high in `quality.ts`; automatic picks by processor cores and touch screen.
+- **Cleanup**: unloading a sector disposes of its buffers. **Device loss** stops the app with a message.
 
 ## Not implemented
 
-Occlusion culling, cascaded shadows, screen-space reflections, wet surfaces, post-processing, anti-aliasing beyond MSAA, texture streaming, street and vehicle lights. Occlusion culling only pays off once there are buildings to hide things. Cascaded shadows should come with buildings too, in v0.5 at the latest.
-
-The vehicle is a box model with the right dimensions, used to judge physics. It is not vehicle art.
+Cascaded shadows, ambient occlusion, reflections of the surroundings, mirrors, spray and drops on glass, moving wipers, occlusion culling, texture streaming, meshing in a worker.
 
 ## Performance budgets
 
@@ -40,23 +43,23 @@ Targets for 60 fps on a mid-range desktop GPU, defined in `src/core/performance.
 | Sector data        | 64 MB     |
 | Sector load        | 500 ms    |
 
-## Measurements for v0.1
+## Measurements for the first playable build
 
-Taken in a cloud container with **no GPU**. Frame rate there (2 to 3 fps at 1280 x 720 in software) says nothing about real hardware. **Frame time on a physical GPU has not been measured.** The machine-independent figures are useful:
+Taken in a cloud container with **no GPU**. It draws in software at about 0.7 frames a second at 960 x 540, which says nothing about real hardware. **Frame time on a physical GPU has not been measured**, so no claim about smoothness can be made yet.
 
-| Measure                             | Result                                    |
-| ----------------------------------- | ----------------------------------------- |
-| Draw calls, including shadows       | 29 to 48                                  |
-| Triangles                           | 23,000 to 32,000                          |
-| GPU memory reported by three.js     | about 40 MB at 1280 x 720                 |
-| JavaScript heap                     | 18 to 25 MB                               |
-| Test world on disk                  | 261 KiB in 70 sectors                     |
-| GPU memory after 532 sector unloads | 30.5 to 30.7 MB, geometry count unchanged |
-| Sector meshing (both detail levels) | 2.2 ms median, 5.4 ms worst               |
-| Physics                             | 26 µs per vehicle step (2.3 GHz Xeon)     |
-| Application code                    | 900 kB, 250 kB compressed                 |
+| Measure                                            | Result                                                |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| Draw calls, including shadows and effects (medium) | 220 to 360                                            |
+| Triangles, including shadows (medium)              | about 1.8 million in a dense place: over budget       |
+| GPU memory reported by three.js                    | about 205 MB at 960 x 540                             |
+| JavaScript heap                                    | 100 to 150 MB                                         |
+| CPU work per frame                                 | 27 to 41 ms, mostly waiting for the software renderer |
+| Physics and traffic (150 vehicles)                 | 2 to 3 ms per frame, 12 steps each                    |
+| Bangkok world on disk                              | 3.7 MB in 129 sectors, uncompressed                   |
+| Road meshing per sector (both levels)              | 2.6 ms median, 53 ms worst                            |
+| Application code                                   | 1,136 kB, 328 kB compressed; car model 2.6 MB         |
 
-These are low because the scene is nearly empty. Bangkok will use the budget; this only shows the starting cost.
+The worst sector needs one step of about 40 ms on this processor. That can be felt as a hitch when it loads while driving; a worker is the remedy.
 
 ## How to profile
 

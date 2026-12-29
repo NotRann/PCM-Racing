@@ -39,7 +39,12 @@ export interface RenderStats {
   /** Null when the device has no timer queries or timing is off. */
   gpuFrameMs: number | null;
   originShifts: number;
+  /** Parts of the city that are loaded but not drawn yet. */
+  pendingBuilds: number;
 }
+
+/** Time per frame for turning loaded sectors into meshes. */
+const BUILD_BUDGET_MS = 5;
 
 export interface RenderEngineOptions {
   /** Skip WebGPU even when available. */
@@ -142,6 +147,8 @@ export class RenderEngine {
     }
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
+    // Counted over the whole frame: shadows, scene and effects.
+    renderer.info.autoReset = false;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
     return new RenderEngine(renderer, options, manifest);
@@ -150,7 +157,7 @@ export class RenderEngine {
   private createPipeline(): RenderPipeline {
     const scene = pass(this.scene, this.camera, { samples: this.quality.antialias ? 4 : 0 });
     const colour = scene.getTextureNode('output');
-    const glow = bloom(colour, 0.16, 0.45, 1.1);
+    const glow = bloom(colour, 0.14, 0.4, 2.4);
     return new RenderPipeline(this.renderer, colour.add(glow));
   }
 
@@ -189,6 +196,7 @@ export class RenderEngine {
     uniforms.wetness.value = input.wetness;
     uniforms.originX.value = this.origin.x;
     uniforms.originZ.value = this.origin.z;
+    this.sectors.buildSome(view.position.x, view.position.z, BUILD_BUDGET_MS);
     this.sectors.updateDetail(view.position.x, view.position.z);
     this.traffic.update(input.traffic, this.origin, dark > 0.15);
     this.rain.update(input.covered ? 0 : input.rain);
@@ -214,6 +222,7 @@ export class RenderEngine {
     }
     this.lighting.follow(this.camera.position, this.focus);
 
+    this.renderer.info.reset();
     const timing = this.timer !== null && !this.timerBusy;
     if (timing) this.timer.begin();
     if (this.pipeline) this.pipeline.render();
@@ -264,6 +273,7 @@ export class RenderEngine {
       gpuMemoryBytes: memory.total,
       gpuFrameMs: this.gpuFrameMs,
       originShifts: this.origin.shifts,
+      pendingBuilds: this.sectors.pending,
     };
   }
 

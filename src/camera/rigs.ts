@@ -79,7 +79,7 @@ export function cockpitView(
 /** View from the bonnet, just in front of the windscreen. */
 export function hoodView(state: VehicleState, spec: VehicleSpec, look: Look = AHEAD): CameraView {
   const { length, height } = spec.dimensions;
-  return bodyView(state, { right: 0, up: height * 0.86, forward: length * 0.2 }, look, 0.03, 66);
+  return bodyView(state, { right: 0, up: height * 0.86, forward: length * 0.35 }, look, 0.03, 66);
 }
 
 const MIN_CLEARANCE = 0.6;

@@ -24,10 +24,12 @@ interface RenderedSector {
   geometries: BufferGeometry[];
   origin: { x: number; z: number };
   props: PropMeshes['meshes'];
+  /** Parts that still have to be built, in order. */
+  jobs: (() => void)[];
 }
 
 /** Distance from the sector centre at which reduced geometry takes over. */
-const REDUCED_DETAIL_DISTANCE = 850;
+const REDUCED_DETAIL_DISTANCE = 700;
 const HYSTERESIS = 0.08;
 
 /**
@@ -75,19 +77,21 @@ export class SectorRenderer implements SectorConsumer {
     ground.receiveShadow = true;
     root.add(ground);
 
-    if (tile.roads.length > 0 || tile.junctions.length > 0) {
+    // Building everything at once would stop the picture, so the parts follow over some frames.
+    const jobs: (() => void)[] = [];
+    const props: PropMeshes['meshes'] = [];
+    if (tile.roads.length > 0 || tile.junctions.length > 0 || tile.scenery) {
       const lod = new LOD();
       lod.position.set(SECTOR_SIZE / 2, 0, SECTOR_SIZE / 2);
-      lod.addLevel(this.createDetailLevel(tile, 'full', geometries), 0);
-      lod.addLevel(
-        this.createDetailLevel(tile, 'reduced', geometries),
-        REDUCED_DETAIL_DISTANCE,
-        HYSTERESIS,
-      );
       root.add(lod);
+      jobs.push(
+        () => lod.addLevel(this.createDetailLevel(tile, 'full', geometries), 0),
+        () => {
+          const reduced = this.createDetailLevel(tile, 'reduced', geometries);
+          lod.addLevel(reduced, REDUCED_DETAIL_DISTANCE, HYSTERESIS);
+        },
+      );
     }
-
-    let props: PropMeshes['meshes'] = [];
     if (tile.scenery) {
       const s = tile.scenery;
       const add = (geometry: BufferGeometry | null, material: Material, shadow: boolean) => {
@@ -98,13 +102,19 @@ export class SectorRenderer implements SectorConsumer {
         mesh.receiveShadow = true;
         root.add(mesh);
       };
-      add(buildingGeometry(s.buildings, tile.groundElevation), this.materials.wall, true);
-      for (const kind of ['green', 'bare', 'track', 'water'] as const) {
-        add(areaGeometry(s.areas, kind, tile.groundElevation), this.materials[kind], false);
-      }
-      const furniture = this.library.populate(s, tile.groundElevation, root);
-      props = furniture.meshes;
-      geometries.push(...furniture.geometries);
+      jobs.push(
+        () => {
+          add(buildingGeometry(s.buildings, tile.groundElevation), this.materials.wall, true);
+          for (const kind of ['green', 'bare', 'track', 'water'] as const) {
+            add(areaGeometry(s.areas, kind, tile.groundElevation), this.materials[kind], false);
+          }
+        },
+        () => {
+          const furniture = this.library.populate(s, tile.groundElevation, root);
+          props.push(...furniture.meshes);
+          geometries.push(...furniture.geometries);
+        },
+      );
     }
 
     const boundary = new LineSegments(this.boundaryGeometry, this.boundaryMaterial);
@@ -112,7 +122,7 @@ export class SectorRenderer implements SectorConsumer {
     boundary.visible = this.boundariesVisible;
     root.add(boundary);
 
-    const sector = { root, geometries, props, origin: sectorOrigin(parseSectorId(tile.id)) };
+    const sector = { root, geometries, props, jobs, origin: sectorOrigin(parseSectorId(tile.id)) };
     this.place(sector);
     this.scene.add(root);
     this.sectors.set(tile.id, sector);
@@ -121,9 +131,33 @@ export class SectorRenderer implements SectorConsumer {
   deactivateSector(id: SectorId): void {
     const sector = this.sectors.get(id);
     if (!sector) return;
+    sector.jobs.length = 0;
     this.scene.remove(sector.root);
     sector.geometries.forEach((g) => g.dispose());
     this.sectors.delete(id);
+  }
+
+  /** Number of parts that are still to be built. */
+  get pending(): number {
+    let n = 0;
+    for (const s of this.sectors.values()) n += s.jobs.length;
+    return n;
+  }
+
+  /** Builds waiting parts, nearest sectors first, until the time is used up. */
+  buildSome(x: number, z: number, budgetMs: number): void {
+    const end = performance.now() + budgetMs;
+    const waiting = [...this.sectors.values()].filter((s) => s.jobs.length > 0);
+    if (waiting.length === 0) return;
+    const distance = ({ origin }: RenderedSector) =>
+      Math.hypot(origin.x + SECTOR_SIZE / 2 - x, origin.z + SECTOR_SIZE / 2 - z);
+    waiting.sort((a, b) => distance(a) - distance(b));
+    for (const s of waiting) {
+      while (s.jobs.length > 0) {
+        s.jobs.shift()!();
+        if (performance.now() >= end) return;
+      }
+    }
   }
 
   /** Hides small things in sectors that are far away. Camera in world coordinates. */

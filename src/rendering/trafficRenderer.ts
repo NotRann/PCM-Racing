@@ -1,4 +1,5 @@
 import {
+  BufferAttribute,
   Color,
   DynamicDrawUsage,
   Euler,
@@ -12,13 +13,11 @@ import {
   type Scene,
 } from 'three/webgpu';
 import { TRAFFIC_CLASSES, type TrafficKind, type TrafficVehicle } from '../traffic/simulation';
-import { BODIES, createBodyGeometry, createWheelGeometry } from './carBody';
+import { BODIES, PART, createBodyGeometry, createWheelGeometry } from './carBody';
 import { carMaterial, paintFor } from './carMaterial';
 import type { FloatingOrigin } from './floatingOrigin';
 import type { WorldUniforms } from './materials';
 import { box, merged } from './shapes';
-import { PART } from './carBody';
-import { BufferAttribute } from 'three/webgpu';
 
 const MOST = 90;
 const WHEELS = 700;
@@ -70,6 +69,8 @@ export class TrafficRenderer {
       this.fleets.set(kind, instanced(g, MOST));
     }
     this.wheels = instanced(createWheelGeometry(1, 0.66), WHEELS).mesh;
+    // The body's own shadow covers them.
+    this.wheels.castShadow = false;
   }
 
   update(vehicles: Iterable<TrafficVehicle>, origin: FloatingOrigin, headlights: boolean): void {

@@ -12,45 +12,43 @@ It returns a `VehicleState`. Everything goes through the `PhysicsSystem` interfa
 
 `SurfaceQuery.sample(x, z, maxY)` takes a height limit so that stacked roads work: a car on the street does not jump to the viaduct above it.
 
-## Preliminary model (v0.1)
+## Wheel-level model
 
-This is a stand-in for proving the interfaces. It is not a realistic handling model.
+`src/physics/wheelPhysics.ts` is what the game uses. It runs at 120 Hz with four smaller steps inside each.
 
-| Aspect          | Modelled now                                                                   |
-| --------------- | ------------------------------------------------------------------------------ |
-| Acceleration    | Torque curve, gear ratios, automatic shifts, engine braking                    |
-| Braking         | Front/rear balance, handbrake, limited by grip on each axle                    |
-| Resistance      | Air drag, rolling resistance, gradient                                         |
-| Weight transfer | Load on each tyre from acceleration and cornering; limits traction and braking |
-| Steering        | Bicycle geometry with understeer, capped by available grip                     |
-| Surfaces        | Different grip for asphalt, concrete and ground, dry to wet                    |
-| Suspension      | **No.** The body follows the road surface                                      |
-| Tyre slip       | **No.** The car cannot slide, spin or lock a wheel                             |
-| Combined grip   | **No.** Braking does not reduce cornering grip                                 |
-| Differential    | **No.** The spec records the type; the model ignores it                        |
-| Collisions      | **No.** Barriers can be driven through                                         |
+| Aspect          | Modelled                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| Suspension      | Spring and damper at each wheel, anti-roll bars, bump stops; the body bounces, pitches and leans            |
+| Tyres           | Load on each wheel; combined slip along and across with a peak and fall-off; less grip per load when loaded |
+| Wheel spin      | Each wheel has its own speed, solved implicitly because tyres are stiff at low speed                        |
+| Engine, gearbox | Torque curve, inertia, slipping converter at low speed, automatic or manual gears, engine braking           |
+| Differential    | Open, limited-slip or locked                                                                                |
+| Brakes          | Front/rear balance, anti-lock, handbrake on the rear wheels; simple traction control                        |
+| Gradient        | From the road's own normal at each wheel                                                                    |
+| Collisions      | Barriers, islands and traffic as impulses on the ground plane, with friction; the other car is pushed too   |
+| Resistance      | Air drag, rolling resistance                                                                                |
+
+Not modelled: tyre temperature and wear, camber and toe, steering forces, damage, rolling over, contact with buildings and columns. Those stand behind barriers and cannot be reached.
+
+The older bicycle model (`preliminaryPhysics.ts`) stays behind the same interface for its tests.
 
 ## Vehicles
 
-Two generic specs with plausible values, not measurements of any product. Their behaviour differs only because the numbers do.
+`npm run vehicle:figures` prints these numbers from the model. They describe the data in `catalog.ts`, which is typical for each class and was measured on no real vehicle.
 
-| Result (flat, dry) | Compact sedan | Double-cab pickup |
-| ------------------ | ------------- | ----------------- |
-| 0 to 100 km/h      | 10.6 s        | 11.8 s            |
-| Top speed          | 199 km/h      | 183 km/h          |
-
-## Tested
-
-Rest, acceleration, top speed, braking distance, grip limits, wet braking, reverse, hills, load conservation, difference between vehicles, frozen state over unloaded ground, and a full 13 km lap by an automatic driver in both vehicles without leaving the road.
+| Result (flat)            | Concept coupé | Compact sedan | Double-cab pickup |
+| ------------------------ | ------------- | ------------- | ----------------- |
+| 0 to 100 km/h            | 5.6 s         | 12.4 s        | 12.6 s            |
+| Top speed                | 282 km/h      | 200 km/h      | 183 km/h          |
+| 100 to 0 km/h, dry / wet | 37 / 52 m     | 42 / 58 m     | 49 / 67 m         |
+| Cornering, dry / wet     | 1.04 / 0.75 g | 0.91 / 0.67 g | 0.78 / 0.57 g     |
 
 Vehicle visuals are separate from these specs; see the [vehicle asset pipeline](VEHICLE_ASSET_PIPELINE.md).
 
-## v0.4 plan
+## Tested
 
-1. Rigid body with four wheels, each with spring, damper, spin and its own surface sample.
-2. A slip-based tyre model with load sensitivity and combined grip.
-3. Engine, clutch, gearbox and differential as separate parts.
-4. Collisions with barriers, vehicles and buildings. Compare Rapier and Jolt on accuracy, WASM size and cost.
-5. Reference manoeuvres for each vehicle: braking, steady cornering, lane change, hill start.
+Standing still and level, acceleration by class, braking distance, load transfer, cornering limits dry and wet, holding and rolling on a ramp, reverse, manual gears, wheel rotation against road speed, walls head-on and slanting, pushing another car, waiting for unloaded ground. An automatic driver also follows four routes through the Bangkok world, including the toll plaza and both interchange routes, without touching a barrier.
 
-A wheel-level model may need more than 120 steps per second. The clock already treats the rate as a setting.
+## Open
+
+Compare with recorded manoeuvres of real vehicles: braking, steady cornering, lane change, hill start. Until then the handling is plausible, not proven.

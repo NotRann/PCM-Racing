@@ -86,6 +86,12 @@ describe('traffic', () => {
     expect(waiting).toBeGreaterThan(0);
   }, 30000);
 
+  it('does nothing in a world without lanes', () => {
+    const sim = new TrafficSimulation({ worldId: 'x', lanes: [] });
+    sim.step(1, player());
+    expect(sim.vehicles.size).toBe(0);
+  });
+
   it('is the same for the same seed', () => {
     const run = () => {
       const sim = new TrafficSimulation(world.traffic);

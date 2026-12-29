@@ -72,11 +72,19 @@ export class Hud {
 
   update(
     v: VehicleState,
-    info: { road: string; indicator: number; manual: boolean; camera: CameraMode },
+    info: {
+      road: string;
+      indicator: number;
+      manual: boolean;
+      camera: CameraMode;
+      instruments: boolean;
+    },
   ): void {
     const text = (el: HTMLElement, value: string) => {
       if (el.textContent !== value) el.textContent = value;
     };
+    // Inside a car with working instruments the drawn ones would be in the way.
+    this.root.classList.toggle('hud-plain', info.camera === 'cockpit' && info.instruments);
     text(this.speed, String(Math.round(Math.abs(v.speed) * 3.6)));
     text(this.gear, v.gear < 0 ? 'R' : v.gear === 0 ? 'N' : `${info.manual ? 'M' : 'D'}${v.gear}`);
     text(this.road, info.road);

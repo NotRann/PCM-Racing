@@ -1,5 +1,7 @@
 # Bangkok Prototype 01: Din Daeng–Makkasan
 
+> **Playable since work package 11, not verified.** The game builds this area from the research and from documented assumptions. See [how it is built](BANGKOK_PROTOTYPE_01_WORLD_BUILD.md). The gate described below has not been passed.
+
 **Status: not started. No Bangkok geometry exists in this repository.** This page records what has been researched, how reliable it is, and what must be true before modelling begins.
 
 ## Intended content

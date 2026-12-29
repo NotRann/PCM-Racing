@@ -1,8 +1,8 @@
 {
   "name": "pcm-racing",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Browser-based realistic driving simulator. Foundation milestone (v0.1).",
+  "description": "Browser-based driving simulator. First playable build of Bangkok Prototype 01, on documented assumptions.",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -15,6 +15,10 @@
     "preview": "vite preview",
     "world:build": "tsx scripts/build-world.ts",
     "world:validate": "tsx scripts/validate-world.ts",
+    "vertical:derive": "tsx scripts/derive-vertical.ts",
+    "context:extract": "tsx scripts/extract-context.ts",
+    "vehicle:figures": "tsx scripts/vehicle-figures.ts",
+    "assumptions:report": "tsx scripts/assumptions-report.ts",
     "osm:gaps": "tsx scripts/osm-gaps.ts",
     "area:build": "tsx scripts/build-area.ts",
     "research:osm": "tsx scripts/osm-report.ts",

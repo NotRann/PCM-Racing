@@ -1,0 +1,47 @@
+# How the Bangkok world is built
+
+The world `bkk-ddm-01` is made from research records and assumptions each time the project is built. Nobody draws it by hand, so a better value changes the game without redoing work.
+
+**It is unverified.** The road lines come from OpenStreetMap, the lanes from drive videos, and the heights from the package 6 estimate. Everything else is an [assumption](BANGKOK_PROTOTYPE_01_ASSUMPTIONS.md). The EXAT layer is not used: tests check that the build does not refer to it.
+
+## From record to road
+
+```
+references/            research, never changed by the game
+assumption-registry.ts engineering values with range, status and reason
+vertical-profiles.json height control points, may be edited
+roads.ts               which lanes begin and end where, which ends are closed
+      |
+corridor.ts            line + heights + lanes -> width at every station
+compileCorridors.ts    -> sector tiles, columns, crossings
+scenery.ts             -> buildings, streets, trees, signs, plaza
+world.ts               -> manifest, traffic.json, evidence.json
+```
+
+| To change                       | Edit                                        | What stays the same                |
+| ------------------------------- | ------------------------------------------- | ---------------------------------- |
+| A height                        | `vertical-profiles.json`                    | Lines, lanes, connections          |
+| Lane width, deck depth, columns | One entry in the assumption registry        | Road ids, lane counts, connections |
+| Where a lane begins or ends     | `roads.ts`                                  | Heights, all other roads           |
+| A line, a lane count, a turn    | The research record, through its own checks | Assumptions                        |
+
+Run `npm run world:build` afterwards. It stops with an explanation when a rule is broken: a grade above 8 %, decks closer than the assumed 5 m clear height, a traffic link that is not a confirmed turn, or a value that claims more than its sources allow.
+
+## Evidence status
+
+Every road carries a status for its line, direction, lanes, height and clear height: `VERIFIED`, `HIGH_CONFIDENCE`, `ESTIMATED`, `ASSUMED`, `PLACEHOLDER` or `UNKNOWN`. A value that rests on an assumption cannot be `HIGH_CONFIDENCE` or `VERIFIED`; the build checks this. **Nothing in this world is `VERIFIED`.** `HIGH_CONFIDENCE` for lanes means that one reader counted them clearly in videos; a second reading was skipped by the owner.
+
+The developer overlay (H) shows the status and the assumptions for the place where the car is.
+
+## Choices worth knowing
+
+- **Exits and joints.** Maps draw a ramp to the middle of the main road. The build moves it beside the last lane, by up to 10 m near the joint, and lets it drift back to the mapped line. `evidence.json` records the largest move for each road.
+- **Shared median.** Where two carriageways are mapped close together, both give way so that one barrier each fits between them.
+- **Heights at crossings.** Rounding the estimated profile brings some decks too close. The upper road is then raised, by up to 4.2 m on road 0001 where it climbs over Mit Maitri Road and its neighbours. These changes are listed per road and never written back to the research.
+- **Closed ends.** Red and white barriers stand at both ends of the four main roads and at every unconfirmed connection: ramps 0011, 0012, 0013, 0016 and 0064, and the right-hand lanes of 0015. They belong to the game. None is a real closure.
+- **Toll plaza.** Ten channels and the closed tenth come from videos and notices. Channel width, islands, roof and booths are assumed. Traffic uses the four middle channels only.
+- **Left out.** Roads 0010, 0065, 0066 and 0067 are not built. Their lines and estimated heights cut into other roads near the closed ends. The Din Daeng underpass 0047 appears as a surface street, because nothing is known about its depth.
+- **Streets.** All 42 ordinary streets are scenery. About a thousand minor streets, water, green areas and 177 trees come from the map; their widths are placeholders.
+- **Buildings.** Outlines are mapped. Only about one in fifteen has a height with a source; the rest gets a height from its outline size. Buildings that would cut into a deck are lowered or left out.
+- **Airport Rail Link.** The line is mapped. Its height above the expressway is assumed; only the order (railway on top) is known.
+- **Everything else** (lamps, poles, cables, signs, posters, parked cars, most trees) is placed by rule.

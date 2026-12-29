@@ -26,6 +26,9 @@ const wallLayer = (b: Building): Layer => {
   return b.style === 'industrial' ? 'corrugated' : 'house';
 };
 
+/** Height of the shop front where there is none; below every texture coordinate. */
+const NO_SHOP = -1e6;
+
 class Builder {
   positions: number[] = [];
   normals: number[] = [];
@@ -68,7 +71,7 @@ export function buildingGeometry(list: readonly Building[], ground: number): Buf
     const tint = tints[Math.floor(b.seed * 997) % tints.length].map(
       (v) => v * (0.82 + ((b.seed * 53) % 1) * 0.3),
     );
-    const shop = b.style === 'shophouse' || (b.style === 'office' && b.seed > 0.6) ? 3.3 : 0;
+    const shop = b.style === 'shophouse' || (b.style === 'office' && b.seed > 0.6) ? 3.3 : NO_SHOP;
     const info = [layerOf(wallLayer(b)), b.seed, shop];
     const top = ground + b.height;
     const edge = b.style === 'industrial' || b.style === 'house' ? 0 : 0.9;
@@ -93,7 +96,7 @@ export function buildingGeometry(list: readonly Building[], ground: number): Buf
       out.indices.push(wall[0], wall[1], wall[2], wall[0], wall[2], wall[3]);
       if (edge > 0) {
         const back = normal.map((v) => -v);
-        const roof = [layerOf('roof'), b.seed, 0];
+        const roof = [layerOf('roof'), b.seed, NO_SHOP];
         const v = [
           out.vertex([ax, top, az], back, 0, 0, tint, roof),
           out.vertex([bx, top, bz], back, l, 0, tint, roof),
@@ -109,7 +112,7 @@ export function buildingGeometry(list: readonly Building[], ground: number): Buf
     const roofTint = cover
       ? [[0.42, 0.17, 0.1], [0.3, 0.33, 0.36], [0.46, 0.44, 0.4]][Math.floor(b.seed * 91) % 3]
       : [0.52, 0.5, 0.47]; // prettier-ignore
-    const roofInfo = [layerOf(cover ? 'corrugated' : 'roof'), b.seed, 0];
+    const roofInfo = [layerOf(cover ? 'corrugated' : 'roof'), b.seed, NO_SHOP];
     const first = out.positions.length / 3;
     for (const q of contour) {
       out.vertex([q.x, top, q.y], [0, 1, 0], q.x, q.y, roofTint, roofInfo);

@@ -574,6 +574,7 @@ export class App {
         indicator: this.indicator,
         manual: this.settings.gearbox === 'manual',
         camera: this.cameraMode,
+        instruments: this.engine.vehicleHasInterior,
       });
     }
     if (now - this.lastPanel >= PANEL_INTERVAL_MS) {

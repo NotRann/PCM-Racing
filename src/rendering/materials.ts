@@ -15,6 +15,7 @@ import {
   float,
   floor,
   fract,
+  int,
   max,
   mix,
   mod,
@@ -69,7 +70,7 @@ export interface MaterialOptions {
   jointSpacing: number;
 }
 
-const LAMP = new Color(1, 0.72, 0.42);
+const LAMP = new Color(1, 0.86, 0.68);
 /** Lane width behind the wheel tracks; close enough for all roads. */
 const TRACK_WIDTH = 3.3;
 
@@ -123,7 +124,7 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
       .sub(tracks.mul(0.012))
       .sub(oil.mul(0.026))
       .sub(patch.mul(0.03))
-      .mul(crack.b.mul(-0.35).add(1));
+      .mul(crack.b.mul(-0.2).add(1));
     const base = vec3(tone.mul(1.0), tone.mul(0.985), tone.mul(0.95));
     const metalTone = mix(vec3(0.16, 0.155, 0.15), vec3(0.018), rubber);
     const dry = mix(base, metalTone, joint);
@@ -143,12 +144,12 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     pavement.normalNode = normalMap(texture(surface.asphaltNormal, p.div(1.1)), vec2(bump, bump));
     // Lamps stand every `lampSpacing` metres; their light is worked out here, not cast by lights.
     const reach = mod(p.y, o.lampSpacing).sub(o.lampSpacing / 2);
-    const pool = exp(reach.div(11.5).pow(2).negate()).mul(0.85).add(0.15);
+    const pool = exp(reach.div(11.5).pow(2).negate()).mul(0.95).add(0.05);
     const glow = pool.mul(kind.g).mul(night);
     pavement.emissiveNode = dry
       .mul(color(LAMP))
       .mul(glow)
-      .mul(mix(float(1.5), float(2.1), puddle));
+      .mul(mix(float(1.15), float(1.5), puddle));
   }
 
   // --- Concrete ----------------------------------------------------------------------------
@@ -256,7 +257,8 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     const info = attribute<'vec3'>('info', 'vec3');
     const tint = attribute<'vec3'>('color', 'vec3');
     const street = step(p.y, info.z);
-    const layer = mix(info.x, float(8), street);
+    // Whole numbers only: a fraction below would flicker between two patterns.
+    const layer = int(mix(info.x, float(8), street).add(0.5));
     const q = vec2(p.x.div(WALL_TILE.width), p.y.div(WALL_TILE.height));
     const look = texture(walls.color, q).depth(layer);
     const mask = texture(walls.mask, q).depth(layer);

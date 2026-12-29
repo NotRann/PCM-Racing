@@ -29,9 +29,9 @@ A failed sector is tried again after the player has left and come back.
 
 The compiler samples each road once in world space and cuts it exactly where it crosses a boundary. Both sectors get the same frame. Positions are rounded to 1/1024 m and sector origins are whole numbers, so the shared point is exact in both sectors' 32-bit coordinates. `npm run world:validate` checks every seam for an exact match. Dashed lines are placed by distance along the road, so their rhythm also carries across.
 
-## Tile format, version 1
+## Tile format, version 2
 
-`manifest.json` lists the world's title, **geographic status**, notice, attribution, sectors and start points. `sectors/<x>_<z>.json` holds ground elevation, road pieces, junction patches and piers, relative to the sector corner. The loader rejects unknown versions. The types are in `src/world/worldFormat.ts`.
+`manifest.json` lists the world's title, **geographic status**, notice, attribution, sectors and start points. `sectors/<x>_<z>.json` holds ground elevation, road pieces, junction patches and piers, relative to the sector corner. Version 2 adds optional parts: paved edges and painted lines per frame, deck depth, use of the road, and scenery (buildings, areas, walls, furniture, cables). A manifest may name `traffic.json`, `evidence.json` and the texts on sign boards. The loader rejects unknown versions. The types are in `src/world/worldFormat.ts`.
 
 ## Tested
 
@@ -39,7 +39,7 @@ Boundary ownership, hysteresis, look-ahead, priority, concurrency, cancellation 
 
 ## Limits and plans
 
-- Meshing is on the main thread (a few milliseconds per sector). It produces plain arrays, so it can move to a worker in v0.2.
+- Meshing is on the main thread, spread over frames. The densest Bangkok sector takes about 50 ms in all. It produces plain arrays, so it can move to a worker.
 - Everything beyond the load radius is hidden by haze. A city skyline needs a separate far representation (v0.2).
 - One flat manifest is fine for hundreds of sectors. A 60 x 60 km region would have about 14,000, so it should be split into regional indexes.
 - `sectorDataBytes` counts encoded tile size, not exact JavaScript memory.
