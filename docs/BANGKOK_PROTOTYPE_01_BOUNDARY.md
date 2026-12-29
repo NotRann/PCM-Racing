@@ -7,7 +7,7 @@ Work package 2 of the [reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#work-pa
 - Boundary data: `references/areas/BKK-DDM-BOUNDARY-01.geojson`
 - One record per road and ramp: `references/loc/`
 
-Evidence: `REF-BKK-DDM-0001`, an OpenStreetMap extract as of 2026-12-29 08:15 UTC. © OpenStreetMap contributors, ODbL 1.0. It is the only source, so nothing can be VERIFIED.
+Evidence: `REF-BKK-DDM-0001`, an OpenStreetMap extract as of 2026-12-29 08:15 UTC. © OpenStreetMap contributors, ODbL 1.0. A second extract, `REF-BKK-DDM-0002`, comes from the same database and is not independent. With one source, nothing can be VERIFIED.
 
 ## Extent
 
@@ -63,6 +63,18 @@ Straight-line distance from each expressway cut to the nearest ramp end on that 
 
 Phetchaburi interchange is left out. It is the next one south, OpenStreetMap mappers marked much of it "to be confirmed on the ground", and Phetchaburi Road is tagged as under construction. None of the 18 expressway ways carrying that note falls inside the boundary.
 
+## The earlier rectangle
+
+The [connection report](research/BKK-DDM-osm-report.md) proposed a rectangle, 13.7525 to 13.7725 N and 100.5434 to 100.5567 E. Both proposals hold all 12 Makkasan movements found in the map data, and both leave out Phetchaburi. They differ at the north edge:
+
+| Check                                   | Rectangle | This boundary |
+| --------------------------------------- | --------- | ------------- |
+| Ramp 0008, tollway to Makkasan          | Cut       | Whole         |
+| Ramp 0007, tollway to Din Daeng         | Outside   | Whole         |
+| Ramp 0009, Vibhavadi Rangsit to tollway | Outside   | Whole         |
+
+This boundary replaces the rectangle as the package 2 proposal because no interchange may be cut. The rectangle is smaller to build, so a reviewer may still prefer it as a first phase.
+
 ## What is inside
 
 | Group                                               | Records |
@@ -100,7 +112,7 @@ OpenStreetMap does not say when each road was last surveyed. A reviewer may reas
 
 ## Needed for package 3
 
-A second extract, for the box 13.750–13.785 N, 100.541–100.561 E. It adds what the first left out and more room to the north. Format: Overpass JSON with node ids and geometry.
+A further extract, for the box 13.750–13.785 N, 100.541–100.561 E. It adds what the first two left out and more room to the north. Format: Overpass JSON with node ids and geometry.
 
 - Roads again, so both parts share one date.
 - Turn restriction relations.
@@ -121,9 +133,10 @@ It is still the same source. Confirming a connection also needs an independent o
 
 ## Decisions for the reviewer
 
-1. Accept the north edge as it is, or extend it once more map data is available?
-2. Is leaving out Phetchaburi interchange right for the first prototype?
-3. Should the 35 other main streets be built as drivable roads, or only as scenery?
+1. Accept this boundary, or build the smaller rectangle first and leave ramp 0008 cut?
+2. Accept the north edge as it is, or extend it once more map data is available?
+3. Is leaving out Phetchaburi interchange right for the first prototype?
+4. Should the 35 other main streets be built as drivable roads, or only as scenery?
 
 To approve, set `review.by`, `review.date` and `status` in the boundary file. Any later change of shape gets a new boundary id.
 

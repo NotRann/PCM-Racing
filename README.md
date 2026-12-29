@@ -50,6 +50,7 @@ Browser tests need a browser once: `npx playwright install chromium`. To use one
 - [Visual realism standard](docs/REALISM_STANDARD.md): mandatory quality rules for all visual work
 - [Vehicle asset pipeline](docs/VEHICLE_ASSET_PIPELINE.md) (design only): sourcing, licensing, formats, benchmark vehicle
 - [Bangkok reference pipeline](docs/BANGKOK_REFERENCE_PIPELINE.md) (design only): evidence, confidence levels, sources
+- Din Daeng–Makkasan in OpenStreetMap, unverified: [proposed boundary](docs/BANGKOK_PROTOTYPE_01_BOUNDARY.md), [road inventory](docs/BANGKOK_PROTOTYPE_01_ROAD_INVENTORY.md), [connections and map](docs/research/BKK-DDM-osm-report.md), [gap list](docs/OSM_GAPS_PROTOTYPE_01.md)
 - [Architecture](docs/ARCHITECTURE.md): how the systems fit together, technology choices, audio and environment plans
 - [World streaming](docs/WORLD_STREAMING.md)
 - [Geographic data](docs/GEOGRAPHIC_DATA.md): coordinates, sources, road format, verification

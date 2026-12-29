@@ -326,38 +326,38 @@ Someone who knows the area should do at least one full review.
 
 Known facts, conflicts and the proposed boundary are in the [prototype brief](BANGKOK_PROTOTYPE_01.md). In this document's terms, today's position is:
 
-| Property                                                | Level           | Why                                                        |
-| ------------------------------------------------------- | --------------- | ---------------------------------------------------------- |
-| The expressway runs from Din Daeng to Makkasan Junction | HIGH CONFIDENCE | Consistent secondary sources; not yet two independent ones |
-| Makkasan joins two expressways                          | HIGH CONFIDENCE | Same                                                       |
-| Distances between interchanges                          | ESTIMATED       | The source's own figures do not add up                     |
-| Alignment and coordinates                               | UNKNOWN         | In OSM extract, unreviewed                                 |
-| Ramp movements and stacking                             | UNKNOWN         | In OSM extract, unreviewed                                 |
-| Lane counts and widths                                  | UNKNOWN         | In OSM extract, unreviewed                                 |
-| Heights, gradients, clearances                          | UNKNOWN         | No source found yet                                        |
-| Connections to ground streets                           | UNKNOWN         | In OSM extract, unreviewed                                 |
-| Buildings, shops, signs, poles, lights                  | UNKNOWN         | Not acquired                                               |
+| Property                                                | Level           | Why                                                                                                              |
+| ------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| The expressway runs from Din Daeng to Makkasan Junction | HIGH CONFIDENCE | Consistent secondary sources; not yet two independent ones                                                       |
+| Makkasan joins two expressways                          | HIGH CONFIDENCE | Same                                                                                                             |
+| Distances between interchanges                          | ESTIMATED       | The source's own figures do not add up                                                                           |
+| Alignment and coordinates                               | UNKNOWN         | In OSM extract, unreviewed                                                                                       |
+| Ramp movements and stacking                             | UNKNOWN         | All 12 movements and a stacking order are in OSM; [candidate list](research/BKK-DDM-osm-report.md) awaits review |
+| Lane counts and widths                                  | UNKNOWN         | In OSM extract, unreviewed                                                                                       |
+| Heights, gradients, clearances                          | UNKNOWN         | No source found yet                                                                                              |
+| Connections to ground streets                           | UNKNOWN         | In OSM extract, unreviewed                                                                                       |
+| Buildings, shops, signs, poles, lights                  | UNKNOWN         | Not acquired                                                                                                     |
 
 **By the level rules above, no part of this area can be modelled yet.**
 
 ### Work packages
 
-| #   | Package            | Result                                                            | Needs                                    |
-| --- | ------------------ | ----------------------------------------------------------------- | ---------------------------------------- |
-| 1   | Map extract        | Dated OSM extract, importer run, list of gaps                     | Access to an OSM server                  |
-| 2   | Boundary           | Exact polygon and list of included roads                          | 1                                        |
-| 3   | Connections        | Movement list for Makkasan and each ramp                          | 1, 4                                     |
-| 4   | Drive survey       | Video in every direction, day and night, dry and wet              | A car, cameras, a driver and an operator |
-| 5   | Official data      | Request to EXAT for drawings, chainage, clearances, sign standard | Letter in Thai; may take a long time     |
-| 6   | Heights            | Deck and street profiles with stated datum                        | 5, or a hired survey                     |
-| 7   | Ground photography | Shot list for pillars, shops, poles, signs                        | Permission where private                 |
-| 8   | Buildings          | Footprints, height classes, priority list                         | 2                                        |
-| 9   | Standards          | Current sign and marking manuals                                  | Department of Highways                   |
-| 10  | Review             | Research report; decision on whether v0.5 can start               | All                                      |
+| #   | Package            | Result                                                                 | Needs                                    |
+| --- | ------------------ | ---------------------------------------------------------------------- | ---------------------------------------- |
+| 1   | Map extract        | Dated OSM extract, importer run, list of gaps                          | Access to an OSM server                  |
+| 2   | Boundary           | Exact polygon and list of included roads. **Proposed, needs approval** | 1                                        |
+| 3   | Connections        | Movement list for Makkasan and each ramp                               | 1, 4                                     |
+| 4   | Drive survey       | Video in every direction, day and night, dry and wet                   | A car, cameras, a driver and an operator |
+| 5   | Official data      | Request to EXAT for drawings, chainage, clearances, sign standard      | Letter in Thai; may take a long time     |
+| 6   | Heights            | Deck and street profiles with stated datum                             | 5, or a hired survey                     |
+| 7   | Ground photography | Shot list for pillars, shops, poles, signs                             | Permission where private                 |
+| 8   | Buildings          | Footprints, height classes, priority list                              | 2                                        |
+| 9   | Standards          | Current sign and marking manuals                                       | Department of Highways                   |
+| 10  | Review             | Research report; decision on whether v0.5 can start                    | All                                      |
 
-**Package 1 was completed on 2026-12-29:** see the [gap list](OSM_GAPS_PROTOTYPE_01.md). **Package 2 is proposed and waits for review:** see the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md).
+**Package 1 was completed on 2026-12-29:** see the [gap list](OSM_GAPS_PROTOTYPE_01.md). **Package 2 is proposed and waits for review:** see the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md). The [connection report](research/BKK-DDM-osm-report.md) adds candidate ramp movements for package 3.
 
-Start 1, 5 and 9 first. 1 unlocks most of the rest, and 5 has the longest wait.
+Next: 5 and 9, which only need letters, and 4. 5 has the longest wait.
 
 **Modelling may start** when boundary, connections, direction and alignment are at least HIGH CONFIDENCE for every included road, and heights are at least ESTIMATED with a stated method.
 

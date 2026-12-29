@@ -28,10 +28,14 @@ From secondary sources (Wikipedia), read in December 2026. Good enough to plan w
 
 Start with the expressway from Din Daeng to just south of Makkasan Junction, roughly 2.5 km, and the streets its ramps reach. An [exact boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md) and a [road and ramp inventory](BANGKOK_PROTOTYPE_01_ROAD_INVENTORY.md) have been proposed and **wait for review**. The edge should be checked again once ramp connections are confirmed.
 
+An earlier proposal, the rectangle in the [connection report](research/BKK-DDM-osm-report.md), ends at 13.7725 N and cuts a ramp there. [Why they differ](BANGKOK_PROTOTYPE_01_BOUNDARY.md#the-earlier-rectangle).
+
+A later phase could extend south to the Phetchaburi and Phloen Chit ramps. It should wait: OpenStreetMap marks part of Phetchaburi Road as under construction, and mappers have flagged ways there "to be confirmed on the ground".
+
 ## Not known
 
 - Checked coordinates and alignment. A dated OpenStreetMap extract now exists, but its accuracy is unchecked; see the [gap list](OSM_GAPS_PROTOTYPE_01.md).
-- Which Makkasan movements exist, and how the ramps stack.
+- Reviewed Makkasan movements and ramp stacking. OpenStreetMap contains all 12 movements, but nobody has checked them.
 - Lane counts, lane and shoulder widths, deck heights, gradients.
 - Toll plaza positions and layouts.
 - Which ground streets connect to which ramps, and their one-way rules.
@@ -58,7 +62,7 @@ Until every road passes, the world stays `unverified` and the app says so.
 1. Done 2026-12-29: download a dated Overpass extract (`REF-BKK-DDM-0001`).
 2. Done 2026-12-29: run `importOverpassRoads` and [list the gaps](OSM_GAPS_PROTOTYPE_01.md).
 3. Review the [proposed boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md).
-4. Draw the connection diagram for Makkasan and check each movement against a second source.
+4. Once it is approved, check each [candidate movement](research/BKK-DDM-osm-report.md) against a second source.
 5. Ask the Expressway Authority of Thailand (EXAT) whether drawings, chainages or clearances are available.
 6. Confirm marking and sign standards with the Department of Highways.
 7. Record a drive on site: lanes, signs, clearances and sound.
