@@ -1,6 +1,6 @@
 # Bangkok Prototype 01: boundary
 
-Work package 2 of the [reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#work-packages). On 2026-12-29 the owner approved `BKK-DDM-BOUNDARY-01` and asked for a small part of Phetchaburi interchange to be added, closed with no-entry barriers. This page describes the result, `BKK-DDM-BOUNDARY-02`. **Its exact south edge still needs the owner's confirmation. No road is approved for modelling.**
+Work package 2 of the [reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#work-packages). On 2026-12-29 the owner approved `BKK-DDM-BOUNDARY-01` and asked for a small part of Phetchaburi interchange to be added, closed with no-entry barriers. This page describes the result, `BKK-DDM-BOUNDARY-02`. **Rann Teva, the owner, approved its south edge on 2026-12-29, about 100 m past Phetchaburi Road.** The corner coordinates below stay approximate until verified. No road is approved for modelling.
 
 - [Review map](maps/bangkok-prototype-01-boundary.svg)
 - [Road and ramp inventory](BANGKOK_PROTOTYPE_01_ROAD_INVENTORY.md)
@@ -126,13 +126,16 @@ A further extract with turn restrictions, signals, toll booths and barriers. It 
 
 It is still the same source. Confirming a connection also needs an independent one: our own drive video or EXAT drawings.
 
-## Decisions for the reviewer
+## Decisions
 
-1. Is about 100 m south of Phetchaburi Road the right place for the barriers?
-2. Accept the north edge as it is, or extend it now that more map data is available?
-3. Should the 36 other main streets be built as drivable roads, or only as scenery?
+Recorded in [owner decisions](BANGKOK_PROTOTYPE_01_OWNER_DECISIONS.md), 2026-12-29:
 
-To approve, set `review.by`, `review.date` and `status` in the boundary file. Any later change of shape gets a new boundary id.
+1. The south edge is approved. It is a planning decision, not a survey.
+2. The other main streets are scenery in the first version, not drivable roads.
+
+The north edge stays as it is. The height estimate for the tollway would need it moved; see gap G16 in the [gap register](BANGKOK_PROTOTYPE_01_EVIDENCE_GAP_REGISTER.md).
+
+Any later change of shape gets a new boundary id. When the corners are checked, set `geometry` to `verified` in the boundary file.
 
 ## Not approved for modelling
 

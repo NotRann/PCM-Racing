@@ -18,7 +18,7 @@ Parts for a kit. None may be placed in Bangkok yet.
 
 ## B. Conditional
 
-**These wait for three checks: G1, G2, G3.** After that they can be built from documented estimates.
+**These wait for a position check (G2). Roads 0001, 0002, 0018, 0019 and 0021 also wait for a lane count (G12).** After that they can be built from documented estimates.
 
 ### Si Rat main roads (0005, 0006)
 
@@ -77,77 +77,77 @@ Parts for a kit. None may be placed in Bangkok yet.
 
 ## Road by road
 
-A main road is judged on driving straight on; its exits are judged on their own.
+A main road is judged on driving straight on; its exits are judged on their own. "Drivable" is the plan once the open checks pass; nothing is drivable yet.
 
-| Road | Name                                 | Direction       | Line      | Connections     | Lanes     | Height    | Status      | Blockers                      |
-| ---- | ------------------------------------ | --------------- | --------- | --------------- | --------- | --------- | ----------- | ----------------------------- |
-| 0001 | Chaloem Mahanakhon Expressway        | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | G1, G2, G3, G12, G14          |
-| 0002 | Chaloem Mahanakhon Expressway        | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | G1, G2, G3, G12, G14          |
-| 0003 | Don Mueang Tollway                   | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G7, G1, G2, G3, G12, G14      |
-| 0004 | Don Mueang Tollway                   | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G7, G16, G1, G2, G3, G12, G14 |
-| 0005 | Sirat Expressway                     | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | G1, G2, G3, G14               |
-| 0006 | Sirat Expressway                     | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | G1, G2, G3, G14               |
-| 0007 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G7, G1, G2, G3, G12, G14      |
-| 0008 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G6, G1, G2, G3, G12, G14      |
-| 0009 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G7, G1, G2, G3, G12, G14      |
-| 0010 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G8, G1, G2, G3, G12, G14      |
-| 0011 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G4, G1, G2, G3, G12, G14      |
-| 0012 | -                                    | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G4, G1, G2, G3, G14           |
-| 0013 | -                                    | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G4, G1, G2, G3, G14           |
-| 0014 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | G1, G2, G3, G14               |
-| 0015 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | G1, G2, G3, G14               |
-| 0016 | -                                    | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G5, G1, G2, G3, G14           |
-| 0017 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | G1, G2, G3, G14               |
-| 0018 | -                                    | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | G1, G2, G3, G12, G14          |
-| 0019 | -                                    | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | G1, G2, G3, G12, G14          |
-| 0020 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | G1, G2, G3, G14               |
-| 0021 | -                                    | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | G1, G2, G3, G12, G14          |
-| 0022 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | G1, G2, G3, G14               |
-| 0023 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0024 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0025 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0026 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0027 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0028 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0029 | -                                    | High confidence | Estimated | Unknown         | Estimated | Unknown   | Blocked     | G10, G1, G2                   |
-| 0030 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0031 | -                                    | High confidence | Estimated | Unknown         | Estimated | Unknown   | Blocked     | G10, G1, G2                   |
-| 0032 | -                                    | High confidence | Estimated | Unknown         | Estimated | Unknown   | Blocked     | G10, G1, G2                   |
-| 0033 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0034 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0035 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0036 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0037 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2                   |
-| 0038 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2                   |
-| 0039 | -                                    | Unknown         | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2, G11              |
-| 0040 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G10, G1, G2                   |
-| 0041 | Chaturathit Road                     | Unknown         | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2, G11              |
-| 0042 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2                   |
-| 0043 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G10, G1, G2                   |
-| 0044 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G10, G1, G2                   |
-| 0045 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G10, G1, G2                   |
-| 0046 | Din Daeng Road                       | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0047 | Din Daeng Road                       | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2                   |
-| 0048 | Din Daeng Road                       | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0049 | Din Daeng Road - Bueng Makkasan Road | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G10, G1, G2                   |
-| 0050 | Din Daeng Tatmai Road                | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2                   |
-| 0051 | Din Daeng Tatmai Road                | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2                   |
-| 0052 | Mit Maitri Road                      | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0053 | Mit Maitri Road                      | Unknown         | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2, G11              |
-| 0054 | Nikhom Makkasan Road                 | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0055 | Nikhom Makkasan Road                 | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0056 | Soi Phahon Yothin 2                  | Unknown         | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2, G11              |
-| 0057 | Soi Phahon Yothin 2                  | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0058 | Soi Phetchaburi 31                   | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0059 | Vibhavadi Rangsit Road               | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0060 | Vibhavadi Rangsit Road               | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0061 | Vibhavadi Rangsit Road               | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0062 | Vibhavadi Rangsit Road               | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G10, G1, G2                   |
-| 0063 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G9, G1, G2, G3, G12, G14      |
-| 0064 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G9, G1, G2, G3, G12, G14      |
-| 0065 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G9, G1, G2, G3, G12, G14      |
-| 0066 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G9, G1, G2, G3, G12, G14      |
-| 0067 | -                                    | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | G9, G1, G2, G3, G14           |
-| 0068 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | G9, G1, G2, G3, G12, G14      |
-| 0069 | Phetchaburi Road                     | Unknown         | Estimated | Unknown         | Unknown   | Estimated | Blocked     | G10, G1, G2, G11              |
-| 0070 | Witthayu Road                        | High confidence | Estimated | Unknown         | Estimated | Unknown   | Blocked     | G10, G1, G2                   |
+| Road | Name                                 | Direction       | Line      | Connections     | Lanes     | Height    | Status      | First version | Blockers              |
+| ---- | ------------------------------------ | --------------- | --------- | --------------- | --------- | --------- | ----------- | ------------- | --------------------- |
+| 0001 | Chaloem Mahanakhon Expressway        | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | Drivable      | G2, G12, G14          |
+| 0002 | Chaloem Mahanakhon Expressway        | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | Drivable      | G2, G12, G14          |
+| 0003 | Don Mueang Tollway                   | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G7, G2, G12, G14      |
+| 0004 | Don Mueang Tollway                   | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G7, G16, G2, G12, G14 |
+| 0005 | Sirat Expressway                     | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | Drivable      | G2, G14               |
+| 0006 | Sirat Expressway                     | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | Drivable      | G2, G14               |
+| 0007 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G7, G2, G12, G14      |
+| 0008 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G6, G2, G12, G14      |
+| 0009 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Closed        | G7, G2, G12, G14      |
+| 0010 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Closed        | G8, G2, G12, G14      |
+| 0011 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G4, G2, G12, G14      |
+| 0012 | -                                    | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Closed        | G4, G2, G14           |
+| 0013 | -                                    | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Closed        | G4, G2, G14           |
+| 0014 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | Drivable      | G2, G14               |
+| 0015 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | Drivable      | G2, G14               |
+| 0016 | -                                    | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Closed        | G5, G2, G14           |
+| 0017 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | Drivable      | G2, G14               |
+| 0018 | -                                    | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | Drivable      | G2, G12, G14          |
+| 0019 | -                                    | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | Drivable      | G2, G12, G14          |
+| 0020 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | Drivable      | G2, G14               |
+| 0021 | -                                    | High confidence | Estimated | High confidence | Unknown   | Estimated | Conditional | Drivable      | G2, G12, G14          |
+| 0022 | -                                    | High confidence | Estimated | High confidence | Estimated | Estimated | Conditional | Drivable      | G2, G14               |
+| 0023 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0024 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0025 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0026 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0027 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0028 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0029 | -                                    | High confidence | Estimated | Unknown         | Estimated | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0030 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0031 | -                                    | High confidence | Estimated | Unknown         | Estimated | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0032 | -                                    | High confidence | Estimated | Unknown         | Estimated | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0033 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0034 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0035 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0036 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0037 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0038 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0039 | -                                    | Unknown         | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2, G11          |
+| 0040 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0041 | Chaturathit Road                     | Unknown         | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2, G11          |
+| 0042 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0043 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0044 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0045 | Chaturathit Road                     | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0046 | Din Daeng Road                       | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0047 | Din Daeng Road                       | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0048 | Din Daeng Road                       | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0049 | Din Daeng Road - Bueng Makkasan Road | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0050 | Din Daeng Tatmai Road                | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0051 | Din Daeng Tatmai Road                | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2               |
+| 0052 | Mit Maitri Road                      | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0053 | Mit Maitri Road                      | Unknown         | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2, G11          |
+| 0054 | Nikhom Makkasan Road                 | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0055 | Nikhom Makkasan Road                 | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0056 | Soi Phahon Yothin 2                  | Unknown         | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2, G11          |
+| 0057 | Soi Phahon Yothin 2                  | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0058 | Soi Phetchaburi 31                   | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0059 | Vibhavadi Rangsit Road               | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0060 | Vibhavadi Rangsit Road               | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0061 | Vibhavadi Rangsit Road               | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0062 | Vibhavadi Rangsit Road               | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Scenery       | G10, G2               |
+| 0063 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G9, G2, G12, G14      |
+| 0064 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G9, G2, G12, G14      |
+| 0065 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G9, G2, G12, G14      |
+| 0066 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Closed        | G9, G2, G12, G14      |
+| 0067 | -                                    | High confidence | Estimated | Unknown         | Estimated | Estimated | Blocked     | Closed        | G9, G2, G14           |
+| 0068 | -                                    | High confidence | Estimated | Unknown         | Unknown   | Unknown   | Blocked     | Closed        | G9, G2, G12, G14      |
+| 0069 | Phetchaburi Road                     | Unknown         | Estimated | Unknown         | Unknown   | Estimated | Blocked     | Scenery       | G10, G2, G11          |
+| 0070 | Witthayu Road                        | High confidence | Estimated | Unknown         | Estimated | Unknown   | Blocked     | Scenery       | G10, G2               |

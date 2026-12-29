@@ -76,8 +76,30 @@ export interface RoadReadiness {
   properties: Record<string, string>;
   confidence: string;
   status: string;
+  firstVersion: string;
   blockers: string[];
   nextAction: string;
+}
+/** One ruling of the project owner. It settles a choice; it is never evidence. */
+export interface Decision {
+  id: string;
+  topic: string;
+  by: string;
+  role: string;
+  date: string;
+  decision: string;
+  limits: string;
+  records: string[];
+  closes: string[];
+}
+export interface WorksSite {
+  road: string;
+  place: string;
+  show: boolean;
+  evidence: string[];
+  references: string[];
+  why: string;
+  limit: string;
 }
 export interface Gate {
   id: string;
@@ -97,6 +119,9 @@ export interface Gap {
   blocks: boolean;
   resolution: string;
   issues: string[];
+  neededFor: string;
+  status: string;
+  resolvedBy?: string;
 }
 export interface Issue {
   id: string;
@@ -110,10 +135,12 @@ export interface Issue {
   proposedResolution: string;
   requiredAction: string;
   blocks: boolean;
+  status: string;
+  resolvedBy?: string;
 }
 export interface AuditData {
   movements: {
-    reviewer: string | null;
+    reviewer: { by: string; date: string; decision: string; scope: string } | null;
     criterion: string;
     observations: Observation[];
     turns: Turn[];
@@ -151,6 +178,7 @@ export interface AuditData {
   };
   gaps: { gaps: Gap[] };
   issues: { issues: Issue[] };
+  decisions: { worldYear: number; decisions: Decision[]; orangeLineWorks: WorksSite[] };
   lines: {
     features: {
       id: string;
@@ -162,6 +190,7 @@ export interface AuditData {
 
 export interface RoadRecord {
   id: string;
+  role: string;
   properties: Record<string, { value: unknown; confidence: string }>;
 }
 interface Reference {
@@ -182,7 +211,11 @@ export interface Context {
   roads: RoadRecord[];
   references: Reference[];
   connections: Connection[];
-  boundary: { status: string; review: { by: string | null } };
+  boundary: {
+    status: string;
+    geometry?: string;
+    review: { by: string | null; date: string | null };
+  };
   estimated: Set<string>;
   permissionNeeded: Set<string>;
 }
@@ -196,6 +229,7 @@ export const loadAudit = (root: URL): AuditData => ({
   readiness: readJson(root, `${DIR}READINESS.json`),
   gaps: readJson(root, `${DIR}EVIDENCE-GAPS.json`),
   issues: readJson(root, `${DIR}CROSS-PACKAGE-ISSUES.json`),
+  decisions: readJson(root, `${DIR}DECISIONS.json`),
   lines: readJson(root, `${DIR}ROAD-LINES.geojson`),
 });
 
@@ -286,7 +320,9 @@ export function auditProblems(data: AuditData, context: Context): string[] {
   for (const [id, n] of context.ids) if (n > 1) out.push(`${id}: defined ${n} times`);
 
   const needGaps = (where: string, ids: string[]) => {
-    for (const id of ids) if (!gaps.has(id)) out.push(`${where}: unknown gap ${id}`);
+    for (const id of ids)
+      if (!gaps.has(id)) out.push(`${where}: unknown gap ${id}`);
+      else if (gaps.get(id)!.status !== 'open') out.push(`${where}: gap ${id} is resolved`);
   };
 
   // Movements: a confirmation must rest on dated video, never on the map alone.
@@ -318,8 +354,8 @@ export function auditProblems(data: AuditData, context: Context): string[] {
         out.push(`${t.id}: confirmed without a recent independent view of ${t.connection}`);
       if (t.confidence !== 'HIGH CONFIDENCE') out.push(`${t.id}: confirmed but ${t.confidence}`);
     } else if (blank(t.note)) out.push(`${t.id}: no reason given`);
-    if (t.confidence === 'VERIFIED' && !movements.reviewer)
-      out.push(`${t.id}: VERIFIED needs a named reviewer`);
+    // The signature approves the list as documented; it is not a check on site.
+    if (t.confidence === 'VERIFIED') out.push(`${t.id}: a signature cannot make a turn VERIFIED`);
   }
   for (const m of movements.movements) {
     need(m.id, [...m.turns, ...m.roads]);
@@ -354,6 +390,36 @@ export function auditProblems(data: AuditData, context: Context): string[] {
     if (i.blocks && i.severity === 'low') out.push(`${i.id}: a blocker cannot be low`);
   }
 
+  // Owner decisions.
+  const decisions = new Map(data.decisions.decisions.map((d) => [d.id, d]));
+  const resolved = (r: { id: string; status: string; resolvedBy?: string }) => {
+    if (!['open', 'resolved'].includes(r.status)) out.push(`${r.id}: invalid status`);
+    if (r.status === 'resolved' && blank(r.resolvedBy)) out.push(`${r.id}: resolved by nothing`);
+    if (r.resolvedBy?.startsWith('DEC-') && !decisions.get(r.resolvedBy)?.closes.includes(r.id))
+      out.push(`${r.id}: ${r.resolvedBy} does not close it`);
+  };
+  for (const g of data.gaps.gaps) {
+    resolved(g);
+    if (!['first version', 'later'].includes(g.neededFor)) out.push(`${g.id}: needed for what?`);
+  }
+  for (const i of data.issues.issues) resolved(i);
+  for (const d of data.decisions.decisions) {
+    filled(d.id, d, ['topic', 'by', 'decision', 'limits']);
+    if (!/^\d{4}-\d\d-\d\d$/.test(d.date)) out.push(`${d.id}: no date`);
+    need(d.id, [...d.records, ...d.closes]);
+  }
+  const signed = movements.reviewer && decisions.get(movements.reviewer.decision);
+  if (movements.reviewer && signed?.by !== movements.reviewer.by)
+    out.push('the movement list is signed without a matching decision');
+  for (const w of data.decisions.orangeLineWorks) {
+    need(w.road, [w.road, ...w.evidence, ...w.references]);
+    const seen = w.references.some((r) =>
+      refs.get(r)?.published?.startsWith(String(data.decisions.worldYear)),
+    );
+    if (w.show && !(seen && w.evidence.length))
+      out.push(`${w.road}: works shown without evidence of ${data.decisions.worldYear}`);
+  }
+
   // Packages.
   const numbers = readiness.packages.map((p) => p.number).join();
   if (numbers !== '1,2,3,4,5,6,7,8,9,10') out.push(`packages listed: ${numbers}`);
@@ -363,8 +429,9 @@ export function auditProblems(data: AuditData, context: Context): string[] {
   }
   const status = (n: number) => readiness.packages.find((p) => p.number === n)?.research;
   if (status(5) !== 'CLOSED WITHOUT DATA') out.push('package 5 produced no data');
-  if (!context.boundary.review.by && status(2) === 'COMPLETED')
-    out.push('package 2 cannot be complete while the boundary is unsigned');
+  const { review, geometry } = context.boundary;
+  if (status(2) === 'COMPLETED' && (!review.by || geometry !== 'verified'))
+    out.push('package 2 cannot be complete while the boundary is unsigned or approximate');
   if (movements.turns.some((t) => t.status === 'UNCONFIRMED') && status(3) === 'COMPLETED')
     out.push('package 3 cannot be complete with unconfirmed turns');
 
@@ -381,6 +448,10 @@ export function auditProblems(data: AuditData, context: Context): string[] {
         out.push(
           `${f.id}: ${p} is ${f.properties[p]}, the record says ${r.properties[p].confidence}`,
         );
+    const street = r.role !== 'expressway' && r.role !== 'ramp';
+    const use = street ? 'scenery' : f.status === 'BLOCKED' ? 'closed' : 'drivable';
+    if (f.firstVersion !== use)
+      out.push(`${f.id}: ${f.firstVersion} in the first version, but it must be ${use}`);
     const height = context.estimated.has(r.id) ? 'ESTIMATED' : 'UNKNOWN';
     if (f.properties.elevation !== height) out.push(`${f.id}: elevation should be ${height}`);
   }

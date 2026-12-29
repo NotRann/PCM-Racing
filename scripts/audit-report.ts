@@ -28,14 +28,16 @@ const count = <T extends { status: string }>(list: T[], status: string) =>
 function audit(d: AuditData) {
   const { readiness: r, gaps, movements: m } = d;
   const by = (c: string) => r.features.filter((f) => f.confidence === c).length;
-  const critical = gaps.gaps.filter((g) => g.importance === 'critical');
+  const critical = gaps.gaps.filter((g) => g.importance === 'critical' && g.status === 'open');
   return `# Bangkok Prototype 01: final research audit
 
 ${PKG}
 
 **Result: Outcome ${r.recommendation.outcome}, ${r.recommendation.title.toLowerCase()}.** ${r.recommendation.summary}
 
-Audited on ${r.audited}. Three of six gates fail. Nothing in the project is VERIFIED: that level needs a named reviewer, and there is none yet.
+Audited on ${r.audited}. Three of six gates fail. Nothing in the project is VERIFIED: that level needs measured data or two independent sources.
+
+**The owner's four decisions of 2026-12-29 are included.** Rann Teva approved the south edge, signed the movement list as documented, set the world in 2026 and made ordinary streets scenery. They closed two gaps and raised no confidence level. See [owner decisions](${doc('OWNER_DECISIONS')}).
 
 ${MAP}
 
@@ -47,6 +49,7 @@ ${KEYS}
 | [Zones](${doc('RECONSTRUCTION_ZONES')}) | How ready is each part of the map |
 | [Evidence gaps](${doc('EVIDENCE_GAP_REGISTER')}) | What is missing |
 | [Cross-package audit](${doc('CROSS_PACKAGE_AUDIT')}) | Where the packages disagree; every ramp movement |
+| [Owner decisions](${doc('OWNER_DECISIONS')}) | What was decided, and what the first version contains |
 | [Next phase](${doc('NEXT_PHASE_PLAN')}) | What to do now |
 
 ## Packages
@@ -124,7 +127,7 @@ This is a reading of the published terms, not legal advice.
 
 ## Recommendation
 
-Do not start modelling any real road. Close the three gaps of the [next phase plan](${doc('NEXT_PHASE_PLAN')}) first. They unlock ${r.recommendation.limitedArea.roads.length} roads and ramps, ${(r.recommendation.limitedArea.metres / 1000).toFixed(1)} km of carriageway.
+Do not start modelling any real road. Close the two gaps ${r.recommendation.limitedArea.needs.map(gap).join(' and ')} of the [next phase plan](${doc('NEXT_PHASE_PLAN')}) first. They unlock ${r.recommendation.limitedArea.roads.length} roads and ramps, ${(r.recommendation.limitedArea.metres / 1000).toFixed(1)} km of carriageway.
 `;
 }
 
@@ -149,7 +152,7 @@ ${table(
 
 ## B. Conditional
 
-**These wait for three checks: ${area.needs.map(gap).join(', ')}.** After that they can be built from documented estimates.
+**These wait for a position check (G2). Roads 0001, 0002, 0018, 0019 and 0021 also wait for a lane count (G12).** After that they can be built from documented estimates.
 
 ${r.conditional
   .map(
@@ -174,10 +177,21 @@ ${table(
 
 ## Road by road
 
-A main road is judged on driving straight on; its exits are judged on their own.
+A main road is judged on driving straight on; its exits are judged on their own. "Drivable" is the plan once the open checks pass; nothing is drivable yet.
 
 ${table(
-  ['Road', 'Name', 'Direction', 'Line', 'Connections', 'Lanes', 'Height', 'Status', 'Blockers'],
+  [
+    'Road',
+    'Name',
+    'Direction',
+    'Line',
+    'Connections',
+    'Lanes',
+    'Height',
+    'Status',
+    'First version',
+    'Blockers',
+  ],
   r.features.map((f) => [
     road(f.feature),
     f.name ?? '',
@@ -185,6 +199,7 @@ ${table(
       sentence(f.properties[k]),
     ),
     sentence(f.status),
+    sentence(f.firstVersion.toUpperCase()),
     f.blockers.map(gap).join(', '),
   ]),
 )}
@@ -197,14 +212,24 @@ function gapsDoc({ gaps }: AuditData) {
 
 ${PKG}
 
-**${gaps.gaps.length} gaps, ${gaps.gaps.filter((g) => g.blocks).length} of them block reconstruction of the part they name.** Gaps in Thai standards have their own list in [standards coverage](${doc('STANDARDS_COVERAGE')}).
+**${gaps.gaps.length} gaps: ${gaps.gaps.filter((g) => g.status === 'open').length} open, ${gaps.gaps.filter((g) => g.status === 'resolved').length} resolved.** "Blocks" means the part named in the row cannot be built without it. "Later" means the first version does not need it, because that road is closed or scenery. Gaps in Thai standards have their own list in [standards coverage](${doc('STANDARDS_COVERAGE')}).
 
 ${order
   .map(
     (level) => `## ${sentence(level.toUpperCase())}
 
 ${table(
-  ['Gap', 'Where', 'Problem', 'Missing evidence', 'Packages', 'Blocks', 'Resolution'],
+  [
+    'Gap',
+    'Where',
+    'Problem',
+    'Missing evidence',
+    'Packages',
+    'Blocks',
+    'Needed for',
+    'Status',
+    'Resolution',
+  ],
   gaps.gaps
     .filter((g) => g.importance === level)
     .map((g) => [
@@ -214,6 +239,8 @@ ${table(
       g.missingEvidence,
       g.packages.join(', '),
       yes(g.blocks),
+      sentence(g.neededFor.toUpperCase()),
+      g.resolvedBy ? `Resolved by ${g.resolvedBy}` : 'Open',
       g.resolution,
     ]),
 )}`,
@@ -230,16 +257,17 @@ function crossDoc({ issues, movements: m }: AuditData) {
 
 ${PKG}
 
-**${issues.issues.length} findings. No source record was changed;** each original value stands beside the value that contradicts it.
+**${issues.issues.length} findings, ${issues.issues.filter((i) => i.status === 'open').length} still open.** The audit changed no source record; each original value stands beside the value that contradicts it. The boundary file was signed afterwards, on the owner's decision.
 
 ${table(
-  ['Issue', 'Packages', 'Severity', 'Problem', 'Blocks'],
+  ['Issue', 'Packages', 'Severity', 'Problem', 'Blocks', 'Status'],
   issues.issues.map((i) => [
     issue(i.id),
     i.packages.join(', '),
     i.severity,
     i.description,
     yes(i.blocks),
+    i.resolvedBy ? `Resolved by ${i.resolvedBy}` : 'Open',
   ]),
 )}
 
@@ -260,6 +288,8 @@ ${table(
 ## Movements
 
 **${count(m.movements, 'CONFIRMED')} of ${m.movements.length} movements are confirmed, none is rejected.** ${m.criterion}
+
+**Signed:** ${m.reviewer ? `${m.reviewer.by}, ${m.reviewer.date}. ${m.reviewer.scope}.` : 'by nobody.'}
 
 ${table(
   ['Junction', 'From', 'To', 'Roads', 'Status', 'Drive', 'Note'],
@@ -358,6 +388,56 @@ ${table(
 `;
 }
 
+function decisionsDoc({ decisions: d, readiness: r }: AuditData) {
+  const use = (kind: string) => r.features.filter((f) => f.firstVersion === kind);
+  return `# Bangkok Prototype 01: owner decisions
+
+${PKG}
+
+**${d.decisions.length} decisions by ${d.decisions[0].by}, ${d.decisions[0].role}, on ${d.decisions[0].date}.** A decision settles a choice. It is not evidence and raises no confidence level.
+
+${table(
+  ['Decision', 'Topic', 'Decided', 'Limits', 'Closes'],
+  d.decisions.map((x) => [
+    x.id,
+    x.topic,
+    x.decision,
+    x.limits,
+    x.closes.map((c) => (c.startsWith('EVG') ? gap(c) : issue(c))).join(', '),
+  ]),
+)}
+
+${KEYS}
+
+## First version
+
+| Use | Roads |
+| --- | --- |
+| Drivable, once the open checks pass | ${roads(use('drivable').map((f) => f.feature))} |
+| Seen but closed off | ${roads(use('closed').map((f) => f.feature))} |
+| Scenery | All ${use('scenery').length} ordinary streets |
+
+- **Every closed or scenery road needs a barrier** wherever a drivable road meets it. Nothing may open it by accident.
+- **The drive ends at Din Daeng.** Both expressway roads meet Vibhavadi Rangsit Road there (0060 and 0062). Those two joins are confirmed, but the road's own junctions are not, so it is scenery too.
+- **The barriers belong to the game.** They must not be recorded as real closures.
+
+## Orange Line works in ${d.worldYear}
+
+Shown only where dated evidence supports them. Everywhere else the state is unknown, so no works are drawn.
+
+${table(
+  ['Road', 'Place', 'Show', 'Evidence', 'Limit'],
+  d.orangeLineWorks.map((w) => [
+    road(w.road),
+    w.place,
+    w.show ? 'Yes' : 'Not as Orange Line works',
+    `${w.why} (${w.references.map((x) => `[${road(x)}](../references/ref/${x}.json)`).join(', ')})`,
+    w.limit,
+  ]),
+)}
+`;
+}
+
 function planDoc({ readiness: r }: AuditData) {
   const area = r.recommendation.limitedArea;
   return `# Bangkok Prototype 01: next phase plan
@@ -366,31 +446,26 @@ ${PKG}
 
 **Next milestone: Makkasan first slice, evidence complete.** It covers roads ${roads(area.roads)}. Everything below can be done from a desk except the last height check. The owner does not have to visit or photograph anything.
 
+The owner's questions are answered: see [owner decisions](${doc('OWNER_DECISIONS')}).
+
 ${KEYS}
-
-## Decisions for the owner
-
-1. Is the south edge, about 100 m past Phetchaburi Road, right?
-2. Who signs the movement list? Any person who did not make it.
-3. Which date does the world show? This decides whether the Orange Line works appear at Din Daeng.
-4. Are ordinary streets drivable in the first version, or scenery?
 
 ## Steps, in order
 
-| # | Step | First slice | Rest of the area | Done when |
+| # | Step | First version | Later | Done when |
 | --- | --- | --- | --- | --- |
-| 1 | Connections | A reviewer checks the 25 confirmed turns against the linked video times (G3) | Find drives for 0008, 0010, 0011, 0012, 0013, 0016 and the tollway (G4 to G8). Record street junctions (G10) | Every included turn is confirmed or closed by a barrier |
-| 2 | Boundary | Owner answers decision 1 (G1) | Move the north edge past the tollway climb (G16) | A name and date stand in the boundary file |
+| 1 | Connections | List signed. Look for 2026 drives of the three movements last seen in 2025 | Find drives for 0008, 0010, 0011, 0012, 0013, 0016 and the tollway (G4 to G8). Record street junctions (G10) | Every road is confirmed, closed or scenery |
+| 2 | Boundary | South edge approved. Check the corner coordinates together with step 4 (G2) | Move the north edge past the tollway climb (G16) | The boundary file says verified |
 | 3 | Vertical data | Scale Chaturathit Road from a picture (G15). Add the railways (G17). Recalculate | Underpass depth (G19) | Every included deck has a range and a method |
-| 4 | Road and structure references | Compare the map line with an independent position source (G2). Count lanes in the confirmed drives (G12). Count columns (G18) | Streets below the ramps (G20), night and rain (G23) | Position error is stated in metres |
+| 4 | Road and structure references | **Compare the map line with an independent position source (G2). Count lanes on 0001, 0002, 0018, 0019 and 0021 (G12).** Count columns (G18). Views of the streets below (G20) | Night and rain (G23) | Position error is stated in metres |
 | 5 | Buildings | Match the towers seen in the confirmed drives to outlines (G26) | Front row, then the rest (G25, G27) | The front row has floors, category and a picture |
-| 6 | Signs and markings | Read each gantry in the confirmed drives (G29). Count dashes (G30) | Ask for permission for symbols and letters (G31) | Each sign has a road, a place along it and a date |
-| 7 | Datasets | Agree one spelling of confidence (X13). Turn the confirmed roads into a road network file | Extend the connection file to streets | \`world:validate\` accepts it with every estimate listed |
-| 8 | First reconstruction | The ${area.roads.length} roads above, marked as estimated in height. Unconfirmed exits stay closed | Later zones, one at a time | A driver can make every confirmed movement and no other |
+| 6 | Signs and markings | Read each gantry in the confirmed drives (G29). Count dashes (G30). Look for dated 2026 views of the Orange Line works (G28) | Ask for permission for symbols and letters (G31) | Each sign has a road, a place along it and a date |
+| 7 | Datasets | Agree one spelling of confidence (X13). Turn the confirmed roads into a road network file, with closed ends | Extend the connection file to streets | \`world:validate\` accepts it with every estimate listed |
+| 8 | First reconstruction | The ${area.roads.length} roads above, marked as estimated in height. Other ramps closed, streets as scenery | Later zones, one at a time | A driver can make every confirmed movement and no other |
 
 ## When may step 8 begin?
 
-After steps 1, 2 and 4 for the first slice, with heights from step 3 kept as ESTIMATED. That is the project's own [rule for modelling](BANGKOK_REFERENCE_PIPELINE.md#work-packages). The result would then be Outcome 2: limited reconstruction only.
+**After step 4 for the ${area.roads.length} roads**, with heights from step 3 kept as ESTIMATED. That is the project's own [rule for modelling](BANGKOK_REFERENCE_PIPELINE.md#work-packages). The result would then be Outcome 2: limited reconstruction only.
 
 If the position check shows errors above the 1 m tolerance, the lines must be redrawn from a better source before step 8.
 
@@ -410,6 +485,7 @@ export const DOCS: Record<string, (d: AuditData) => string> = {
   EVIDENCE_GAP_REGISTER: gapsDoc,
   CROSS_PACKAGE_AUDIT: crossDoc,
   RECONSTRUCTION_ZONES: zonesDoc,
+  OWNER_DECISIONS: decisionsDoc,
   NEXT_PHASE_PLAN: planDoc,
 };
 

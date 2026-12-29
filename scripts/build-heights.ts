@@ -380,8 +380,8 @@ const file: VerticalFile = {
   reference: REFERENCE,
   attribution: '© OpenStreetMap contributors, ODbL 1.0',
   dependsOn: [
-    'work package 2 (boundary 02, south edge not confirmed by the owner)',
-    'work package 3 (connections, none confirmed)',
+    'work package 2 (boundary 02, approved by the owner; corner coordinates approximate)',
+    'work package 3 (connections; some confirmed by the audit in package 10)',
   ],
   features,
   relationships: [...relationships.values()],

@@ -73,7 +73,8 @@ Every crossing has a recorded order and none is contradictory. Heights and clear
 | **Drive video**         | Every movement above; lane counts at each merge and split; signs; questions 1 to 4          |
 | **EXAT drawings**       | Deck heights, clearances, ramp gradients, lane and shoulder widths, chainage, toll layouts  |
 | **Drawings or imagery** | The 13 connections where a road has no bridge tag, so its level is unclear (see the report) |
-| **A named reviewer**    | Signing the movement list, as the pipeline requires                                         |
+
+The movement list was [checked against dated video and signed](BANGKOK_PROTOTYPE_01_CROSS_PACKAGE_AUDIT.md#movements) by Rann Teva on 2026-12-29, as documented. Its unconfirmed entries stay unconfirmed.
 
 ## Roads that continue outside the boundary
 

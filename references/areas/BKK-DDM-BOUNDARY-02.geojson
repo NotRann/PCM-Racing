@@ -6,7 +6,7 @@
       "id": "BKK-DDM-BOUNDARY-02",
       "properties": {
         "title": "Bangkok Prototype 01: study boundary with a closed stub at Phetchaburi",
-        "status": "extension requested by the owner; exact south edge awaits confirmation",
+        "status": "approved by the owner on 2026-12-29 as a planning decision; corner coordinates are approximate until verified",
         "crs": "WGS84 longitude, latitude (OGC:CRS84)",
         "drawn": "2026-12-29",
         "references": ["REF-BKK-DDM-0001"],
@@ -18,10 +18,9 @@
             "box": [100.5475, 13.7485, 100.5512, 13.7521]
           }
         ],
-        "review": {
-          "by": null,
-          "date": null
-        }
+        "geometry": "approximate",
+        "decision": "DEC-BKK-DDM-001",
+        "review": { "by": "Rann Teva", "date": "2026-12-29" }
       },
       "geometry": {
         "type": "Polygon",

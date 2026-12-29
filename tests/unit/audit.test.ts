@@ -23,7 +23,9 @@ describe('final research audit', () => {
     expect(
       broken((d) => Object.assign(open(d), { status: 'CONFIRMED', observations: [] })),
     ).toContain('confirmed without a recent independent view');
-    expect(broken((d) => (open(d).confidence = 'VERIFIED'))).toContain('named reviewer');
+    expect(broken((d) => (open(d).confidence = 'VERIFIED'))).toContain(
+      'a signature cannot make a turn VERIFIED',
+    );
     expect(broken((d) => d.movements.turns.pop())).toContain('is not listed');
     expect(
       broken((d) => {
@@ -56,6 +58,27 @@ describe('final research audit', () => {
     expect(broken(set(3))).toContain('package 3 cannot be complete');
     expect(broken(set(5))).toContain('package 5 produced no data');
     expect(broken((d) => d.readiness.packages.pop())).toContain('packages listed');
+  });
+
+  it('keeps the owner decisions, and does not treat them as evidence', () => {
+    const data = loadAudit(root);
+    for (const d of data.decisions.decisions)
+      expect([d.by, d.date]).toEqual(['Rann Teva', '2026-12-29']);
+    expect(context.boundary).toMatchObject({
+      geometry: 'approximate',
+      review: { by: 'Rann Teva', date: '2026-12-29' },
+    });
+    expect(broken((d) => (roadOf(d, '0062').firstVersion = 'drivable'))).toContain(
+      'must be scenery',
+    );
+    expect(broken((d) => (roadOf(d, '0016').firstVersion = 'drivable'))).toContain(
+      'must be closed',
+    );
+    expect(broken((d) => (d.decisions.orangeLineWorks[0].evidence = []))).toContain(
+      'works shown without evidence of 2026',
+    );
+    expect(broken((d) => (d.movements.reviewer!.by = 'Someone'))).toContain('matching decision');
+    expect(broken((d) => (d.gaps.gaps[1].status = 'resolved'))).toContain('resolved by nothing');
   });
 
   it('refuses unlicensed material, broken links and a false pass', () => {

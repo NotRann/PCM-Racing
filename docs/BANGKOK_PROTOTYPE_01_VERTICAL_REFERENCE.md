@@ -6,7 +6,7 @@ Work package 6 of the [reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#work-pa
 
 **Working numbers exist, but they are assumptions.** The owner chose to skip the request to EXAT, so a separate [design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md) fills the gap. This page and the structure list hold evidence only, and still show every height as UNKNOWN.
 
-**Depends on provisional work.** The roads and boundary come from packages 2 and 3. Package 2's south edge is not confirmed by the owner, and no connection in package 3 is confirmed. The boundary was not changed here. If either package changes, run `npm run heights:build` again; ids are kept.
+**Depends on provisional work.** The roads and boundary come from packages 2 and 3. The owner approved the boundary on 2026-12-29, but its corner coordinates are approximate. Only some connections are [confirmed](BANGKOK_PROTOTYPE_01_CROSS_PACKAGE_AUDIT.md#movements). The boundary was not changed here. If either package changes, run `npm run heights:build` again; ids are kept.
 
 ## Six quantities, never mixed
 

@@ -4,7 +4,7 @@ Work package 6 of the [reference pipeline](BANGKOK_REFERENCE_PIPELINE.md#work-pa
 
 **No structure has a measured height, and none has an estimate good enough to record.** What is known is order: which road is above which, as OpenStreetMap has it.
 
-Boundary: `BKK-DDM-BOUNDARY-02`. © OpenStreetMap contributors, ODbL 1.0 (`REF-BKK-DDM-0003`). Depends on work package 2 (boundary 02, south edge not confirmed by the owner) and work package 3 (connections, none confirmed). If either changes, run the script again.
+Boundary: `BKK-DDM-BOUNDARY-02`. © OpenStreetMap contributors, ODbL 1.0 (`REF-BKK-DDM-0003`). Depends on work package 2 (boundary 02, approved by the owner; corner coordinates approximate) and work package 3 (connections; some confirmed by the audit in package 10). If either changes, run the script again.
 
 Ids are shortened: 0008 means `LOC-BKK-DDM-0008`, V001 means `VRT-BKK-DDM-0001`, R001 means `REL-BKK-DDM-0001`.
 

@@ -13,8 +13,8 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 13.7625 to 13.7685 N, street level. Roads 0028, 0029, 0030, 0031, 0032, 0033, 0034, 0035, 0036, 0046, 0047, 0048, 0053.
 
 - **Known:** The main streets exist and most are one-way. Orange Line works seen in 2026.
-- **Missing:** Street connections, turn bans, signals, tunnel, date of the scene
-- **Next:** Read street connections from the map file, then check with video. Gaps G10, G19, G28, G29, G1, G2.
+- **Missing:** Street connections, turn bans, signals, tunnel, state of the works in 2026
+- **Next:** Read street connections from the map file, then check with video. Gaps G10, G19, G28, G29, G2.
 
 | Evidence     | Level   | Why                                              |
 | ------------ | ------- | ------------------------------------------------ |
@@ -32,7 +32,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 - **Known:** Both main directions exist and reach the expressway: driven in June and November 2026.
 - **Missing:** Street connections, lane counts, building heights
-- **Next:** Extend the connection file to the main road and frontage road. Gaps G10, G12, G25, G1, G2.
+- **Next:** Extend the connection file to the main road and frontage road. Gaps G10, G12, G25, G2.
 
 | Evidence     | Level   | Why                                                                         |
 | ------------ | ------- | --------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 - **Known:** The tollway exists on both sides of the road and is seen from below.
 - **Missing:** Recent drives, heights, which road leads to which toll plaza
-- **Next:** Open the four catalogued tollway videos. Gaps G7, G6, G16, G14, G1, G2.
+- **Next:** Open the four catalogued tollway videos. Gaps G7, G6, G16, G14, G2.
 
 | Evidence     | Level   | Why                                                   |
 | ------------ | ------- | ----------------------------------------------------- |
@@ -68,7 +68,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 - **Known:** Two main roads, both directions, with signs read in 2025 and 2026.
 - **Missing:** Position check, lane counts, heights, three ramps
-- **Next:** Position check, then reviewer. Gaps G2, G3, G4, G8, G12, G14, G17, G1.
+- **Next:** Position check, then count the lanes. Gaps G2, G4, G8, G12, G14, G17.
 
 | Evidence     | Level   | Why                                                                                |
 | ------------ | ------- | ---------------------------------------------------------------------------------- |
@@ -86,7 +86,7 @@ Four digits are a road: 0014 is `LOC-BKK-DDM-0014` in the [road inventory](BANGK
 
 - **Known:** Eight ramps, their forks and merges, stacking order and most signs.
 - **Missing:** Ramps 0012 and 0016, heights, columns, streets below
-- **Next:** Find drives to Rama IX from the north; scale Chaturathit Road. Gaps G2, G3, G4, G5, G14, G15, G18, G20, G1.
+- **Next:** Find drives to Rama IX from the north; scale Chaturathit Road. Gaps G2, G4, G5, G14, G15, G18, G20.
 
 | Evidence     | Level   | Why                                                              |
 | ------------ | ------- | ---------------------------------------------------------------- |
@@ -104,17 +104,17 @@ Through Makkasan from 100.5432 to 100.5571 E, expressway 0005 and 0006. Roads 00
 
 - **Known:** Both main roads, lane counts from the map, gantry texts.
 - **Missing:** Position check, heights, columns
-- **Next:** Position check, then reviewer. The best first piece. Gaps G2, G3, G14, G18, G1.
+- **Next:** Position check. The best first piece. Gaps G2, G14, G18.
 
-| Evidence     | Level   | Why                                                                                |
-| ------------ | ------- | ---------------------------------------------------------------------------------- |
-| Geography    | Enough  | Map and recent video agree on existence and direction                              |
-| Alignment    | Partial | Map line only; error not measured                                                  |
-| Connections  | Partial | Both directions driven straight through in 2025 and 2026; not signed by a reviewer |
-| Heights      | Partial | Estimate only                                                                      |
-| Buildings    | Partial | Shares the buildings of zone 5                                                     |
-| Street views | Partial | Recent views in both directions, none free to copy                                 |
-| Standards    | Partial | Highway rules; EXAT's own unknown                                                  |
+| Evidence     | Level   | Why                                                                                            |
+| ------------ | ------- | ---------------------------------------------------------------------------------------------- |
+| Geography    | Enough  | Map and recent video agree on existence and direction                                          |
+| Alignment    | Partial | Map line only; error not measured                                                              |
+| Connections  | Partial | Both directions driven straight through in 2025 and 2026; the merge from 0016 is not confirmed |
+| Heights      | Partial | Estimate only                                                                                  |
+| Buildings    | Partial | Shares the buildings of zone 5                                                                 |
+| Street views | Partial | Recent views in both directions, none free to copy                                             |
+| Standards    | Partial | Highway rules; EXAT's own unknown                                                              |
 
 ## 7. Phetchaburi Road approaches: blocked
 
@@ -122,7 +122,7 @@ Through Makkasan from 100.5432 to 100.5571 E, expressway 0005 and 0006. Roads 00
 
 - **Known:** The expressway passes over the road.
 - **Missing:** Views of every ramp and of the road; construction state
-- **Next:** Leave closed. Gaps G9, G11, G1, G2.
+- **Next:** Leave closed. Gaps G9, G11, G2.
 
 | Evidence     | Level   | Why                                                             |
 | ------------ | ------- | --------------------------------------------------------------- |
@@ -139,8 +139,8 @@ Through Makkasan from 100.5432 to 100.5571 E, expressway 0005 and 0006. Roads 00
 The south edge, and Chaturathit, Nikhom Makkasan and Din Daeng Tatmai roads. Roads 0037, 0038, 0039, 0040, 0041, 0042, 0043, 0044, 0045, 0049, 0050, 0051, 0054, 0055, 0058.
 
 - **Known:** The streets exist.
-- **Missing:** Connections, views, and the owner's decision on the edge
-- **Next:** Owner decides whether these streets are drivable. Gaps G1, G10, G11, G15, G20.
+- **Missing:** Connections and views
+- **Next:** Show as scenery; find street views. Gaps G10, G11, G15, G20.
 
 | Evidence     | Level   | Why                                              |
 | ------------ | ------- | ------------------------------------------------ |

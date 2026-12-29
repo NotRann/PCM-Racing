@@ -61,7 +61,7 @@ Until every road passes, the world stays `unverified` and the app says so.
 
 1. Done 2026-12-29: download a dated Overpass extract (`REF-BKK-DDM-0001`).
 2. Done 2026-12-29: run `importOverpassRoads` and [list the gaps](OSM_GAPS_PROTOTYPE_01.md).
-3. Confirm the south edge of the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md).
+3. Done 2026-12-29: the owner approved the south edge of the [boundary](BANGKOK_PROTOTYPE_01_BOUNDARY.md). Its corner coordinates are still approximate.
 4. Check each [candidate connection](BANGKOK_PROTOTYPE_01_RAMP_CONNECTIONS.md) against a second source. [Public videos](BANGKOK_PROTOTYPE_01_ROAD_LEVEL_OBSERVATIONS.md) show some of them.
 5. Heights are a [design estimate](BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md): on 2026-12-29 the owner chose not to ask the Expressway Authority of Thailand (EXAT) for drawings.
 6. Confirm marking and sign standards with the Department of Highways.

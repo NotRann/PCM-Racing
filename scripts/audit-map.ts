@@ -137,7 +137,7 @@ export function renderReadinessMap(data: AuditData, ring: [number, number][]): s
   side += text(tx, y, 'Colours', 19, BOLD);
   const key: [string, string][] = [
     ['green', 'Enough evidence. No road has reached this'],
-    ['yellow', 'Conditional: usable only as a documented estimate, after the three checks'],
+    ['yellow', 'Conditional: usable only as a documented estimate, after the open checks'],
     ['red', 'Blocked: essential evidence is missing'],
     ['grey', 'Outside the boundary or not studied'],
   ];
@@ -148,7 +148,8 @@ export function renderReadinessMap(data: AuditData, ring: [number, number][]): s
   for (const l of [
     'A road takes the colour of its weakest essential evidence: existence, direction, line, connections, height.',
     'A main road is judged on driving straight on. Its exits are judged on their own.',
-    'Thick lines are expressways and ramps, thin lines are streets. Zones 2 and 3 lie above each other.',
+    'Thick lines are expressways and ramps. Thin lines are streets, which are scenery in the first version.',
+    'Zones 2 and 3 lie above each other.',
   ]) {
     side += text(tx, y, l, 13);
     y += 19;
@@ -170,7 +171,8 @@ ${drawn}
 </g>
 <path d="${outline}" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="8 5"/>
 ${badges}
-${text(X(100.5519), south - 6, 'South edge: not approved', 13, `fill="${COLOUR.red}" ${BOLD}`)}
+${text(X(100.5519), south - 2, 'South edge: approved 2026-12-29,', 13, BOLD)}
+${text(X(100.5519), south + 14, 'coordinates approximate', 13)}
 <path d="M50 ${by}h${r1(bar)}M50 ${by - 5}v10M${r1(50 + bar)} ${by - 5}v10" stroke="#222" stroke-width="2"/>
 ${text(50 + bar + 10, by + 5, '500 m, north is up', 13)}
 ${table}
