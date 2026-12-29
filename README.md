@@ -1,0 +1,56 @@
+# PCM Racing
+
+A browser-based driving simulator that aims, over many milestones, to make driving through a connected, geographically accurate Bangkok feel real.
+
+**Current state: v0.1, foundation.** You can drive a generic test car around an invented road layout that streams in and out as you move. There is no Bangkok content yet, no traffic, no sound, no vehicle interior and no collisions. The app labels the test world as synthetic.
+
+## Run it
+
+Requires Node.js 22.12 or newer, and a browser with WebGPU or WebGL 2.
+
+```bash
+git clone https://github.com/NotRann/PCM-Racing.git
+cd PCM-Racing
+npm install
+npm run dev
+```
+
+Open the address it prints (normally http://localhost:5173).
+
+| Key              | Action                                                 |
+| ---------------- | ------------------------------------------------------ |
+| W A S D / arrows | Drive. Hold S at a standstill to reverse               |
+| Space            | Handbrake                                              |
+| C                | Third person, driver eye point, free camera            |
+| [ ] or wheel     | Third-person distance                                  |
+| R                | Return to the last start point                         |
+| B                | Show sector boundaries                                 |
+| H                | Hide the debug panel                                   |
+| Free camera      | W A S D, Q/E down/up, Shift faster, drag to look round |
+
+URL options: `?backend=webgl` skips WebGPU, `?vehicle=double-cab-pickup` picks the vehicle, `?profile` turns on GPU timing and DevTools measures.
+
+## Commands
+
+| Command                                  | Purpose                                                 |
+| ---------------------------------------- | ------------------------------------------------------- |
+| `npm run dev`                            | Compile the test world and start the development server |
+| `npm run build` / `npm run preview`      | Type-check and build to `dist/` / serve that build      |
+| `npm test`                               | Unit and simulation tests                               |
+| `npm run test:e2e`                       | Browser tests (build first; see below)                  |
+| `npm run check`                          | Formatting, lint, types, unit tests, build, world data  |
+| `npm run world:build` / `world:validate` | Compile world tiles / check source networks and tiles   |
+| `npm run benchmark`                      | CPU cost of meshing and physics                         |
+
+Browser tests need a browser once: `npx playwright install chromium`. To use one you already have, set `PCM_CHROME` to its path.
+
+## Documentation
+
+- [Vision](docs/VISION.md) and [roadmap](docs/ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md): how the systems fit together, technology choices, audio and environment plans
+- [World streaming](docs/WORLD_STREAMING.md)
+- [Geographic data](docs/GEOGRAPHIC_DATA.md): coordinates, sources, road format, verification
+- [Rendering](docs/RENDERING.md): includes performance budgets and measurements
+- [Vehicle physics](docs/VEHICLE_PHYSICS.md)
+- [Traffic system](docs/TRAFFIC_SYSTEM.md) (design only)
+- [Bangkok Prototype 01](docs/BANGKOK_PROTOTYPE_01.md): what is known and what must be verified

@@ -1,0 +1,61 @@
+# Bangkok Prototype 01: Din Daeng–Makkasan
+
+**Status: not started. No Bangkok geometry exists in this repository.** This page records what has been researched, how reliable it is, and what must be true before modelling begins.
+
+## Intended content
+
+A real elevated expressway section with connected streets, ramps and an interchange, surrounding buildings and shops, Thai signs and markings, traffic, and a detailed vehicle in first and third person.
+
+## What is known so far
+
+From secondary sources (Wikipedia), read in December 2026. Good enough to plan with, not to model from.
+
+| Item                                                                                      | Source | Confidence |
+| ----------------------------------------------------------------------------------------- | ------ | ---------- |
+| The Din Daeng–Tha Ruea section of the Chaloem Maha Nakhon Expressway starts at Din Daeng  | [1]    | High       |
+| Its northern end meets Vibhavadi Rangsit Road and the elevated tollway towards Don Mueang | [1]    | High       |
+| It meets the Si Rat Expressway at Makkasan Junction (ต่างระดับมักกะสัน)                       | [1][2] | High       |
+| Makkasan Junction is at about km 2.2 from Din Daeng                                       | [1]    | Medium     |
+| Phetchaburi interchange follows at about km 3.7                                           | [1]    | Medium     |
+| On the Si Rat Expressway, Makkasan lies between Phaya Thai Junction and Asok–Din Daeng    | [2]    | High       |
+
+**Conflict to resolve:** source [1] gives 8.9 km for the whole section but places its southern end, Tha Ruea Junction, at km 7.40. The chainages must therefore be checked against another source.
+
+[1]: https://en.wikipedia.org/wiki/Chaloem_Maha_Nakhon_Expressway
+[2]: https://en.wikipedia.org/wiki/Si_Rat_Expressway
+
+## Candidate boundary
+
+Start with the expressway from Din Daeng to just south of Makkasan Junction, roughly 2.5 km, and the streets its ramps reach. This is a proposal. The exact boundary should follow the ramp connections once they are confirmed, so the edge does not cut an interchange in half.
+
+## Not known
+
+- Coordinates and alignment. OpenStreetMap could not be downloaded in the environment where v0.1 was built.
+- Which Makkasan movements exist, and how the ramps stack.
+- Lane counts, lane and shoulder widths, deck heights, gradients.
+- Toll plaza positions and layouts.
+- Which ground streets connect to which ramps, and their one-way rules.
+- Any construction or closures that change the present layout.
+- Sign faces, marking dimensions, building footprints and heights.
+
+## Verification gate
+
+No road is modelled until it has:
+
+1. An alignment from OpenStreetMap or better, with source id and download date.
+2. A second, independent reference that agrees on its existence, direction and connections.
+3. Lane count confirmed from dated imagery or a site visit.
+4. An elevation source with a stated vertical datum, or a measured clearance.
+5. A licence that permits this use.
+6. `provenance.verified` set by a named reviewer.
+
+Until every road passes, the world stays `unverified` and the app says so.
+
+## Next steps
+
+1. Download an Overpass extract covering the area with some margin, and store it with its date and licence.
+2. Run `importOverpassRoads` and list the gaps.
+3. Draw the connection diagram for Makkasan and check each movement against a second source.
+4. Ask the Expressway Authority of Thailand (EXAT) whether drawings, chainages or clearances are available.
+5. Confirm marking and sign standards with the Department of Highways.
+6. Record a drive on site: lanes, signs, clearances and sound.

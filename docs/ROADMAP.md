@@ -1,0 +1,50 @@
+# Roadmap
+
+Only v0.1 exists. Everything below it is planned.
+
+## v0.1 Foundation (this milestone)
+
+Done: tooling, CI, renderer start-up, world coordinates, sector format and streaming, road data model and validation, vehicle specs, a preliminary physics model, cameras, debug interface, tests, documentation.
+
+Some v0.1 code reaches into later milestones because the foundation could not be tested without it. Those parts are first versions, not finished systems:
+
+| Area            | What v0.1 has                              | What its own milestone still owes                     |
+| --------------- | ------------------------------------------ | ----------------------------------------------------- |
+| Streaming       | Working load, unload, retry and cache      | Worker meshing, binary tiles, distant scenery         |
+| Roads           | Constant-section ribbons, simple junctions | Tapers, gores, junction shapes, signs, tunnels        |
+| Driving         | Bicycle model, keyboard                    | Wheel-level model, collisions, gamepad, wheel support |
+| Geographic data | Projection, OpenStreetMap importer         | Elevation, review workflow, import-to-network step    |
+
+## v0.2 World technology
+
+- Terrain heights per sector.
+- OpenStreetMap extract for the prototype area, with a review step that turns source features into a road network.
+- Meshing in a Web Worker; compact binary tile format.
+- Far-distance representation beyond the streaming radius.
+- Saved per-sector changes (persistent world state).
+
+**Exit test:** a real extract compiles with every gap listed, and a long drive stays within all budgets on a physical mid-range GPU.
+
+## v0.3 Road technology
+
+- Lane tapers, widening, superelevation and crossfall; line, arc and clothoid curves.
+- Gore areas, merges, proper junction surfaces, sidewalks, medians, tunnels.
+- Thai markings and signs from confirmed standards.
+
+**Exit test:** a multi-level interchange can be described and driven without manual mesh work.
+
+## v0.4 Driving technology
+
+- Wheel-level physics: suspension, tyre slip, differentials, collisions.
+- Gamepad and steering-wheel input; detailed cockpit with working instruments and mirrors.
+- Collision-aware third-person camera.
+
+**Exit test:** recorded manoeuvres match reference behaviour for at least two vehicle types.
+
+## v0.5 Bangkok prototype
+
+- Verified Din Daeng–Makkasan reconstruction. The gate is in [BANGKOK_PROTOTYPE_01.md](BANGKOK_PROTOTYPE_01.md).
+
+## v0.6 Living roads
+
+- Traffic simulation, weather, time cycle and environmental audio.

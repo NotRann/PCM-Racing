@@ -1,0 +1,179 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, 'Segoe UI', Roboto, 'Noto Sans Thai', sans-serif;
+  font-size: 13px;
+  --surface: rgb(16 19 22 / 88%);
+  --line: rgb(255 255 255 / 12%);
+  --text: #e8ebed;
+  --muted: #a3adb5;
+  --warn: #ffb454;
+  --bad: #ff8a7a;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #101316;
+  color: var(--text);
+}
+
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.panel {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: 292px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.panel h2 {
+  margin: 14px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel h2:first-child {
+  margin-top: 0;
+}
+
+.panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel th {
+  font-weight: 400;
+  text-align: left;
+  color: var(--muted);
+  padding: 1.5px 8px 1.5px 0;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.panel td {
+  text-align: right;
+  padding: 1.5px 0;
+  overflow-wrap: anywhere;
+}
+
+.panel td.over {
+  color: var(--warn);
+}
+
+.panel canvas {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 4px;
+}
+
+.panel label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.panel select,
+.panel input {
+  font: inherit;
+  color: var(--text);
+  background: #22282d;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  width: 165px;
+  box-sizing: border-box;
+}
+
+.panel select {
+  padding: 3px 4px;
+}
+
+.notice {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  max-width: min(320px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn);
+  border-radius: 4px;
+}
+
+.notice strong {
+  display: block;
+}
+
+.drive {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+.drive .speed {
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.keys {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: var(--surface);
+  border-radius: 6px;
+  color: var(--muted);
+  white-space: pre;
+}
+
+@media (max-width: 1000px) {
+  .keys {
+    display: none;
+  }
+}
+
+.fatal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #101316;
+}
+
+.fatal div {
+  max-width: 520px;
+}
+
+.fatal h1 {
+  font-size: 22px;
+}
+
+.fatal pre {
+  white-space: pre-wrap;
+  color: var(--bad);
+}
