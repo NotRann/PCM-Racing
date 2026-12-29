@@ -74,7 +74,7 @@ Every crossing has a recorded order and none is contradictory. Heights and clear
 | **EXAT drawings**       | Deck heights, clearances, ramp gradients, lane and shoulder widths, chainage, toll layouts  |
 | **Drawings or imagery** | The 13 connections where a road has no bridge tag, so its level is unclear (see the report) |
 
-The movement list was [checked against dated video and signed](BANGKOK_PROTOTYPE_01_CROSS_PACKAGE_AUDIT.md#movements) by Rann Teva on 2026-12-29, as documented. Its unconfirmed entries stay unconfirmed.
+The final audit [compared the movement list with dated video](BANGKOK_PROTOTYPE_01_CROSS_PACKAGE_AUDIT.md#movements). Rann Teva then approved the list as documented, on 2026-12-29. Its unconfirmed entries stay unconfirmed.
 
 ## Roads that continue outside the boundary
 
