@@ -45,3 +45,13 @@ The developer overlay (H) shows the status and the assumptions for the place whe
 - **Buildings.** Outlines are mapped. Only 188 of 2,782 have a height with a source; the rest gets a height from its outline size. Buildings that would cut into a deck are lowered or left out.
 - **Airport Rail Link.** The line is mapped. Its height above the expressway is assumed; only the order (railway on top) is known.
 - **Everything else** (lamps, poles, cables, signs, posters, parked cars, most trees) is placed by rule.
+
+## The finished stretch (work package 12)
+
+Road 0002 from station 1,539 to 2,350 was chosen by the owner as the first stretch with a higher standard. `SHOWCASE` in `world-data/bkk-ddm-01/roads.ts` defines it. No road, lane, height or building outline was moved for it.
+
+- **Fronts** (ASM-033): the 82 buildings within 80 m are marked `detail` in their tile. `facadeMesh.ts` builds openings, balconies, shades and shop fronts on the recorded outline and height. No real front has been seen; none of them looks like the building at its place.
+- **Street life** (ASM-034): footways, yard walls, stalls, parked motorcycles, planters, bins and spirit houses along mapped streets within 110 m, spread by rule.
+- **Fittings and wear** (ASM-035): drain inlets, down pipes, bearings, joints, reflectors, striped column feet, cracks, repairs, tyre marks and stains. These are drawn on every road of the game, and have no record.
+
+The timed run (`COURSES` in the same file) starts at station 1,380 and ends at 2,480. It is an activity of the game.

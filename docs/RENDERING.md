@@ -8,24 +8,29 @@ three.js r188 with `WebGPURenderer`. It uses WebGPU where available and WebGL 2 
 
 ## Working now
 
-- **Surfaces**: asphalt with stones, wheel tracks, repairs, cracks, deck joints, wet film and puddles; stained concrete; paint that wears. All textures are computed at start-up (`textures.ts`), no photograph is used.
-- **Buildings**: mapped outlines with ten drawn wall patterns in a texture array, shop fronts, windows that light up at night.
-- **Furniture**: trees, lamps, poles with cables, signs, booths and parked cars, instanced per sector and hidden by distance.
-- **Vehicles**: the licensed coupé from a compressed glTF file; traffic from generated bodies, one draw call per class.
-- **Light**: sun, sky and clouds, an environment map from that sky, haze, night glow, ACES tone mapping, exposure that follows sun, cloud and decks overhead. The light of street lamps is part of the road material, because hundreds of real lights would be too slow. The player's head lamps are a real light.
-- **Weather**: cloud, rain streaks, visibility, wet roads.
-- **Shadows**: one map around the player, 120 to 260 m wide depending on quality.
+- **Surfaces**: asphalt with stones, wheel tracks, repairs, cracks, sealed joints, tyre marks, oil, grit along the barrier, drain inlets, finger joints between concrete strips, wet film and puddles; concrete with air holes, boards, runs of dirt, rust and growth. The fine pictures come from `tools/textures`, the broad ones are computed at start-up. Two sizes and directions of the stones are mixed, so the tile does not show.
+- **Buildings**: mapped outlines with drawn wall patterns. Next to a finished stretch (`detail` in the tile) `facadeMesh.ts` builds real openings, reveals, balconies, shades, shop fronts, air conditioners, awnings, laundry and roof sheds.
+- **Furniture**: `propField.ts` draws every kind once for all loaded sectors, chooses the level of detail for each object and leaves out what is behind the camera or too far away.
+- **Vehicles**: the project's own models (`vehicleModels.ts`), one material for all surfaces (`carMaterial.ts`). Traffic has three levels, one draw call per class and level; the middle level throws the shadow of the finest.
+- **Cockpit**: three mirrors that draw the world again from behind the glass, one per frame (`mirrors.ts`); drops, trails and wiper blades on the windscreen that share one clock (`windscreen.ts`).
+- **Light**: sun, sky and clouds; an environment map from that sky with a darker band for the city and the ground; haze, night glow, ACES tone mapping, exposure that follows sun, cloud and decks overhead. Pools of lamp light are part of the road; the few nearest lamps are real lights as well (`streetLights.ts`). Pools of traffic lamps on the road are drawn as light, not cast.
+- **Shadows**: two nested maps on medium (150 m), three on high (260 m), one on low (60 m). The last map holds only decks, buildings and trees.
+- **Ambient occlusion**: from the depth of the picture on high; stored in the models on every level.
+- **Weather**: cloud, rain streaks, visibility, wet roads, spray behind wheels.
 - **Effects**: bloom on medium and high quality.
 - **Large world**: sector geometry is stored relative to its corner. The render origin follows the camera in whole sectors.
 - **Depth**: reversed depth buffer, falling back to standard depth where unsupported.
-- **Detail levels**: two per sector for roads, switching at 700 m.
-- **Loading**: a loaded sector is turned into meshes in up to four parts, about 5 ms per frame, nearest first.
+- **Loading**: a second thread turns sector tiles into mesh data (`sectorWorker.ts`). The main thread only uploads it, in up to five parts, about 5 ms per frame, nearest first. Where a page allows no worker, the main thread does the work.
 - **Quality**: low, medium and high in `quality.ts`; automatic picks by processor cores and touch screen.
 - **Cleanup**: unloading a sector disposes of its buffers. **Device loss** stops the app with a message.
 
+All of this is independent of the region. What belongs to Bangkok is in `world-data/bkk-ddm-01`: which buildings and streets are finished, where things stand, and the course of the timed run.
+
 ## Not implemented
 
-Cascaded shadows, ambient occlusion, reflections of the surroundings, mirrors, spray and drops on glass, moving wipers, occlusion culling, texture streaming, meshing in a worker.
+Reflections of the surroundings (only sky, city band and lamps are reflected), blending between levels of detail, occlusion culling, contact shadows apart from ambient occlusion, visible headlight cones and shadows from headlights, sidewalks outside the finished stretch.
+
+**Texture compression** was looked at and left out for now: all textures together take about 70 MB by their size of graphics memory, far below the budget, and the transcoder needs WebAssembly, which strict page rules block. It becomes necessary with scanned materials or textured vehicles.
 
 ## Performance budgets
 

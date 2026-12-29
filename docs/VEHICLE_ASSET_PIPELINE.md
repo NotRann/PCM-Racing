@@ -1,6 +1,6 @@
 # Vehicle asset pipeline
 
-Milestone v0.1.2. **This is a design. No vehicle asset, loader or converter exists yet**, and no asset has been downloaded, bought or approved.
+Milestone v0.1.2. The design below still guides production assets. Since work package 12 a first version works: original models made by [`tools/vehicles`](../tools/README.md), a loader (`src/rendering/vehicleModels.ts`), three detail levels for traffic, and checked licence records. What exists and what a production car still needs is in the [sourcing plan](VEHICLE_SOURCING_PLAN.md). Nothing has been bought or commissioned.
 
 It turns the vehicle section of the [visual realism standard](REALISM_STANDARD.md) into a process. Market and licence facts were checked in December 2026. This is not legal advice; have a lawyer review vehicle rights before release.
 
@@ -416,9 +416,8 @@ If no manufacturer agrees, commission an original double-cab pickup with the sam
 
 ## 12. Limits
 
-- No model loader, texture transcoder setup, asset registry or validator exists.
-- Suspension and wheel spin need v0.4 physics.
-- Working mirrors need extra scene renders, which may not be affordable on WebGL 2.
+- No texture transcoder is set up; the vehicles use no textures yet. Loader, asset records and their validator exist since package 12.
+- Working mirrors draw the scene once more per frame, one mirror at a time. Their cost on a real GPU is not measured.
 - Metallic flake and tyre deformation need custom shader work.
 - Performance figures here are provisional until measured on a real GPU.
 - Rights for real vehicles are unresolved and could take longer than the modelling.

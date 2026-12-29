@@ -1,16 +1,16 @@
 # Roadmap
 
-**Now: first playable build** (work package 11). It takes first versions of v0.2 to v0.6 together, on documented assumptions, instead of waiting for every measurement. The owner chose this order on 29 December 2026. A milestone below is finished only when its own exit test passes; none does yet.
+**Now: first finished stretch** (work package 12). One stretch of the expressway got new surfaces, building fronts, roadside, vehicles, cockpit and light. Before that, package 11 took first versions of v0.2 to v0.6 together, on documented assumptions. The owner chose this order on 29 December 2026. A milestone below is finished only when its own exit test passes; none does yet.
 
-| Milestone               | What the first playable build has                                                                      | What is still owed                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| v0.2 World technology   | Real extract compiled, evidence and assumptions per road, parts of a sector built over several frames  | Terrain, worker meshing, binary tiles, a long drive measured on a real GPU           |
-| v0.3 Road technology    | Tapers, merges, gores, decks on editable height profiles, a whole interchange without hand-made meshes | Crossfall, superelevation, sidewalks, junction surfaces, tunnels                     |
-| v0.4 Driving technology | Wheel-level physics, collisions, controller, cockpit with instruments                                  | Mirrors, steering-wheel devices, comparison with recorded manoeuvres                 |
-| v0.5 Bangkok prototype  | Twelve roads drivable on OpenStreetMap lines and estimated heights                                     | Everything that the [gate](BANGKOK_PROTOTYPE_01.md) asks for: it is **not** verified |
-| v0.6 Living roads       | Traffic on the main roads, day and night, rain                                                         | Motorcycles and tuk-tuks on streets, signals, city sound                             |
+| Milestone               | What exists                                                                                                | What is still owed                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| v0.2 World technology   | Real extract compiled, evidence and assumptions per road, meshing on a second thread                       | Terrain, binary tiles, a long drive measured on a real GPU                           |
+| v0.3 Road technology    | Tapers, merges, gores, decks on editable height profiles; footways beside the finished stretch             | Crossfall, superelevation, junction surfaces, tunnels                                |
+| v0.4 Driving technology | Wheel-level physics, collisions, controller, right-hand-drive cockpit with mirrors, instruments and wipers | Steering-wheel devices, comparison with recorded manoeuvres                          |
+| v0.5 Bangkok prototype  | Twelve roads drivable on OpenStreetMap lines and estimated heights; one stretch finished visually          | Everything that the [gate](BANGKOK_PROTOTYPE_01.md) asks for: it is **not** verified |
+| v0.6 Living roads       | Traffic on the main roads, day and night, rain with spray, a timed run                                     | People, motorcycles and tuk-tuks moving on streets, signals, city sound              |
 
-Next: work package 12, proposed in the [handover](PCM_RACING_PACKAGE_11_MASTER_HANDOVER.md).
+Next: work package 13, proposed in the [handover](PCM_RACING_PACKAGE_12_MASTER_HANDOVER.md).
 
 ## v0.1 Foundation (done)
 

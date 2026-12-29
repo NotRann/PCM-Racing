@@ -203,23 +203,26 @@ Every external asset must have a complete licence record before it enters the pr
 
 ## Where the project stands
 
-Nothing visible in the first playable build is T2. **It does not look like a photograph**, and must not be described that way. Most of it is T1; the items marked T0 are stand-ins.
+Status after work package 12. **It does not look like a photograph**, and must not be described that way. The finished stretch, road 0002 from station 1,539 to 2,350, is clearly ahead of the rest, but nothing has passed the T2 checklist. The [visual review](VISUAL_REVIEW_PACKAGE_12.md) has the pictures.
 
-| Item                    | Today                                                                      | Tier  | Gap                                                                 |
-| ----------------------- | -------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------- |
-| Player's car            | Licensed concept car with interior, working instruments, lights and wheels | T1    | Not a production model; centre seat; mirrors show only the sky      |
-| Test sedan and pickup   | Generic shapes from cross-sections                                         | T0    | Visibly low in detail; no interior                                  |
-| Traffic                 | The same generic shapes in seven classes                                   | T0    | Detail, drivers, variety                                            |
-| Road surface            | Computed stones, wear, repairs, joints, wet film and puddles               | T1    | Scanned materials, drains, crossfall                                |
-| Barriers and viaducts   | Profiled parapets with rail, box decks, columns with cross beams, stains   | T1    | Real sections, bearings, drain pipes; all sizes are assumed         |
-| Buildings               | Mapped outlines, ten drawn wall patterns, lit windows                      | T0/T1 | Real fronts, depth, balconies, roofs. Most heights are placeholders |
-| Street furniture, trees | Lamps, poles with cables, signs, tanks, leaf-card trees                    | T0/T1 | Shape detail; positions are mostly invented                         |
-| Ground beside the roads | One mixed surface                                                          | T0    | Pavements, kerbs, yards                                             |
-| Shadows                 | One map around the player                                                  | T1    | Cascades and contact shadows                                        |
-| Reflections             | Sky only                                                                   | T1    | Local surroundings, wet-road reflections of lights                  |
-| LOD                     | Two levels by distance with an instant switch                              | T1    | Selection by screen size, and blending                              |
-| Exposure                | Follows the sun, cloud and decks overhead                                  | T1    | Measured from the picture                                           |
-| Weather                 | Clear, cloudy, overcast, rain; the road wets and dries                     | T1    | Spray, drops on glass, wipers                                       |
+| Area                         | Present state                                                                                      | Tier  | Missing for T2 or T3                                                         |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------------------------------------- |
+| Player's pickup              | Original design with right-hand-drive cabin, working mirrors, wipers, instruments, lights          | T1    | Grain, stitching, inner detail of lamps, artist's review; not a real vehicle |
+| Concept coupé                | Licensed fictional car with interior                                                               | T1    | Centre seat; its mirrors show only the sky                                   |
+| Sedan as player's car        | Traffic model without a cabin                                                                      | T1    | Interior                                                                     |
+| Traffic                      | Eight classes from seven original models, three levels of detail                                   | T1    | Drivers and seats, more variety, dirt and damage                             |
+| Road surface                 | Stones, wear, repairs, cracks, tyre marks, joints, drain inlets, grit, wet film, puddles           | T1    | Scanned materials, crossfall, checked joint and drain types                  |
+| Barriers and viaducts        | Profiled parapets with rail and reflectors, box decks, bearings, down pipes, streaks, striped feet | T1    | Real sections; all sizes are assumed                                         |
+| Buildings beside the stretch | Openings with depth, balconies, shades, shop fronts, fittings (82 buildings)                       | T1    | Real fronts, better glass, signs that belong to the shop, varied roofs       |
+| Other buildings              | Mapped outlines, drawn wall patterns                                                               | T0/T1 | Everything the stretch has                                                   |
+| Street life                  | Footways, walls, stalls, motorcycles, planters, shrines near the stretch; no people                | T0/T1 | Shape detail, people, moving street traffic; places are invented             |
+| Trees                        | Leaf cards, two levels                                                                             | T0/T1 | Real species, branches                                                       |
+| Ground beside the roads      | Slabs, grit and grass by pattern                                                                   | T0    | Real yards and edges                                                         |
+| Shadows                      | Nested maps to 260 m                                                                               | T1    | Contact shadows, shadows from lamps                                          |
+| Reflections                  | Sky, city band, nearest lamps                                                                      | T1    | Local surroundings, wet-road reflections of vehicles and signs               |
+| LOD                          | By distance for each vehicle and object, instant switch                                            | T1    | Selection by screen size, and blending                                       |
+| Exposure                     | Follows the sun, cloud and decks overhead                                                          | T1    | Measured from the picture                                                    |
+| Weather                      | Clear, cloudy, overcast, rain; wet roads, drops and trails on the windscreen, wipers, spray        | T1    | Drops on side windows and paint, rain that runs off roofs, lightning         |
 
 ### Conflicts with the current architecture
 

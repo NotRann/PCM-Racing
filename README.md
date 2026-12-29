@@ -2,9 +2,9 @@
 
 A browser-based driving simulator that aims, over many milestones, to make driving through a connected, geographically accurate Bangkok feel real.
 
-**Current state: first playable build.** You can drive a fictional concept car on twelve expressway roads between Din Daeng and Makkasan, with traffic, day and night, and rain. Road lines come from OpenStreetMap, lanes were read from videos, and heights are estimates. Widths, columns, most buildings and all street furniture are assumptions. **It is not a verified copy of Bangkok and it does not look photographic yet.** The game says so under "What is real here?".
+**Current state: first playable build with one finished stretch.** You can drive an original double-cab pickup, or a fictional concept car, on twelve expressway roads between Din Daeng and Makkasan, with traffic, day and night, and rain. About 800 m of the Chaloem Mahanakhon Expressway have much more detail than the rest. Road lines come from OpenStreetMap, lanes were read from videos, and heights are estimates. Widths, columns, building fronts and all street furniture are assumptions. **It is not a verified copy of Bangkok and it does not look photographic yet.** The game says so under "What is real here?".
 
-![The toll plaza at Din Daeng in the game](docs/images/package-11/toll-plaza.webp)
+![The right-hand-drive cockpit in rain](docs/images/package-12/cockpit-rain.webp)
 
 ## Run it
 
@@ -29,8 +29,11 @@ Open the address it prints (normally http://localhost:5173).
 | Z X              | Gear down and up, with the manual gearbox               |
 | R                | Back onto the nearest lane                              |
 | T                | Change direction at a closed end (a jump, not a road)   |
+| Enter, F         | Timed run: start again, drive freely                    |
 | Esc or P         | Pause                                                   |
 | H                | Developer overlay: road id, evidence, assumptions, load |
+
+The menu also offers a timed run over the finished stretch with checkpoints and your best time. It is an activity of the game, not a real event.
 
 With the overlay open, C also reaches a free camera (W A S D, Q/E, Shift, drag) and B shows sector boundaries. Controllers with the standard layout work too.
 
@@ -46,6 +49,7 @@ URL options: `?quality=low|medium|high`, `?drive` skips the menu, `?world=engine
 | `npm run test:e2e`                                      | Browser tests (build first; see below)                                |
 | `npm run check`                                         | Formatting, lint, types, unit tests, build, world data                |
 | `npm run world:build` / `world:validate`                | Compile world tiles / check source networks and tiles                 |
+| `npm run assets:validate`                               | Check origin and rights of every file in `public/assets`              |
 | `npm run audit:report` / `audit:validate`               | Rebuild / check the research audit                                    |
 | `npm run verification:report` / `verification:validate` | Rebuild / check positions and lane counts                             |
 | `npm run vertical:derive`                               | Rewrite the game's height profiles from the estimate (discards edits) |
@@ -56,10 +60,11 @@ Browser tests need a browser once: `npx playwright install chromium`. To use one
 
 ## Documentation
 
-- **[First playable build: handover](docs/PCM_RACING_PACKAGE_11_MASTER_HANDOVER.md)**, [how the Bangkok world is built](docs/BANGKOK_PROTOTYPE_01_WORLD_BUILD.md), [all assumptions](docs/BANGKOK_PROTOTYPE_01_ASSUMPTIONS.md), [assets and licences](docs/ASSETS.md)
+- **[Finished stretch: handover](docs/PCM_RACING_PACKAGE_12_MASTER_HANDOVER.md)** and [visual review with before and after](docs/VISUAL_REVIEW_PACKAGE_12.md); [asset tools](tools/README.md); [vehicle sourcing plan](docs/VEHICLE_SOURCING_PLAN.md)
+- [First playable build: handover](docs/PCM_RACING_PACKAGE_11_MASTER_HANDOVER.md), [how the Bangkok world is built](docs/BANGKOK_PROTOTYPE_01_WORLD_BUILD.md), [all assumptions](docs/BANGKOK_PROTOTYPE_01_ASSUMPTIONS.md), [assets and licences](docs/ASSETS.md)
 - [Vision](docs/VISION.md) and [roadmap](docs/ROADMAP.md)
 - [Visual realism standard](docs/REALISM_STANDARD.md): mandatory quality rules for all visual work
-- [Vehicle asset pipeline](docs/VEHICLE_ASSET_PIPELINE.md) (design only): sourcing, licensing, formats, benchmark vehicle
+- [Vehicle asset pipeline](docs/VEHICLE_ASSET_PIPELINE.md) : sourcing, licensing, formats, benchmark vehicle
 - [Bangkok reference pipeline](docs/BANGKOK_REFERENCE_PIPELINE.md) (design only): evidence, confidence levels, sources
 - Din Daeng–Makkasan research: **[final audit](docs/BANGKOK_PROTOTYPE_01_FINAL_RESEARCH_AUDIT.md): more research is required before reconstruction.** See the [position and lane check](docs/BANGKOK_PROTOTYPE_01_PACKAGE_10_2_RESULTS.md), [one record for each of the 12 first roads](docs/BANGKOK_PROTOTYPE_01_INTEGRATED_ROADS.md), [owner decisions](docs/BANGKOK_PROTOTYPE_01_OWNER_DECISIONS.md), [what can be built](docs/BANGKOK_PROTOTYPE_01_RECONSTRUCTION_READINESS.md) and the [next phase plan](docs/BANGKOK_PROTOTYPE_01_NEXT_PHASE_PLAN.md)
 - Its source documents, none of them verified: [boundary](docs/BANGKOK_PROTOTYPE_01_BOUNDARY.md), [road inventory](docs/BANGKOK_PROTOTYPE_01_ROAD_INVENTORY.md), [ramp connections](docs/BANGKOK_PROTOTYPE_01_RAMP_CONNECTIONS.md), [video references](docs/BANGKOK_PROTOTYPE_01_VIDEO_REFERENCES.md), [heights](docs/BANGKOK_PROTOTYPE_01_VERTICAL_REFERENCE.md), [estimated heights](docs/BANGKOK_PROTOTYPE_01_ESTIMATED_HEIGHTS.md), [ground-level pictures](docs/BANGKOK_PROTOTYPE_01_GROUND_LEVEL_REFERENCES.md), [buildings](docs/BANGKOK_PROTOTYPE_01_BUILDING_INVENTORY.md), [Thai road standards](docs/BANGKOK_PROTOTYPE_01_THAI_ROAD_STANDARDS.md), [first connection analysis](docs/research/BKK-DDM-osm-report.md), [gap list](docs/OSM_GAPS_PROTOTYPE_01.md)
