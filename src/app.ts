@@ -1,4 +1,5 @@
 import { CarAudio } from './audio/carAudio';
+import type { Volumes } from './audio/mixer';
 import {
   CameraBlend,
   ChaseCamera,
@@ -34,6 +35,9 @@ import { TimedRun, formatTime, type TimedCourse } from './gameplay/timedRun';
 import { WheelPhysics } from './physics/wheelPhysics';
 import { RenderEngine, type RenderEngineOptions, type RenderStats } from './rendering/engine';
 import { RoadSurfaceIndex } from './roads/roadSurfaceIndex';
+import { NO_LIFE, type LifeData } from './life/lifeData';
+import { StreetLife, busyness, type Person } from './life/streetLife';
+import { StreetTraffic } from './life/streetTraffic';
 import type { TrafficNetwork } from './traffic/network';
 import { DEFAULT_TRAFFIC, LaneTrack, TrafficSimulation } from './traffic/simulation';
 import { DebugPanel, type EvidenceHere } from './ui/debugPanel';
@@ -84,6 +88,10 @@ export interface AppSnapshot {
   focus: { position: Vec3; geo: GeoPoint; heading: number };
   droppedPhysicsSeconds: number;
   traffic: number;
+  /** People and vehicles of the scenery around the camera. */
+  life: { people: number; vehicles: number };
+  /** Null until the first click, or without a sound device. */
+  sound: { engine: string; level: number; loudness: number; heard: number } | null;
   weather: WeatherKind;
   hours: number;
   evidence: EvidenceHere | null;
@@ -94,6 +102,17 @@ const PLAYER = 'player';
 const PHYSICS_HZ = 120;
 const MAX_STEPS_PER_FRAME = 12;
 const PANEL_INTERVAL_MS = 200;
+/** Metres above the ground from which a road counts as a deck with joints. */
+const DECK_FROM = 2.5;
+
+const volumesOf = (s: GameSettings): Volumes => ({
+  master: s.volume,
+  engine: s.volumeEngine,
+  environment: s.volumeEnvironment,
+  traffic: s.volumeTraffic,
+  effects: s.volumeEffects,
+  muted: s.muted,
+});
 const DRIVING_CAMERAS: CameraMode[] = ['chase', 'cockpit', 'hood'];
 const DEBUG_CAMERAS: CameraMode[] = ['chase', 'cockpit', 'hood', 'free'];
 const BANGKOK_UTC_OFFSET_HOURS = 7;
@@ -139,6 +158,11 @@ export class App {
   private readonly weather: Weather;
   private readonly lanes: LaneTrack[];
   private readonly cleanup = new AbortController();
+  private readonly people: StreetLife;
+  private readonly streets: StreetTraffic;
+  /** Seconds that people and streets have been going on. */
+  private lifeTime = 1000;
+  private walkers: Person[] = [];
   private audio: CarAudio | null = null;
   private phase: GamePhase = 'menu';
   private settings: GameSettings;
@@ -159,7 +183,9 @@ export class App {
   private throttle = 0;
   private covered = false;
   private menuTurn = 0.6;
-  private station: { road: string; s: number } | null = null;
+  /** `sense`: 1 when driving with the stations, -1 against them. */
+  private station: { road: string; s: number; sense: number } | null = null;
+  private located = 0;
   private run: TimedRun | null = null;
   private speedTest: SpeedTest | null = null;
   private benchmark: { runner: BenchmarkRunner; done: (r: CaseResult[]) => void } | null = null;
@@ -180,11 +206,15 @@ export class App {
     private readonly traffic: TrafficSimulation,
     network: TrafficNetwork,
     private readonly evidence: WorldEvidence | null,
+    life: LifeData,
     settings: GameSettings,
     options: AppOptions,
   ) {
     this.settings = settings;
     this.profiler = new FrameProfiler(options.gpuTiming);
+    const { share, range } = engine.life;
+    this.people = new StreetLife(life, share * assumption('ASM-039').value, range);
+    this.streets = new StreetTraffic(life, share * assumption('ASM-040').value, range + 60);
     this.lanes = network.lanes.map((l) => new LaneTrack(l));
     this.chaseCamera = new ChaseCamera(surface);
     this.weather = new Weather(settings.weather);
@@ -260,10 +290,12 @@ export class App {
     const { manifest } = source;
     const extra = <T>(name: string | undefined, fallback: T): Promise<T> =>
       name ? fetchJson<T>(`${options.worldUrl}/${name}`) : Promise.resolve(fallback);
-    const [engine, network, evidence] = await Promise.all([
-      RenderEngine.create(canvas, options, manifest),
+    const backdrop = extra<number[]>(manifest.backdrop, []);
+    const [engine, network, evidence, life] = await Promise.all([
+      backdrop.then((b) => RenderEngine.create(canvas, { ...options, backdrop: b }, manifest)),
       extra<TrafficNetwork>(manifest.traffic, { worldId: manifest.worldId, lanes: [] }),
       extra<WorldEvidence | null>(manifest.evidence, null),
+      extra<LifeData>(manifest.life, NO_LIFE),
     ]);
     const surface = new RoadSurfaceIndex();
     const walls = new WallIndex();
@@ -280,7 +312,7 @@ export class App {
     const streamer = new SectorStreamer(source, [surface, walls, engine.sectors]);
     const physics = new WheelPhysics(surface, collisions);
     const app = new App(
-      canvas, ui, source, engine, streamer, surface, physics, traffic, network, evidence, settings, options,
+      canvas, ui, source, engine, streamer, surface, physics, traffic, network, evidence, life, settings, options,
     ); // prettier-ignore
     await engine.setVehicle(app.spec);
     return app;
@@ -334,6 +366,8 @@ export class App {
           this.hud.root.classList.add('hud-off');
           this.engine.mirrorsOn = c.mirrors;
           this.traffic.restart();
+          this.streets.clear();
+          this.lifeTime = 1000;
           this.weather.set(c.weather, true);
           this.setTime(c.hours);
           this.setCamera(c.camera === 'flight' ? 'free' : c.camera);
@@ -547,8 +581,8 @@ export class App {
   private startAudio(): void {
     if (this.audio || typeof AudioContext === 'undefined') return;
     try {
-      this.audio = new CarAudio();
-      this.audio.volume = this.settings.volume;
+      this.audio = new CarAudio(this.engine.voices);
+      this.audio.setVolumes(volumesOf(this.settings));
     } catch (error) {
       // Machines without a sound device can still drive.
       console.warn('Sound is not available', error);
@@ -558,7 +592,7 @@ export class App {
   private applySettings(change: Partial<GameSettings>): void {
     this.settings = { ...this.settings, ...change };
     saveSettings(this.settings);
-    if (change.volume !== undefined && this.audio) this.audio.volume = change.volume;
+    this.audio?.setVolumes(volumesOf(this.settings));
     if (change.traffic !== undefined) {
       this.traffic.options = {
         ...this.traffic.options,
@@ -708,6 +742,13 @@ export class App {
       focus: { position: { x, y, z }, geo: this.projection.toGeo({ x, z }), heading },
       droppedPhysicsSeconds: this.clock.droppedSeconds,
       traffic: this.traffic.vehicles.size,
+      life: { people: this.walkers.length, vehicles: this.streets.vehicles.length },
+      sound: this.audio && {
+        engine: this.audio.engineKind,
+        level: this.audio.mixer.level,
+        loudness: this.audio.mixer.loudness(),
+        heard: this.audio.heard.length,
+      },
       weather: this.weather.kind,
       hours: this.hours,
       evidence: this.evidenceHere(),
@@ -719,13 +760,17 @@ export class App {
   private locate(): void {
     const { position: p, roadId } = this.vehicle;
     this.station = null;
+    this.located = performance.now();
     let best = Infinity;
     for (const lane of this.lanes) {
       if (lane.data.roadId !== roadId) continue;
       const spot = lane.locate(p.x, p.y, p.z);
       if (!spot || Math.abs(spot.offset) >= best) continue;
       best = Math.abs(spot.offset);
-      this.station = { road: lane.data.roadId, s: lane.stationAt(spot.s) };
+      const s = lane.stationAt(spot.s);
+      const turned = Math.cos(this.vehicle.heading - lane.place(spot.s).heading) < 0;
+      const rising = lane.stationAt(spot.s + 2) >= lane.stationAt(spot.s - 2);
+      this.station = { road: lane.data.roadId, s, sense: turned === rising ? -1 : 1 };
     }
   }
 
@@ -780,10 +825,16 @@ export class App {
 
     const view = this.updateCamera(dt);
     this.view = view;
+    if (this.phase !== 'paused') {
+      this.lifeTime += dt;
+      this.streets.step(Math.min(dt, 0.1), view.position);
+    }
     const dark = this.sun.y < 0.05 || weather.rain > 0.3;
     const lights = this.headlights === 'auto' ? dark : this.headlights === 'on';
     const inside = this.cameraMode === 'cockpit' && this.phase !== 'menu' && !this.blend.active;
     this.profiler.measure('streaming', () => this.streamer.update(this.focus));
+    const others = [...this.traffic.vehicles.values(), ...this.streets.vehicles];
+    this.walkers = this.people.around(view.position, this.lifeTime, busyness(this.hours, weather.rain), 220); // prettier-ignore
     this.profiler.measure('render', () =>
       this.engine.render({
         view,
@@ -799,7 +850,8 @@ export class App {
           },
           inside,
         },
-        traffic: this.traffic.vehicles.values(),
+        traffic: others,
+        people: this.walkers,
         sun: this.sun,
         cloud: weather.cloud,
         rain: weather.rain,
@@ -818,7 +870,9 @@ export class App {
     this.audio?.update(
       {
         rpm: v.engineRpm,
+        gear: v.gear,
         throttle: this.throttle,
+        brake: Number(this.brake),
         speed: v.speed,
         slip: Math.max(0, ...(v.wheels ?? []).map((w) => w.slip)),
         impact: v.impact ?? 0,
@@ -826,6 +880,16 @@ export class App {
         rain: weather.rain,
         inside: this.cameraMode === 'cockpit',
         covered: this.covered,
+        altitude: Math.max(0, v.position.y),
+        onDeck: v.position.y > DECK_FROM,
+        station: this.station && this.station.s + this.station.sense * v.speed * ((now - this.located) / 1000), // prettier-ignore
+        jointSpacing: assumption('ASM-014').value,
+        night: this.sun.y < 0 ? Math.min(1, -this.sun.y * 8) : 0,
+        hours: this.hours,
+        wiper: this.engine.wiper,
+        indicator: this.indicator !== 0,
+        view,
+        vehicles: others,
       },
       this.spec,
     );
@@ -1001,7 +1065,10 @@ export class App {
       this.endRun();
       this.hud.say('Driving freely', 2);
     } else if (code === 'KeyC') this.nextCamera();
-    else if (code === 'KeyR') this.backOntoRoad();
+    else if (code === 'KeyM') {
+      this.applySettings({ muted: !this.settings.muted });
+      this.hud.say(this.settings.muted ? 'Sound off' : 'Sound on', 2);
+    } else if (code === 'KeyR') this.backOntoRoad();
     else if (code === 'KeyT') this.turnAround();
     else if (code === 'KeyH') {
       this.applySettings({ developer: !this.panel.visible });

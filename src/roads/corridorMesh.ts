@@ -371,6 +371,13 @@ export function addStrip(out: CorridorMeshes & { slab: MeshBuilder }, s: Strip):
     const list = side < 0 ? points : points.reverse();
     // Kerbstones painted red and white in turn would be a sign; these are left grey.
     profile(out.concrete, rows, list);
+    // Water leaves its dirt in the angle between road and kerb.
+    const dark = (lateral: number) => (Math.abs(lateral) > r + 0.1 ? [0, 0, 0] : [0.5, 0, 0]);
+    const [near, far] = [at([side * r, 0.052]), at([side * (r + 0.42), 0.052])];
+    if (out.shade)
+      strip(out.shade, rows, side < 0 ? far : near, side < 0 ? near : far, {
+        color: (_, lateral) => dark(lateral),
+      });
   }
 }
 

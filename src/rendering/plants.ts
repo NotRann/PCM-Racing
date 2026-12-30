@@ -5,6 +5,7 @@ import {
   MeshStandardNodeMaterial,
   SRGBColorSpace,
   TextureLoader,
+  type Node,
   type Texture,
 } from 'three/webgpu';
 import {
@@ -15,12 +16,12 @@ import {
   mix,
   normalViewGeometry,
   normalWorldGeometry,
+  positionGeometry,
   positionLocal,
   positionWorld,
   sin,
   step,
   texture,
-  time,
   uv,
   vec2,
   vec3,
@@ -30,7 +31,16 @@ import type { WorldUniforms } from './materials';
 import { merged } from './shapes';
 import { loadModel, type VehicleModel } from './vehicleModels';
 
-const NAMES = ['tree-broad', 'tree-round', 'tree-young', 'tree-slim', 'palm', 'shrub'] as const;
+const NAMES = [
+  'tree-broad',
+  'tree-round',
+  'tree-young',
+  'tree-slim',
+  'tree-wide',
+  'tree-dense',
+  'palm',
+  'shrub',
+] as const;
 export type PlantName = (typeof NAMES)[number];
 
 export interface Plants {
@@ -81,9 +91,10 @@ export function plantMaterial(
   leaves: Texture,
   bark: Texture,
   uniforms: WorldUniforms,
-  brightness = 2.1,
+  options: { brightness?: number; wind?: 0 | 1 | 2; low?: boolean } = {},
 ): MeshStandardNodeMaterial {
   type F = ReturnType<typeof float>;
+  const { brightness = 2.1, wind = 2, low = false } = options;
   const night = uniforms.night as unknown as F;
   const wet = uniforms.wetness as unknown as F;
   const sunLight = uniforms.sunLight as unknown as ReturnType<typeof vec3>;
@@ -92,13 +103,14 @@ export function plantMaterial(
   const surface = attribute<'vec2'>('surface', 'vec2');
   const wood = step(0.5, surface.x);
   const open = surface.y;
-  const t = texture(leaves, uv());
-  // Each tree a little different, by its place.
+  /** 0 to 1, different for every plant. */
+  const own = attribute<'float'>('own', 'float');
+  // Small plants pick one of four pictures.
+  const field = vec2(step(0.5, own.mul(7).fract()), step(0.5, own.mul(13).fract()));
+  const t = texture(leaves, low ? uv().add(field).mul(0.5) : uv());
+  // Each plant a little different, and neighbours alike.
   const at = positionWorld.xz.add(vec2(uniforms.originX as never, uniforms.originZ as never));
-  const vary = sin(at.x.mul(0.23))
-    .add(sin(at.y.mul(0.31).add(1.7)))
-    .mul(0.25)
-    .add(0.5);
+  const vary = sin(at.x.mul(0.043)).add(sin(at.y.mul(0.051).add(1.7))).mul(0.12).add(own.mul(0.6)).add(0.2); // prettier-ignore
   const tone = mix(vec3(0.95, 0.98, 0.78), vec3(1.3, 1.1, 0.68), vary);
   const leaf = t.rgb
     .mul(tone)
@@ -127,8 +139,32 @@ export function plantMaterial(
     .mul(0.2)
     .mul(wood.oneMinus())
     .add(albedo.mul(night).mul(0.02));
-  const sway = sin(time.mul(1.3).add(at.x).add(positionLocal.y)).mul(0.012).mul(positionLocal.y).mul(wood.oneMinus()); // prettier-ignore
-  m.positionNode = positionLocal.add(vec3(sway, 0, sway.mul(0.6)));
+  // Gusts travel over the ground, so neighbours bend one after the other. Trunks give way slowly,
+  // boughs swing in their own time, leaves flutter.
+  const force = uniforms.wind as unknown as F;
+  const clock = uniforms.windTime as unknown as F;
+  const ground = positionLocal.xz.add(vec2(uniforms.originX as never, uniforms.originZ as never));
+  const gust = sin(ground.x.mul(0.11).add(ground.y.mul(0.05)).sub(clock.mul(0.8)))
+    .add(sin(ground.x.mul(0.031).sub(ground.y.mul(0.047)).sub(clock.mul(0.33)).add(1.3)))
+    .mul(0.25).add(0.5); // prettier-ignore
+  const height = positionGeometry.y;
+  const beat = own.mul(6.28);
+  const lean = low
+    ? height.mul(height).mul(0.32)
+    : height.div(9).clamp(0, 1.4).pow(1.7).mul(0.34); // prettier-ignore
+  const bow = lean.mul(force).mul(gust.add(sin(clock.mul(low ? 2.6 : 1.05).add(beat)).mul(0.38)));
+  let move: Node<'vec3'> = vec3(bow.mul(0.86), bow.mul(bow).mul(-0.12), bow.mul(0.5));
+  if (wind > 0) {
+    const place = positionGeometry.x.mul(1.3).add(positionGeometry.y.mul(0.7)).add(positionGeometry.z.mul(1.7)); // prettier-ignore
+    const swing = force.mul(gust.mul(0.7).add(0.3)).mul(0.055).mul(wood.mul(-0.6).add(1)).mul(height.div(3).clamp(0, 1)); // prettier-ignore
+    move = move.add(vec3(sin(clock.mul(1.9).add(place).add(beat)), sin(clock.mul(2.3).add(place.mul(1.4))).mul(0.6), sin(clock.mul(1.7).add(place.mul(0.8)).add(2))).mul(swing)); // prettier-ignore
+  }
+  if (wind > 1) {
+    const fine = positionGeometry.x.mul(9.1).add(positionGeometry.y.mul(12.7)).add(positionGeometry.z.mul(7.9)); // prettier-ignore
+    const flutter = force.mul(gust).mul(0.017).mul(wood.oneMinus()).mul(height.div(2).clamp(0, 1));
+    move = move.add(vec3(sin(clock.mul(8.3).add(fine)), sin(clock.mul(9.7).add(fine.mul(1.3))), sin(clock.mul(7.1).add(fine.mul(0.7)))).mul(flutter)); // prettier-ignore
+  }
+  m.positionNode = positionLocal.add(move);
   m.maskNode = bandMask();
   m.maskShadowNode = always();
   return m;

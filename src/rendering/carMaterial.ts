@@ -1,3 +1,4 @@
+import { bounded } from './bounded';
 import { Color, MeshPhysicalNodeMaterial, Vector3, Vector4, type Texture } from 'three/webgpu';
 import {
   abs,
@@ -187,6 +188,7 @@ export function carMaterial(
     m.clearcoatNode = painted.add(second).mul(0.75).add(is('glass').mul(0.6)).mul(dust.mul(-2).add(1)).clamp(0, 1); // prettier-ignore
     m.clearcoatRoughnessNode = mix(float(0.05), float(0.02), wet);
   }
+  bounded(m);
   if (options.parked) return m;
   const head = is('head');
   const tail = is('tail');

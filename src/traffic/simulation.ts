@@ -3,7 +3,7 @@ import type { Obstacle } from '../physics/types';
 import type { TrafficLane, TrafficNetwork } from './network';
 
 export type TrafficKind =
-  'sedan' | 'hatchback' | 'suv' | 'taxi' | 'pickup' | 'van' | 'truck' | 'bus'; // prettier-ignore
+  'sedan' | 'hatchback' | 'suv' | 'taxi' | 'pickup' | 'van' | 'truck' | 'bus' | 'motorcycle'; // prettier-ignore
 
 export interface TrafficClass {
   length: number;
@@ -18,7 +18,7 @@ export interface TrafficClass {
   weight: number;
 }
 
-/** No motorcycles: they are not allowed on these expressways. */
+/** Motorcycles ride on city streets only: they are not allowed on these expressways. */
 export const TRAFFIC_CLASSES: Record<TrafficKind, TrafficClass> = {
   sedan: { length: 4.62, width: 1.79, height: 1.45, mass: 1290, acceleration: 1.7, pace: 1, weight: 25 }, // prettier-ignore
   hatchback: { length: 4.02, width: 1.72, height: 1.5, mass: 1070, acceleration: 1.6, pace: 0.98, weight: 14 }, // prettier-ignore
@@ -28,6 +28,7 @@ export const TRAFFIC_CLASSES: Record<TrafficKind, TrafficClass> = {
   van: { length: 5.28, width: 1.92, height: 2.1, mass: 2250, acceleration: 1.3, pace: 0.96, weight: 8 }, // prettier-ignore
   truck: { length: 7.6, width: 2.3, height: 3.12, mass: 7500, acceleration: 0.8, pace: 0.8, weight: 5 }, // prettier-ignore
   bus: { length: 11.6, width: 2.5, height: 3.33, mass: 12500, acceleration: 0.8, pace: 0.82, weight: 2 }, // prettier-ignore
+  motorcycle: { length: 1.9, width: 0.7, height: 1.6, mass: 170, acceleration: 2, pace: 1.1, weight: 0 }, // prettier-ignore
 };
 const KINDS = Object.keys(TRAFFIC_CLASSES) as TrafficKind[];
 
@@ -35,30 +36,34 @@ const KINDS = Object.keys(TRAFFIC_CLASSES) as TrafficKind[];
 const FAR = 220;
 const FAR_STEPS = 4;
 
-export interface TrafficVehicle {
+/** What is needed to draw and to hear a vehicle. */
+export interface ShownVehicle {
   id: string;
   kind: TrafficKind;
   /** Picks a paint colour. */
   tint: number;
-  lane: LaneTrack;
-  /** Distance along the lane to the vehicle's centre, m. */
-  s: number;
-  speed: number;
-  acceleration: number;
-  /** Sideways distance from the lane centre, positive right; shrinks after a lane change. */
-  offset: number;
-  heading: number;
   position: Vec3;
+  heading: number;
   pitch: number;
+  speed: number;
   braking: boolean;
   /** -1 left, 1 right, 0 off. */
   indicator: number;
+  wheelTurn: number;
+}
+
+export interface TrafficVehicle extends ShownVehicle {
+  lane: LaneTrack;
+  /** Distance along the lane to the vehicle's centre, m. */
+  s: number;
+  acceleration: number;
+  /** Sideways distance from the lane centre, positive right; shrinks after a lane change. */
+  offset: number;
   character: number;
   /** Seconds until another lane change is allowed. */
   wait: number;
   /** Seconds left after a collision. */
   shaken: number;
-  wheelTurn: number;
 }
 
 /** Geometry of one lane with fast lookup by distance. */

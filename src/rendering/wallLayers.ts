@@ -12,3 +12,5 @@ export const WALL_LAYERS = [
   'roof',
 ] as const;
 export const WALL_TILE = { width: 12.8, height: 13.2 };
+/** Deepest recess in the patterns, metres. */
+export const WALL_DEPTH = 1.2;

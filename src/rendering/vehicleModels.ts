@@ -21,6 +21,8 @@ export interface ModelFacts {
   track: number;
   /** Axles with twin tyres. */
   doubleAxles?: number[];
+  /** Hip point of the driver, where the cabin can be seen: x, y, z. */
+  seat?: number[];
   /** Driver's eye: x, y, z. */
   eye?: number[];
 }

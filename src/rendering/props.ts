@@ -64,6 +64,7 @@ export class PropLibrary {
     barkMap: Texture,
     surroundings: Texture | undefined,
     detail: number,
+    wind: 0 | 1 | 2,
   ) {
     const night = uniforms.night as unknown as ReturnType<typeof float>;
     const wet = uniforms.wetness as unknown as ReturnType<typeof float>;
@@ -92,8 +93,12 @@ export class PropLibrary {
     repeated.emissiveNode = this.solid.emissiveNode;
     repeated.maskNode = bandMask();
     repeated.maskShadowNode = always();
-    const leaves = plantMaterial(plants.leaves, barkMap, uniforms);
-    const blades = plantMaterial(plants.grass, barkMap, uniforms, 0.7);
+    const leaves = plantMaterial(plants.leaves, barkMap, uniforms, { wind });
+    const blades = plantMaterial(plants.grass, barkMap, uniforms, {
+      wind,
+      brightness: 0.85,
+      low: true,
+    });
     /** Near and far shape of a plant. */
     const plant = (name: PlantName, range: number, from: number) => {
       const model = plants.models[name];
@@ -126,11 +131,16 @@ export class PropLibrary {
         parts: [],
         range: 760,
         // By size on screen: the broad tree keeps its fine shape longest.
-        variants: [plant('tree-round', 760, 52), plant('tree-broad', 760, 60), plant('tree-young', 520, 40), plant('tree-slim', 700, 50)], // prettier-ignore
+        variants: [plant('tree-round', 760, 52), plant('tree-broad', 760, 60), plant('tree-young', 520, 40), plant('tree-slim', 700, 44), plant('tree-wide', 760, 50), plant('tree-dense', 700, 42)], // prettier-ignore
       },
       bush: plant('shrub', 380, 45),
       palm: plant('palm', 700, 75),
       grass: { parts: [part(grassTuft(), blades, false)], range: 80 },
+      debris: {
+        parts: [],
+        range: 55,
+        variants: litter().map((g) => ({ parts: [part(g, repeated, false)], range: 55 })),
+      },
       lamp: {
         ...solid(900, lamp()),
         far: { from: 160, parts: [part(lamp(true), repeated, false)] },
@@ -168,8 +178,9 @@ export class PropLibrary {
         far: { from: 40, parts: [part(wholeVehicle(parked.motorcycle, 2), this.cars, false)] },
       },
     };
-    for (const kind of ['bush', 'grass', 'pole', 'cone', 'cushion', 'tank', 'motorcycle', 'stall', 'shrine', 'planter', 'bin'] as const) {
-      this.templates[kind].fine = true;
+    for (const kind of ['bush', 'grass', 'debris', 'pole', 'cone', 'cushion', 'tank', 'motorcycle', 'stall', 'shrine', 'planter', 'bin'] as const) {
+      const t = this.templates[kind];
+      for (const shape of t.variants ?? [t]) shape.fine = true;
     } // prettier-ignore
     this.field = new PropField(scene, this.templates, detail);
   }
@@ -218,7 +229,8 @@ export class PropLibrary {
 }
 
 export interface PropMeshes {
-  meshes: { mesh: Object3D; range: number }[];
+  /** `fixed` ranges are not scaled by the quality setting. */
+  meshes: { mesh: Object3D; range: number; fixed?: boolean }[];
   geometries: BufferGeometry[];
 }
 
@@ -312,6 +324,40 @@ function shrine(): BufferGeometry {
     post(0.03, 0.42, [0, 2.28, 0], gold, 0.003, 5),
     ...[-0.3, 0, 0.3].map((x) => post(0.03, 0.1, [x, 1.37, -0.36], [0.6, 0.3, 0.02], 0.04, 6)),
   ]);
+}
+
+/** What lies about at kerbs and below decks: fallen leaves, gravel, rubbish. */
+function litter(): BufferGeometry[] {
+  let seed = 5;
+  const next = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  const spread = (reach: number): [number, number] => {
+    const [a, r] = [next() * 6.283, reach * Math.sqrt(next())];
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  };
+  const leaves = Array.from({ length: 42 }, () => {
+    const [x, z] = spread(0.75);
+    const brown = [[0.16, 0.1, 0.045], [0.22, 0.15, 0.06], [0.1, 0.075, 0.04], [0.12, 0.13, 0.04]][Math.floor(next() * 4)]; // prettier-ignore
+    return box([0.035 + next() * 0.05, 0.004, 0.022 + next() * 0.02], [x, 0.008 + next() * 0.012, z], brown as [number, number, number], { rotation: new Euler((next() - 0.5) * 0.7, next() * 6, (next() - 0.5) * 0.7) }); // prettier-ignore
+  });
+  const stones = Array.from({ length: 34 }, () => {
+    const [x, z] = spread(0.6);
+    const s = 0.018 + next() * next() * 0.07;
+    const t = 0.16 + next() * 0.16;
+    return box([s * 1.3, s, s], [x, s * 0.35, z], [t, t * 0.96, t * 0.88], { rotation: new Euler(next() * 3, next() * 3, next() * 3) }); // prettier-ignore
+  });
+  const [cx, cz] = [0.32, -0.2];
+  const rubbish = [
+    post(0.034, 0.11, [cx, 0.02, cz], [0.62, 0.6, 0.55], 0.042, 7).rotateZ(0),
+    box([0.2, 0.05, 0.16], [-0.15, 0.028, 0.1], [0.55, 0.56, 0.58], { rotation: new Euler(0.1, 0.6, 0.14) }),
+    box([0.12, 0.07, 0.1], [-0.2, 0.05, 0.14], [0.6, 0.6, 0.62], { rotation: new Euler(0.5, 1.1, 0.3) }),
+    box([0.21, 0.003, 0.15], [0.1, 0.008, 0.38], [0.5, 0.47, 0.4], { rotation: new Euler(0.06, 0.4, 0.02) }),
+    box([0.05, 0.05, 0.19], [0.36, 0.03, 0.22], [0.2, 0.36, 0.42], { rotation: new Euler(0, 0.9, 0.5) }),
+    ...leaves.slice(0, 14).map((g) => g.clone()),
+  ]; // prettier-ignore
+  return [merged(leaves), merged(stones), merged(rubbish)];
 }
 
 function planter(): BufferGeometry {

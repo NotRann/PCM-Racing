@@ -27,6 +27,19 @@ export interface QualitySettings {
   roadReflection: number;
   /** Glass and paint show the buildings around, not only the sky. */
   surroundings: boolean;
+  /** Samples into recessed windows of ordinary walls; 0 leaves them flat. */
+  reliefSteps: number;
+  /** Distance at which ledges and small equipment on buildings appear, metres. */
+  reliefRange: number;
+  /** Share of the people and street vehicles that are shown, and how far away. */
+  life: number;
+  lifeRange: number;
+  /** Distance at which people sit in traffic behind clear glass, metres; 0 for never. */
+  occupants: number;
+  /** 0 trees sway as one, 1 boughs and leaves move as well, 2 everything. */
+  wind: 0 | 1 | 2;
+  /** Vehicles that can be heard at once. */
+  voices: number;
   /** Street lamps near the driver that are real lights. */
   streetLights: number;
 }
@@ -48,6 +61,13 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     spray: 0,
     roadReflection: 0,
     surroundings: false,
+    reliefSteps: 0,
+    reliefRange: 90,
+    life: 0.35,
+    lifeRange: 90,
+    occupants: 0,
+    wind: 0,
+    voices: 3,
     streetLights: 0,
   },
   medium: {
@@ -66,6 +86,13 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     spray: 160,
     roadReflection: 0.25,
     surroundings: true,
+    reliefSteps: 6,
+    reliefRange: 200,
+    life: 0.7,
+    lifeRange: 170,
+    occupants: 28,
+    wind: 1,
+    voices: 6,
     streetLights: 2,
   },
   high: {
@@ -84,6 +111,13 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     spray: 320,
     roadReflection: 0.5,
     surroundings: true,
+    reliefSteps: 10,
+    reliefRange: 260,
+    life: 1,
+    lifeRange: 260,
+    occupants: 45,
+    wind: 2,
+    voices: 10,
     streetLights: 4,
   },
 };

@@ -3,7 +3,13 @@ import { WEATHER_KINDS, type WeatherKind } from '../environment/weather';
 /** What a player may choose. Kept in the browser between visits. */
 export interface GameSettings {
   quality: 'auto' | 'low' | 'medium' | 'high';
+  /** Loudness of everything, then of its parts, 0 to 1. */
   volume: number;
+  volumeEngine: number;
+  volumeEnvironment: number;
+  volumeTraffic: number;
+  volumeEffects: number;
+  muted: boolean;
   traffic: 'none' | 'light' | 'normal' | 'dense';
   gearbox: 'automatic' | 'manual';
   /** Mouse and stick speed for looking around. */
@@ -21,6 +27,11 @@ export interface GameSettings {
 export const DEFAULT_SETTINGS: GameSettings = {
   quality: 'auto',
   volume: 0.7,
+  volumeEngine: 1,
+  volumeEnvironment: 1,
+  volumeTraffic: 1,
+  volumeEffects: 1,
+  muted: false,
   traffic: 'normal',
   gearbox: 'automatic',
   look: 1,
@@ -52,6 +63,10 @@ const CHOICES: { [K in keyof GameSettings]?: readonly GameSettings[K][] } = {
 };
 const RANGES: { [K in keyof GameSettings]?: [number, number] } = {
   volume: [0, 1],
+  volumeEngine: [0, 1],
+  volumeEnvironment: [0, 1],
+  volumeTraffic: [0, 1],
+  volumeEffects: [0, 1],
   look: [0.2, 3],
   dayMinutes: [0, 240],
   hours: [0, 24],

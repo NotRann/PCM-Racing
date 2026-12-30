@@ -332,11 +332,30 @@ export class GameUi {
         s.gearbox,
         (gearbox) => this.set({ gearbox }),
       ),
-      this.slider(
+      this.choice(
         'Sound',
-        { min: 0, max: 1, step: 0.05, value: s.volume },
-        (v) => `${Math.round(v * 100)} %`,
-        (volume) => this.set({ volume }),
+        [
+          ['on', 'On'],
+          ['off', 'Muted'],
+        ],
+        s.muted ? 'off' : 'on',
+        (v) => this.set({ muted: v === 'off' }),
+      ),
+      ...(
+        [
+          ['volume', 'Master volume'],
+          ['volumeEngine', 'Your car'],
+          ['volumeEnvironment', 'City and weather'],
+          ['volumeTraffic', 'Traffic'],
+          ['volumeEffects', 'Effects'],
+        ] as const
+      ).map(([key, label]) =>
+        this.slider(
+          label,
+          { min: 0, max: 1, step: 0.05, value: s[key] },
+          (v) => `${Math.round(v * 100)} %`,
+          (v) => this.set({ [key]: v }),
+        ),
       ),
       this.slider(
         'Looking around',
@@ -369,6 +388,7 @@ export class GameUi {
     const rows: [string, string][] = [
       ['W S A D, arrows', 'Throttle, brake, steer'],
       ['Space', 'Handbrake'],
+      ['M', 'Sound on or off'],
       ['C', 'Camera: chase, cockpit, bonnet'],
       ['Mouse drag, wheel', 'Look around, distance'],
       ['Q  E', 'Indicators'],
@@ -497,7 +517,7 @@ export class GameUi {
         h('a', { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener' }, 'CC BY 4.0'),
         '. Changed: logos removed, parts joined and simplified.',
       ), // prettier-ignore
-      h('p', {}, 'Drawn with three.js. The pickup, the vehicles in traffic, surfaces, buildings, signs and sounds are the project’s own work and follow no real model. Shops, posters and liveries are invented.'), // prettier-ignore
+      h('p', {}, 'Drawn with three.js. The pickup, the vehicles in traffic, people, plants, surfaces, buildings, signs and sounds are the project’s own work and follow no real model or person. Sounds are computed, not recorded. Shops, posters, liveries and the buildings that fill empty plots are invented.'), // prettier-ignore
       this.button('Back', () => this.show(this.back), { class: 'primary', 'data-first': '' }),
     );
   }

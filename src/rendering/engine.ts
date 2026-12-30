@@ -17,17 +17,20 @@ import type { CameraView } from '../camera/rigs';
 import type { Vec3 } from '../core/math';
 import { RollingStat } from '../core/performance';
 import type { VehicleState } from '../physics/types';
-import { TRAFFIC_CLASSES, type TrafficVehicle } from '../traffic/simulation';
+import type { Person } from '../life/streetLife';
+import { TRAFFIC_CLASSES, type ShownVehicle } from '../traffic/simulation';
 import type { VehicleSpec } from '../vehicles/spec';
 import type { WorldManifest } from '../world/worldFormat';
 import { assumption } from '../world/data/assumptions/assumption-registry';
 import { FloatingOrigin } from './floatingOrigin';
+import { Horizon } from './horizon';
 import { createWorldMaterials, type WorldMaterials } from './materials';
 import { SectorRenderer } from './sectorRenderer';
 import { PropLibrary } from './props';
 import { QUALITY, type QualityLevel, type QualitySettings } from './quality';
 import { Rain } from './rain';
 import { FINE, FLAT, SkyLighting } from './skyLighting';
+import { PeopleRenderer, loadPeople, type PeopleModels } from './people';
 import { loadPlants, type Plants } from './plants';
 import { RoadReflection, reflectionStrength } from './roadReflection';
 import { RouteMarkers, type RouteGate } from './routeMarkers';
@@ -65,6 +68,10 @@ export interface RenderStats {
     sprayClouds: number;
     /** Traffic drawn with the fine, middle and distant model. */
     trafficLevels: number[];
+    /** People drawn with the fine, middle and distant figure, riders and drivers included. */
+    peopleLevels: number[];
+    wind: { force: number; time: number };
+    seated: number;
     shadowMaps: number;
     /** Sector meshes are computed on a second thread. */
     threaded: boolean;
@@ -82,6 +89,8 @@ export interface RenderEngineOptions {
   forceWebGL: boolean;
   gpuTiming: boolean;
   quality: QualityLevel;
+  /** Blocks on the horizon, from the region's data. */
+  backdrop?: readonly number[];
   /** Folder of the vehicle models, ending in a slash. */
   baseUrl: string;
   /** Called when the GPU device or context is lost and rendering cannot continue. */
@@ -93,7 +102,9 @@ export interface FrameInput {
   view: CameraView;
   /** The player's vehicle, or null before one is chosen. */
   vehicle: { state: VehicleState; signals: VehicleSignals; inside: boolean } | null;
-  traffic: Iterable<TrafficVehicle>;
+  traffic: Iterable<ShownVehicle>;
+  /** People on foot near the camera. */
+  people: readonly Person[];
   sun: Vec3;
   cloud: number;
   rain: number;
@@ -115,6 +126,8 @@ export class RenderEngine {
   private readonly lighting: SkyLighting;
   private readonly library: PropLibrary;
   private readonly traffic: TrafficRenderer;
+  private readonly horizon: Horizon;
+  private readonly people: PeopleRenderer;
   private readonly rain: Rain;
   private readonly spray: Spray;
   private readonly markers: RouteMarkers;
@@ -155,6 +168,7 @@ export class RenderEngine {
     motorcycle: VehicleModel,
     maps: SurfaceMaps,
     plants: Plants,
+    people: PeopleModels,
   ) {
     this.quality = QUALITY[options.quality];
     this.level = options.quality;
@@ -166,6 +180,8 @@ export class RenderEngine {
       anisotropy: Math.min(this.quality.anisotropy, renderer.getMaxAnisotropy()),
       testGround: manifest.geographicStatus === 'synthetic',
       wallTextureSize: this.quality.wallTexture,
+      reliefSteps: this.quality.reliefSteps,
+      reliefRange: this.quality.reliefRange,
       lampSpacing: assumption('ASM-024').value,
       jointSpacing: assumption('ASM-014').value,
       drainSpacing: assumption('ASM-035').value,
@@ -179,20 +195,37 @@ export class RenderEngine {
       ? new Surroundings(renderer, this.scene, this.lighting.blurrer, this.lighting.skyOnly)
       : null;
     const around = this.surroundings?.texture;
-    if (around) this.materials.facade.envMap = around;
+    if (around) {
+      const { facade, fittings, wall, relief } = this.materials;
+      for (const m of [facade, fittings, wall, relief]) m.envMap = around;
+    }
     this.library = new PropLibrary(
       this.scene, uniforms, manifest.signs ?? [], { car: traffic.get('hatchback')!, motorcycle },
       plants, maps.concrete, around,
-      this.quality.detail,
+      this.quality.detail, this.quality.wind,
     ); // prettier-ignore
     this.sectors = new SectorRenderer(
-      this.scene, this.materials, this.origin, this.library, this.quality.detail,
+      this.scene, this.materials, this.origin, this.library, this.quality.detail, this.quality.reliefRange,
     ); // prettier-ignore
-    this.traffic = new TrafficRenderer(this.scene, uniforms, traffic, this.quality.detail, around);
+    this.traffic = new TrafficRenderer(
+      this.scene,
+      uniforms,
+      traffic,
+      this.quality.detail,
+      around,
+      this.quality.occupants,
+    );
+    this.people = new PeopleRenderer(
+      this.scene,
+      uniforms,
+      people,
+      Math.max(0.6, this.quality.detail),
+    );
     this.spray = new Spray(this.scene, this.quality.spray);
     this.markers = new RouteMarkers(this.scene);
     this.streetLights = new StreetLights(this.scene, this.quality.streetLights);
     this.rain = new Rain(this.scene);
+    this.horizon = new Horizon(this.scene, this.materials, options.backdrop ?? []);
     this.timer = options.gpuTiming ? new GPUTimer(renderer) : null;
     this.pipeline = this.quality.bloom ? this.createPipeline() : null;
   }
@@ -227,13 +260,14 @@ export class RenderEngine {
     renderer.info.autoReset = false;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
-    const [traffic, motorcycle, maps, plants] = await Promise.all([
+    const [traffic, motorcycle, maps, plants, people] = await Promise.all([
       loadTrafficModels(options.baseUrl),
       loadVehicleModel(options.baseUrl, 'motorcycle'),
       loadSurfaceMaps(options.baseUrl),
       loadPlants(options.baseUrl),
+      loadPeople(options.baseUrl),
     ]);
-    return new RenderEngine(renderer, options, manifest, traffic, motorcycle, maps, plants);
+    return new RenderEngine(renderer, options, manifest, traffic, motorcycle, maps, plants, people);
   }
 
   private createPipeline(): RenderPipeline {
@@ -327,6 +361,7 @@ export class RenderEngine {
       this.reflection?.shift(this.origin.x - ox, this.origin.z - oz);
       this.jumped = true;
     }
+    this.horizon.follow(this.origin);
     this.lighting.setSky(input.sun, input.cloud, input.visibility);
     const { uniforms } = this.materials;
     const dark = Math.max(this.lighting.darkness, input.rain > 0.3 ? 0.25 : 0);
@@ -334,6 +369,10 @@ export class RenderEngine {
     uniforms.wetness.value = input.wetness;
     this.lighting.describe(uniforms);
     if (!this.surroundings) uniforms.skyShare.value = 1;
+    // A light breeze on clear days, more under clouds, squalls with the rain.
+    const breeze = 0.32 + input.cloud * 0.22 + input.rain * 0.75;
+    uniforms.wind.value += (breeze - uniforms.wind.value) * (1 - Math.exp(-input.dt / 4));
+    uniforms.windTime.value = (uniforms.windTime.value + input.dt * (0.8 + uniforms.wind.value * 0.5)) % 3600; // prettier-ignore
     uniforms.originX.value = this.origin.x;
     uniforms.originZ.value = this.origin.z;
     this.sectors.buildSome(view.position.x, view.position.z, BUILD_BUDGET_MS);
@@ -370,6 +409,8 @@ export class RenderEngine {
     const mirrors = inside ? this.vehicle?.mirrors : null;
     const ahead = this.camera.getWorldDirection(this.ahead);
     this.traffic.update(input.traffic, this.origin, dark > 0.15, this.eye.set(view.position.x, view.position.y, view.position.z), ahead, !!mirrors); // prettier-ignore
+    this.seat(vehicle);
+    this.people.update(input.people, input.traffic, this.traffic.seated, this.origin, view.position, ahead, !!mirrors, this.quality.lifeRange); // prettier-ignore
     this.markers.update(this.nextGate, this.origin);
     if (this.streetLights.count > 0) {
       const p = view.position;
@@ -439,6 +480,32 @@ export class RenderEngine {
     }
   }
 
+  /** Puts the player's figure behind the wheel when the car is seen from outside. */
+  private seat(vehicle: FrameInput['vehicle']): void {
+    const seat = this.vehicle?.seat;
+    if (!seat || !vehicle || vehicle.inside || this.quality.occupants === 0) return;
+    const at = seat.getWorldPosition(new Vector3());
+    const { heading, pitch } = vehicle.state;
+    this.traffic.seated.push({
+      x: at.x + this.origin.x, y: at.y, z: at.z + this.origin.z, heading, pitch, look: 0.21, passenger: false,
+    }); // prettier-ignore
+  }
+
+  /** How much of the street life this setting shows. */
+  get life(): { share: number; range: number } {
+    return { share: this.quality.life, range: this.quality.lifeRange };
+  }
+
+  /** How many vehicles can be heard at once. */
+  /** Where the wipers stand, 0 to 1; null without any. */
+  get wiper(): number | null {
+    return this.vehicle?.windscreen?.stroke ?? null;
+  }
+
+  get voices(): number {
+    return this.quality.voices;
+  }
+
   /** Everything on wheels that may throw up water. */
   private *spraying(input: FrameInput): Generator<SprayingVehicle> {
     const s = input.vehicle?.state;
@@ -497,6 +564,9 @@ export class RenderEngine {
         waterOnGlass: this.vehicle?.windscreen?.wetness ?? 0,
         sprayClouds: this.spray.count,
         trafficLevels: this.traffic.levels,
+        peopleLevels: this.people.levels,
+        wind: { force: this.materials.uniforms.wind.value, time: this.materials.uniforms.windTime.value }, // prettier-ignore
+        seated: this.traffic.seated.length,
         shadowMaps: this.quality.cascades,
         threaded: this.sectors.threaded,
         surroundings: this.surroundings?.taken ?? 0,
@@ -510,7 +580,9 @@ export class RenderEngine {
     this.vehicle?.dispose();
     this.pipeline?.dispose();
     this.traffic.dispose();
+    this.people.dispose();
     this.rain.dispose();
+    this.horizon.dispose();
     this.spray.dispose();
     this.markers.dispose();
     this.streetLights.dispose();

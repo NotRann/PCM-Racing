@@ -10,7 +10,7 @@ import {
   TextureLoader,
   type Texture,
 } from 'three/webgpu';
-import { WALL_LAYERS } from './wallLayers';
+import { WALL_DEPTH, WALL_LAYERS } from './wallLayers';
 
 /** All pictures are drawn or computed here at start-up; no photograph is used anywhere. */
 export function tiled<T extends Texture>(texture: T, color = true, anisotropy = 8): T {
@@ -183,7 +183,7 @@ export function canvas(width: number, height: number) {
 
 export interface WallTextures {
   color: DataArrayTexture;
-  /** Red: glass, green: may be lit at night, blue: ambient shadow. */
+  /** Red: glass, green: may be lit at night, blue: how far back it lies, 1 at the wall's face. */
   mask: DataArrayTexture;
   dispose(): void;
 }
@@ -248,7 +248,9 @@ function drawWall(name: (typeof WALL_LAYERS)[number], c: Ctx, m: Ctx, size: numb
     fill(c, '#000', x, y, w, h);
     c.globalAlpha = 1;
   };
-  const glass = (x: number, y: number, w: number, h: number, lit = true) => {
+  /** Blue for something this many metres behind the face; see WALL_DEPTH. */
+  const deep = (metres: number) => Math.round(255 * (1 - metres / WALL_DEPTH));
+  const glass = (x: number, y: number, w: number, h: number, lit = true, back = 0.26) => {
     const v = 22 + random() * 26;
     const g = c.createLinearGradient(0, y, 0, y + h);
     g.addColorStop(0, `rgb(${v * 0.75},${v * 0.85},${v})`);
@@ -262,7 +264,7 @@ function drawWall(name: (typeof WALL_LAYERS)[number], c: Ctx, m: Ctx, size: numb
       fill(c, `rgb(${k},${k * 0.95},${k * 0.85})`, x, y, w * (0.25 + random() * 0.4), h);
       c.globalAlpha = 1;
     }
-    fill(m, lit ? 'rgb(255,255,255)' : 'rgb(255,0,255)', x, y, w, h);
+    fill(m, `rgb(255,${lit ? 255 : 0},${deep(back)})`, x, y, w, h);
   };
   const frame = (x: number, y: number, w: number, h: number, panes: number, tone: number) => {
     c.strokeStyle = grey(tone);
@@ -273,12 +275,24 @@ function drawWall(name: (typeof WALL_LAYERS)[number], c: Ctx, m: Ctx, size: numb
   const unit = (x: number, y: number) => {
     // Air conditioner with its fan and stain below.
     shade(x + 0.1 * u, y + 0.55 * u, 0.6 * u, 0.9 * u, 0.12);
-    fill(c, grey(188), x, y, 0.85 * u, 0.55 * u);
+    shade(x + 0.03 * u, y + 0.05 * u, 0.88 * u, 0.57 * u, 0.45);
+    fill(c, grey(104), x, y, 0.85 * u, 0.55 * u);
+    fill(c, grey(228), x + 0.02 * u, y + 0.02 * u, 0.81 * u, 0.5 * u);
     fill(m, 'rgb(0,0,255)', x, y, 0.85 * u, 0.55 * u);
-    c.fillStyle = grey(70);
-    c.beginPath();
-    c.arc(x + 0.32 * u, y + 0.28 * u, 0.2 * u, 0, 7);
-    c.fill();
+    for (const [r, tone] of [
+      [0.2, 118],
+      [0.175, 62],
+      [0.12, 92],
+      [0.1, 58],
+      [0.045, 130],
+    ]) {
+      c.fillStyle = grey(tone);
+      c.beginPath();
+      c.arc(x + 0.3 * u, y + 0.27 * u, r * u, 0, 7);
+      c.fill();
+    }
+    // Louvres of the cooler beside the fan.
+    for (let k = 0; k < 6; k++) fill(c, grey(168), x + 0.57 * u, y + (0.09 + k * 0.065) * u, 0.22 * u, 0.022 * u); // prettier-ignore
   };
   const each = (f: (x: number, y: number, i: number, j: number) => void) => {
     for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) f(i * bay, j * storey, i, j);
@@ -316,7 +330,8 @@ function drawWall(name: (typeof WALL_LAYERS)[number], c: Ctx, m: Ctx, size: numb
     each((x, y) => {
       const wx = x + 0.3 * u;
       shade(wx, y + 0.35 * u, 2.6 * u, storey - 0.5 * u, 0.42);
-      glass(wx + 0.25 * u, y + 0.75 * u, 1.55 * u, 2.1 * u);
+      fill(m, `rgb(0,0,${deep(0.95)})`, wx, y + 0.35 * u, 2.6 * u, storey - 0.5 * u);
+      glass(wx + 0.25 * u, y + 0.75 * u, 1.55 * u, 2.1 * u, true, 1);
       frame(wx + 0.25 * u, y + 0.75 * u, 1.55 * u, 2.1 * u, 2, 150);
       if (random() < 0.7) unit(wx + 1.75 * u, y + 0.65 * u);
       fill(c, grey(222), x + 0.2 * u, y + storey - 1.05 * u, 2.8 * u, 0.9 * u);
@@ -352,8 +367,8 @@ function drawWall(name: (typeof WALL_LAYERS)[number], c: Ctx, m: Ctx, size: numb
     fill(c, grey(60), 0, 0, size, size);
     each((x, y) => {
       for (const k of [0, 1.6]) {
-        glass(x + k * u + 2, y + 2, 1.6 * u - 4, 2.35 * u);
-        glass(x + k * u + 2, y + 2.42 * u, 1.6 * u - 4, 0.8 * u, false);
+        glass(x + k * u + 2, y + 2, 1.6 * u - 4, 2.35 * u, true, 0.07);
+        glass(x + k * u + 2, y + 2.42 * u, 1.6 * u - 4, 0.8 * u, false, 0.07);
         shade(x + k * u + 2, y + 2.42 * u, 1.6 * u - 4, 0.8 * u, 0.25);
       }
     });
@@ -385,13 +400,14 @@ function drawWall(name: (typeof WALL_LAYERS)[number], c: Ctx, m: Ctx, size: numb
       const open = (i * 3 + j * 5) % 4;
       const top = y + 0.75 * u;
       const h = storey - 0.8 * u;
+      fill(m, `rgb(0,0,${deep(0.3)})`, x + 0.2 * u, top, 2.8 * u, h);
       if (open < 2) {
         // Roller shutter.
         for (let k = 0; k < h; k += 0.12 * u) {
           fill(c, grey(k % (0.24 * u) < 0.12 * u ? 158 : 134), x + 0.2 * u, top + k, 2.8 * u, 0.12 * u + 1); // prettier-ignore
         }
       } else {
-        glass(x + 0.2 * u, top, 2.8 * u, h);
+        glass(x + 0.2 * u, top, 2.8 * u, h, true, 0.3);
         for (let k = 0; k < 14; k++) {
           c.globalAlpha = 0.5;
           fill(c, `hsl(${random() * 360},45%,45%)`, x + (0.3 + random() * 2.3) * u, top + h * (0.35 + random() * 0.5), 0.3 * u, 0.24 * u); // prettier-ignore

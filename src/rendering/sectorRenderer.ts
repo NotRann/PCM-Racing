@@ -12,12 +12,11 @@ import {
   type Material,
   type Scene,
 } from 'three/webgpu';
-import type { MeshData } from '../roads/sectorMesh';
 import { SECTOR_SIZE, parseSectorId, sectorOrigin, type SectorId } from '../world/sectorGrid';
 import type { SectorConsumer } from '../world/sectorStreamer';
 import type { SectorTile } from '../world/worldFormat';
 import type { FloatingOrigin } from './floatingOrigin';
-import type { CityMesh } from './cityMeshData';
+import type { PackedMesh } from './packedMesh';
 import type { WorldMaterials } from './materials';
 import type { PropLibrary, PropMeshes } from './props';
 import { FINE, FLAT, LARGE_CASTER, SIGNS } from './skyLighting';
@@ -64,6 +63,7 @@ export class SectorRenderer implements SectorConsumer {
     private readonly library: PropLibrary,
     /** Scales the distance at which small things appear. */
     private readonly detail: number,
+    private readonly reliefRange: number,
   ) {
     this.groundGeometry = createGroundGeometry();
     this.ground = new InstancedMesh(this.groundGeometry, materials.ground, MOST_SECTORS);
@@ -118,7 +118,7 @@ export class SectorRenderer implements SectorConsumer {
   private uploads(tile: SectorTile, build: SectorBuild, sector: RenderedSector): (() => void)[] {
     const { root, geometries, props } = sector;
     const jobs: (() => void)[] = [];
-    const add = (data: MeshData | CityMesh | null, material: Material, shadow: boolean) => {
+    const add = (data: PackedMesh | null, material: Material, shadow: boolean) => {
       if (!data) return null;
       const geometry = toGeometry(data);
       geometries.push(geometry);
@@ -134,7 +134,7 @@ export class SectorRenderer implements SectorConsumer {
       lod.position.set(SECTOR_SIZE / 2, 0, SECTOR_SIZE / 2);
       root.add(lod);
       const m = this.materials;
-      const level = (meshes: Record<string, MeshData | null>) => {
+      const level = (meshes: Record<string, PackedMesh | null>) => {
         const group = new Group();
         // LOD measures distance from its own position, so it sits at the sector centre.
         group.position.set(-SECTOR_SIZE / 2, 0, -SECTOR_SIZE / 2);
@@ -163,6 +163,12 @@ export class SectorRenderer implements SectorConsumer {
     jobs.push(
       () => {
         put(add(build.buildings, this.materials.wall, true));
+        const relief = add(build.relief, this.materials.relief, true);
+        if (relief) {
+          relief.layers.set(FINE);
+          root.add(relief);
+          props.push({ mesh: relief, range: this.reliefRange, fixed: true });
+        }
         AREA_KINDS.forEach((k, i) => {
           const area = add(build.areas[i], this.materials[k], false);
           area?.layers.set(FINE);
@@ -231,7 +237,8 @@ export class SectorRenderer implements SectorConsumer {
       const dx = Math.max(origin.x - x, 0, x - origin.x - SECTOR_SIZE);
       const dz = Math.max(origin.z - z, 0, z - origin.z - SECTOR_SIZE);
       const distance = Math.hypot(dx, dz);
-      for (const p of props) p.mesh.visible = distance < p.range * this.detail;
+      for (const p of props)
+        p.mesh.visible = distance < (p.fixed ? p.range : p.range * this.detail);
     }
   }
 
@@ -270,15 +277,13 @@ export class SectorRenderer implements SectorConsumer {
   }
 }
 
-function toGeometry(data: MeshData | CityMesh): BufferGeometry {
+export function toGeometry(data: PackedMesh): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
-  geometry.setAttribute('normal', new BufferAttribute(data.normals, 3));
+  geometry.setAttribute('normal', new BufferAttribute(data.normals, 4, true));
   geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
-  if (data.colors?.length) geometry.setAttribute('color', new BufferAttribute(data.colors, 3));
-  if ('info' in data && data.info.length > 0) {
-    geometry.setAttribute('info', new BufferAttribute(data.info, 3));
-  }
+  if (data.colors) geometry.setAttribute('color', new BufferAttribute(data.colors, 4, true));
+  if (data.info) geometry.setAttribute('info', new BufferAttribute(data.info, 3));
   geometry.setIndex(new BufferAttribute(data.indices, 1));
   geometry.computeBoundingSphere();
   return geometry;

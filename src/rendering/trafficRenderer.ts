@@ -8,6 +8,7 @@ import {
   InstancedMesh,
   Matrix4,
   MeshBasicNodeMaterial,
+  MeshPhysicalNodeMaterial,
   PlaneGeometry,
   Quaternion,
   Vector3,
@@ -16,15 +17,25 @@ import {
   type Scene,
   type Texture,
 } from 'three/webgpu';
-import { exp, float, smoothstep, uv, vec3 } from 'three/tsl';
-import { TRAFFIC_CLASSES, type TrafficKind, type TrafficVehicle } from '../traffic/simulation';
+import {
+  exp,
+  float,
+  mix,
+  normalView,
+  positionViewDirection,
+  smoothstep,
+  uv,
+  vec3,
+} from 'three/tsl';
+import { TRAFFIC_CLASSES, type ShownVehicle, type TrafficKind } from '../traffic/simulation';
 import { carMaterial, paintFor, partIndex } from './carMaterial';
 import type { FloatingOrigin } from './floatingOrigin';
 import type { WorldUniforms } from './materials';
 import { contactMatrix, createContact } from './contactShadow';
-import { levelsAt, setBand } from './detailFade';
+import { always, bandMask, levelsAt, setBand } from './detailFade';
+import type { Sitting } from './people';
 import { box, merged } from './shapes';
-import { SHADOW_ONLY } from './skyLighting';
+import { FINE, SHADOW_ONLY } from './skyLighting';
 import {
   loadVehicleModel,
   shareGeometry,
@@ -62,13 +73,30 @@ interface Fleet {
   bodies: Batch[];
   /** Middle model that throws the shadow of the two finer levels. */
   shadow: Batch;
-  wheels: Batch;
+  wheels: Batch | null;
   twins: Batch | null;
+  /** Windows of the finest model. */
+  glass: Batch | null;
 }
 
 export type TrafficModels = Map<TrafficKind, VehicleModel>;
 
 const KINDS = Object.keys(TRAFFIC_CLASSES) as TrafficKind[];
+
+/** Tinted glass one can look through, as most cars in the city have it. */
+function clearGlass(uniforms: WorldUniforms, surroundings?: Texture): MeshPhysicalNodeMaterial {
+  const m = new MeshPhysicalNodeMaterial({
+    transparent: true, depthWrite: false, roughness: 0.04, metalness: 0, color: 0x05070a, ior: 1.6,
+  }); // prettier-ignore
+  const facing = normalView.dot(positionViewDirection).abs();
+  // At a flat angle there is only the reflection.
+  m.opacityNode = mix(float(0.93), float(0.46), smoothstep(0.1, 0.75, facing));
+  if (surroundings) m.envMap = surroundings;
+  else m.aoNode = uniforms.skyShare as unknown as ReturnType<typeof float>;
+  m.maskNode = bandMask();
+  m.maskShadowNode = always();
+  return m;
+}
 
 export async function loadTrafficModels(baseUrl: string): Promise<TrafficModels> {
   const list = await Promise.all(
@@ -87,6 +115,8 @@ export class TrafficRenderer {
   private readonly contact: InstancedMesh;
   private readonly materials: Material[] = [];
   private readonly geometries: BufferGeometry[] = [];
+  /** People in the vehicles of the last frame that are near enough to be seen. */
+  readonly seated: Sitting[] = [];
 
   constructor(
     private readonly scene: Scene,
@@ -94,10 +124,20 @@ export class TrafficRenderer {
     models: TrafficModels,
     private readonly detail: number,
     surroundings?: Texture,
+    /** Metres up to which one can see into cars; 0 keeps the glass dark. */
+    private readonly occupants = 0,
   ) {
     const material = carMaterial(uniforms, { surroundings });
     this.materials.push(material);
-    const batch = (g: BufferGeometry, most: number, shadow: boolean, level = -1): Batch => {
+    const clear = occupants > 0 ? clearGlass(uniforms, surroundings) : null;
+    if (clear) this.materials.push(clear);
+    const batch = (
+      g: BufferGeometry,
+      most: number,
+      shadow: boolean,
+      level = -1,
+      look: Material = material,
+    ): Batch => {
       const edges = TRAFFIC_LEVELS.map((d) => d * detail);
       setBand(g, most, edges[level - 1] ?? 0, level < 0 ? 0 : (edges[level] ?? 0));
       const data = ['paint', 'lower', 'lights'].map((name) => {
@@ -106,7 +146,7 @@ export class TrafficRenderer {
         g.setAttribute(name, a);
         return a;
       });
-      const mesh = new InstancedMesh(g, material, most);
+      const mesh = new InstancedMesh(g, look, most);
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);
       mesh.count = 0;
       mesh.visible = false;
@@ -114,6 +154,7 @@ export class TrafficRenderer {
       mesh.frustumCulled = false;
       mesh.castShadow = shadow;
       mesh.receiveShadow = true;
+      if (look !== material) mesh.renderOrder = 2;
       this.geometries.push(g);
       scene.add(mesh);
       return { mesh, data, count: 0, most };
@@ -123,13 +164,15 @@ export class TrafficRenderer {
       const sign = (g: BufferGeometry) =>
         kind === 'taxi' ? merged([g, roofSign(model.facts.height)]) : g;
       const near = model.parts.get('body-0')!;
+      const pane = model.parts.get('glass-0');
+      const wheel = model.parts.get('wheel-0');
       const plain = near.clone();
       plain.deleteAttribute('uv');
       const twin = model.parts.get('wheel-double-0');
       const middle = sign(wholeVehicle(model, 1));
       const shadow = batch(shareGeometry(middle), MOST, true);
       shadow.mesh.layers.set(SHADOW_ONLY);
-      this.fleets.set(kind, {
+      const fleet: Fleet = {
         model,
         shadow,
         bodies: [
@@ -138,9 +181,19 @@ export class TrafficRenderer {
           batch(sign(wholeVehicle(model, 2)), MOST, false, 2),
         ],
         // The body's own shadow covers the wheels.
-        wheels: batch(shareGeometry(model.parts.get('wheel-0')!), NEAR_MOST * 4, false, 0),
+        wheels: wheel ? batch(shareGeometry(wheel), NEAR_MOST * 4, false, 0) : null,
+        glass: pane ? batch(shareGeometry(pane), NEAR_MOST, false, 0, clear ?? material) : null,
         twins: twin ? batch(shareGeometry(twin), NEAR_MOST * 2, false, 0) : null,
-      });
+      };
+      fleet.shadow.mesh.name = `${kind} shadow`;
+      fleet.bodies.forEach((b, i) => (b.mesh.name = `${kind}/${i}`));
+      if (fleet.wheels) fleet.wheels.mesh.name = `${kind} wheels`;
+      if (fleet.glass) {
+        fleet.glass.mesh.name = `${kind} glass`;
+        // Not worth a call in mirrors and wet roads.
+        fleet.glass.mesh.layers.set(FINE);
+      }
+      this.fleets.set(kind, fleet);
     }
     this.glow = this.lampLight(uniforms);
     const contact = createContact();
@@ -195,7 +248,7 @@ export class TrafficRenderer {
    * are left out unless a mirror shows them.
    */
   update(
-    vehicles: Iterable<TrafficVehicle>,
+    vehicles: Iterable<ShownVehicle>,
     origin: FloatingOrigin,
     headlights: boolean,
     eye: Vector3,
@@ -212,10 +265,11 @@ export class TrafficRenderer {
     const half = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
     const right = new Vector3(1, 0, 0);
     const blink = performance.now() % 760 < 380;
+    this.seated.length = 0;
     let pools = 0;
     let shades = 0;
     for (const f of this.fleets.values()) {
-      for (const b of [...f.bodies, f.shadow, f.wheels, f.twins]) if (b) b.count = 0;
+      for (const b of [...f.bodies, f.shadow, f.wheels, f.twins, f.glass]) if (b) b.count = 0;
     }
     for (const v of vehicles) {
       const dx = v.position.x - eye.x;
@@ -242,6 +296,21 @@ export class TrafficRenderer {
       if (headlights && levels[0] < 2) this.glow.setMatrixAt(pools++, m);
       if (levels[0] < 2) this.contact.setMatrixAt(shades++, contactMatrix(m, fleet.model.facts));
       if (levels[0] > 0) continue;
+      if (fleet.glass && fleet.glass.count < fleet.glass.most) add(fleet.glass, m);
+      const { seat } = fleet.model.facts;
+      const away = Math.hypot(dx, dy, dz);
+      if (seat && away < this.occupants) {
+        for (const passenger of [false, true]) {
+          // About a third of the cars carry somebody beside the driver.
+          if (passenger && (v.tint * 91.7) % 1 > 0.34) continue;
+          at.set(passenger ? -seat[0] : seat[0], seat[1], seat[2]).applyQuaternion(q);
+          this.seated.push({
+            x: v.position.x + at.x, y: v.position.y + at.y, z: v.position.z + at.z,
+            heading: v.heading, pitch: v.pitch, look: (v.tint * (passenger ? 53.1 : 37.3)) % 1, passenger,
+          }); // prettier-ignore
+        }
+      }
+      if (!fleet.wheels) continue;
       const { wheelRadius } = fleet.model.facts;
       for (const { x, z, twin } of wheelSpots(fleet.model.facts)) {
         const b = twin ? fleet.twins! : fleet.wheels;
@@ -253,7 +322,7 @@ export class TrafficRenderer {
       }
     }
     for (const f of this.fleets.values()) {
-      for (const b of [...f.bodies, f.shadow, f.wheels, f.twins]) {
+      for (const b of [...f.bodies, f.shadow, f.wheels, f.twins, f.glass]) {
         if (!b) continue;
         b.mesh.count = b.count;
         b.mesh.visible = b.count > 0;
@@ -286,7 +355,8 @@ export class TrafficRenderer {
 
   dispose(): void {
     for (const f of this.fleets.values()) {
-      for (const b of [...f.bodies, f.shadow, f.wheels, f.twins]) b?.mesh.removeFromParent();
+      for (const b of [...f.bodies, f.shadow, f.wheels, f.twins, f.glass])
+        b?.mesh.removeFromParent();
     }
     this.glow.removeFromParent();
     this.contact.removeFromParent();
@@ -295,7 +365,7 @@ export class TrafficRenderer {
   }
 }
 
-function livery(v: TrafficVehicle): [Color, Color] {
+function livery(v: ShownVehicle): [Color, Color] {
   if (v.kind === 'taxi') {
     const [a, b] = TAXIS[Math.floor(v.tint * TAXIS.length)];
     return [new Color(a), new Color(b)];

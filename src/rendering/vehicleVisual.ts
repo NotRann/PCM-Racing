@@ -68,6 +68,8 @@ export interface VehicleVisual {
   readonly mirrors: Mirrors | null;
   /** Glass with wipers, if the vehicle has it. */
   readonly windscreen?: Windscreen;
+  /** Hip point of the driver in a cabin that can be seen from outside. */
+  readonly seat?: Object3D;
   update(
     state: VehicleState,
     signals: VehicleSignals,
@@ -542,6 +544,7 @@ class PickupVisual implements VehicleVisual {
   private readonly cluster: Cluster;
   private readonly centre: CentreScreen;
   readonly windscreen: Windscreen;
+  readonly seat = new Object3D();
   private readonly glass: MeshPhysicalNodeMaterial;
   private readonly glassMeshes: Mesh[] = [];
   private readonly clearGlass: Mesh;
@@ -606,6 +609,9 @@ class PickupVisual implements VehicleVisual {
     this.steering.rotation.x = (-column.tilt * Math.PI) / 180;
     this.steering.add(new Mesh(parts.get('steering-wheel')!, inside));
     this.chassis.body.add(this.steering);
+    // The figure's hands are where its own wheel is; see driving() in tools/people/make.py.
+    this.seat.position.set(column.at[0], column.at[1] - 0.285, column.at[2] + 0.405);
+    this.chassis.body.add(this.seat);
 
     const { driverEye: eye } = spec;
     this.mirrors =
@@ -700,9 +706,13 @@ class GenericVisual implements VehicleVisual {
     this.chassis = new Chassis(spec, uniforms);
     this.root = this.chassis.root;
     this.material = carMaterial(uniforms, { own: this.state, surroundings: options.surroundings });
-    const mesh = new Mesh(model.parts.get('body-0')!, this.material);
-    mesh.castShadow = mesh.receiveShadow = true;
-    this.chassis.body.add(mesh);
+    for (const name of ['body-0', 'glass-0']) {
+      const part = model.parts.get(name);
+      if (!part) continue;
+      const mesh = new Mesh(part, this.material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.chassis.body.add(mesh);
+    }
     const { wheelRadius } = model.facts;
     wheelSpots(model.facts).forEach(({ x, z }) => {
       const steer = new Group();
