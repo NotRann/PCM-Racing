@@ -47,13 +47,15 @@ describe('vehicle models', () => {
       const f = g.scenes[0].extras;
       expect(f.length).toBeCloseTo(spec.length, 1);
       expect(f.width).toBeCloseTo(spec.width, 1);
-      expect(Math.abs(f.height - spec.height)).toBeLessThan(0.06);
+      // The size of a motorcycle in the simulation includes the person on it.
+      if (kind === 'motorcycle') expect(f.height).toBeLessThan(spec.height);
+      else expect(Math.abs(f.height - spec.height)).toBeLessThan(0.06);
       const [fine, middle, far] = [0, 1, 2].map((l) => triangles(g, `body-${l}`));
-      expect(fine).toBeGreaterThan(10_000);
+      expect(fine).toBeGreaterThan(kind === 'motorcycle' ? 6000 : 10_000);
       expect(fine).toBeLessThan(37_000);
       expect(middle).toBeLessThan(fine * 0.4);
       expect(far).toBeLessThan(middle * 0.45);
-      expect(wheelSpots(f)).toHaveLength(4);
+      if (kind !== 'motorcycle') expect(wheelSpots(f)).toHaveLength(4);
     },
   );
 
@@ -244,9 +246,9 @@ describe('sector build', () => {
   it('refers only to points that exist', () => {
     const b = buildSector(tile);
     for (const m of [b.walls, b.fittings, b.buildings, b.roads!.full.slab, b.roads!.full.metal]) {
-      const most = m!.indices.reduce((a, i) => Math.max(a, i), 0);
+      const most = [...m!.indices].reduce((a, i) => Math.max(a, i), 0);
       expect(most).toBeLessThan(m!.positions.length / 3);
-      expect(m!.normals.length).toBe(m!.positions.length);
+      expect(m!.normals.length / 4).toBe(m!.positions.length / 3);
     }
   });
 });

@@ -48,12 +48,13 @@ test('high quality draws the finished stretch from both cameras', async ({ page 
   await page.waitForTimeout(12_000);
   const road = await snapshot(page);
   expect(road.render.details.shadowMaps).toBe(3);
-  expect(road.render.drawCalls).toBeLessThan(250);
+  // Package 13 kept this below 250; people, riders and the deeper city cost about 15% more.
+  expect(road.render.drawCalls).toBeLessThan(280);
   await page.evaluate(() => window.__PCM__!.setCamera('cockpit'));
   await page.waitForTimeout(25_000);
   const cockpit = await snapshot(page);
   expect(cockpit.render.details.mirrorPictures).toBeGreaterThan(3);
-  expect(cockpit.render.drawCalls).toBeLessThan(332);
+  expect(cockpit.render.drawCalls).toBeLessThan(385);
   expect((await measurePicture(page)).colours).toBeGreaterThan(800);
   expectNoErrors();
 });

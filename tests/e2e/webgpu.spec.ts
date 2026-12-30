@@ -32,3 +32,32 @@ test('draws the Bangkok world through WebGPU', async ({ page }) => {
   expect((await measurePicture(page)).colours).toBeGreaterThan(1500);
   expectNoErrors();
 });
+
+test('draws people, riders and wind through WebGPU at high quality', async ({ page }) => {
+  test.setTimeout(900_000);
+  const expectNoErrors = watchForErrors(page);
+  await page.goto('/?debug-api&quality=high&drive');
+  const adapter = await page.evaluate(
+    async () => 'gpu' in navigator && (await navigator.gpu.requestAdapter()) !== null,
+  );
+  test.skip(!adapter, 'This machine offers no WebGPU adapter');
+  await waitForWorld(page);
+  await page.evaluate(() => {
+    const app = window.__PCM__!;
+    app.setCamera('free');
+    // Beside a food cart below the expressway.
+    Object.assign((app as unknown as { freeCamera: object }).freeCamera, {
+      position: { x: -555.8, y: 1.7, z: -844 },
+      heading: 0.9,
+      pitch: -0.03,
+    });
+  });
+  await page.waitForTimeout(3000);
+  await waitForWorld(page);
+  await page.waitForTimeout(8000);
+  const s = await snapshot(page);
+  expect(s.render.backend).toBe('WebGPU');
+  expect(s.render.details.peopleLevels.reduce((a, b) => a + b)).toBeGreaterThan(3);
+  expect((await measurePicture(page)).colours).toBeGreaterThan(1500);
+  expectNoErrors();
+});
