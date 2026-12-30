@@ -10,11 +10,18 @@ three.js r188 with `WebGPURenderer`. It uses WebGPU where available and WebGL 2 
 
 - **Surfaces**: asphalt with stones, wheel tracks, repairs, cracks, sealed joints, tyre marks, oil, grit along the barrier, drain inlets, finger joints between concrete strips, wet film and puddles; concrete with air holes, boards, runs of dirt, rust and growth. The fine pictures come from `tools/textures`, the broad ones are computed at start-up. Two sizes and directions of the stones are mixed, so the tile does not show.
 - **Buildings**: mapped outlines with drawn wall patterns. Next to a finished stretch (`detail` in the tile) `facadeMesh.ts` builds real openings, reveals, balconies, shades, shop fronts, air conditioners, awnings, laundry and roof sheds.
+- **Glass in fronts**: every building has clear, tinted or mirror-film panes. Behind them lie curtains, blinds or a dark room that moves against the frame as one drives past. Panes reflect the surroundings, slightly wavy.
+- **Plants**: grown trees with trunk, boughs and leaf sprays in four shapes, a palm, a shrub and grass (`tools/plants`, `plants.ts`). Leaves let sunlight through. No species is claimed.
 - **Furniture**: `propField.ts` draws every kind once for all loaded sectors, chooses the level of detail for each object and leaves out what is behind the camera or too far away.
 - **Vehicles**: the project's own models (`vehicleModels.ts`), one material for all surfaces (`carMaterial.ts`). Traffic has three levels, one draw call per class and level; the middle level throws the shadow of the finest.
 - **Cockpit**: three mirrors that draw the world again from behind the glass, one per frame (`mirrors.ts`); drops, trails and wiper blades on the windscreen that share one clock (`windscreen.ts`).
-- **Light**: sun, sky and clouds; an environment map from that sky with a darker band for the city and the ground; haze, night glow, ACES tone mapping, exposure that follows sun, cloud and decks overhead. Pools of lamp light are part of the road; the few nearest lamps are real lights as well (`streetLights.ts`). Pools of traffic lamps on the road are drawn as light, not cast.
+- **Light**: sun, sky and clouds; an environment map from that sky with a darker band for the city and the ground; haze, night glow, ACES tone mapping, exposure that follows sun, cloud and decks overhead. The balance for each height of the sun is data, `lightingProfiles.ts`; another region can bring its own. The brightness of the sky around the sun is squeezed, so that a low sun colours the picture instead of whitening it. Pools of lamp light are part of the road; the few nearest lamps are real lights as well (`streetLights.ts`). Pools of traffic lamps on the road are drawn as light, not cast.
 - **Shadows**: two nested maps on medium (150 m), three on high (260 m), one on low (60 m). The last map holds only decks, buildings and trees.
+- **Turns**: the first shadow map is drawn in every frame, the second in every other, the third in every fourth, and all of them after a jump. Besides the main picture there is about one more per frame: a mirror, a side of the surroundings, or the wet road's reflection. A draw count is therefore a mean over 16 frames.
+- **Surroundings** (`surroundings.ts`, medium and high): a picture of sky, buildings and decks around the viewer, taken again every 35 m or when the light changes, one side per frame. Paint, car glass and building glass reflect it.
+- **Wet roads** (`roadReflection.ts`): the scene once more from below the road, at half the size on high and a quarter on medium. The road's material roughens and fades it by puddle, film and viewing angle, and looks it up by position, so an older picture still fits. Vehicles, lamps, signs, buildings and decks show; ground and road surfaces are left out. Low has none.
+- **Contact**: a soft dark patch below every vehicle (`contactShadow.ts`), and a darker road below decks.
+- **Changes of detail** (`detailFade.ts`): for 6 m either side of a change both versions are drawn, each on part of the pixels in one fixed pattern. This covers trees, objects and traffic. What is fixed to building fronts thins out between 118 and 136 m. Road meshes still switch at once, at 480 m.
 - **Ambient occlusion**: from the depth of the picture on high; stored in the models on every level.
 - **Weather**: cloud, rain streaks, visibility, wet roads, spray behind wheels.
 - **Effects**: bloom on medium and high quality.
@@ -28,7 +35,7 @@ All of this is independent of the region. What belongs to Bangkok is in `world-d
 
 ## Not implemented
 
-Reflections of the surroundings (only sky, city band and lamps are reflected), blending between levels of detail, occlusion culling, contact shadows apart from ambient occlusion, visible headlight cones and shadows from headlights, sidewalks outside the finished stretch.
+Occlusion culling, visible headlight cones and shadows from headlights, sidewalks outside the finished stretch.
 
 **Texture compression** was looked at and left out for now: all textures together take about 70 MB by their size of graphics memory, far below the budget, and the transcoder needs WebAssembly, which strict page rules block. It becomes necessary with scanned materials or textured vehicles.
 
@@ -47,6 +54,10 @@ Targets for 60 fps on a mid-range desktop GPU, defined in `src/core/performance.
 | JavaScript heap    | 300 MB    |
 | Sector data        | 64 MB     |
 | Sector load        | 500 ms    |
+
+## Measuring real computers
+
+[BENCHMARK.md](BENCHMARK.md) describes the benchmark in the game's menu. No physical graphics card has been measured yet.
 
 ## Measurements for the first playable build
 

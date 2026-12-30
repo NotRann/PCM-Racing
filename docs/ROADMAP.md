@@ -1,6 +1,6 @@
 # Roadmap
 
-**Now: first finished stretch** (work package 12). One stretch of the expressway got new surfaces, building fronts, roadside, vehicles, cockpit and light. Before that, package 11 took first versions of v0.2 to v0.6 together, on documented assumptions. The owner chose this order on 29 December 2026. A milestone below is finished only when its own exit test passes; none does yet.
+**Now: the finished stretch in the evening** (work package 13). Package 12 gave one stretch of the expressway new surfaces, building fronts, roadside, vehicles, cockpit and light. Package 13 added evening light, wet-road and glass reflections, grown trees and a [benchmark](BENCHMARK.md). A measurement on a physical graphics card and a review by a second person are still open. Before that, package 11 took first versions of v0.2 to v0.6 together, on documented assumptions. The owner chose this order on 29 December 2026. A milestone below is finished only when its own exit test passes; none does yet.
 
 | Milestone               | What exists                                                                                                | What is still owed                                                                   |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |

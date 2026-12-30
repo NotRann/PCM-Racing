@@ -52,6 +52,7 @@ Road 0002 from station 1,539 to 2,350 was chosen by the owner as the first stret
 
 - **Fronts** (ASM-033): the 82 buildings within 80 m are marked `detail` in their tile. `facadeMesh.ts` builds openings, balconies, shades and shop fronts on the recorded outline and height. No real front has been seen; none of them looks like the building at its place.
 - **Street life** (ASM-034): footways, yard walls, stalls, parked motorcycles, planters, bins and spirit houses along mapped streets within 110 m, spread by rule.
+- **Plants** (ASM-036): tree shapes are picked by rule, and grass stands within 62 m. No species is known at any place.
 - **Fittings and wear** (ASM-035): drain inlets, down pipes, bearings, joints, reflectors, striped column feet, cracks, repairs, tyre marks and stains. These are drawn on every road of the game, and have no record.
 
 The timed run (`COURSES` in the same file) starts at station 1,380 and ends at 2,480. It is an activity of the game.

@@ -8,7 +8,7 @@ A browser-based driving simulator that aims, over many milestones, to make drivi
 
 ## Play it in the browser
 
-https://notrann.github.io/PCM-Racing/ shows the latest build of `main`, once GitHub Pages is set to the branch `gh-pages` (Settings, Pages, Branch). `.github/workflows/pages.yml` fills that branch. On a phone or tablet, pedals and steering appear on the screen. **Speed test** in the menu measures how fast the game runs on your machine and gives a text to copy; nothing is sent anywhere.
+https://notrann.github.io/PCM-Racing/ shows the latest build of `main`, once GitHub Pages is set to the branch `gh-pages` (Settings, Pages, Branch). `.github/workflows/pages.yml` fills that branch. On a phone or tablet, pedals and steering appear on the screen. **Speed test** in the menu measures how fast the game runs on your machine and gives a text to copy; from there the [full benchmark](docs/BENCHMARK.md) tries all settings. Nothing is sent anywhere.
 
 ## Run it
 
@@ -41,7 +41,7 @@ The menu also offers a timed run over the finished stretch with checkpoints and 
 
 With the overlay open, C also reaches a free camera (W A S D, Q/E, Shift, drag) and B shows sector boundaries. Controllers with the standard layout work too.
 
-URL options: `?quality=low|medium|high`, `?drive` skips the menu, `?world=engineering-test-01` opens the invented test world, `?backend=webgl` skips WebGPU, `?vehicle=double-cab-pickup` picks the vehicle, `?profile` turns on GPU timing and DevTools measures.
+URL options: `?quality=low|medium|high`, `?drive` skips the menu, `?world=engineering-test-01` opens the invented test world, `?backend=webgl` skips WebGPU, `?vehicle=double-cab-pickup` picks the vehicle, `?benchmark=low,high` measures settings one after the other, `?profile` turns on GPU timing and DevTools measures.
 
 ## Commands
 
@@ -64,7 +64,8 @@ Browser tests need a browser once: `npx playwright install chromium`. To use one
 
 ## Documentation
 
-- **[Finished stretch: handover](docs/PCM_RACING_PACKAGE_12_MASTER_HANDOVER.md)** and [visual review with before and after](docs/VISUAL_REVIEW_PACKAGE_12.md); [asset tools](tools/README.md); [vehicle sourcing plan](docs/VEHICLE_SOURCING_PLAN.md)
+- **[Evening and performance: handover](docs/PCM_RACING_PACKAGE_13_MASTER_HANDOVER.md)**, [visual review](docs/VISUAL_REVIEW_PACKAGE_13.md), [benchmark](docs/BENCHMARK.md), [form for an independent review](docs/INDEPENDENT_REVIEW_PACKAGE_13.md)
+- [Finished stretch: handover](docs/PCM_RACING_PACKAGE_12_MASTER_HANDOVER.md) and [visual review with before and after](docs/VISUAL_REVIEW_PACKAGE_12.md); [asset tools](tools/README.md); [vehicle sourcing plan](docs/VEHICLE_SOURCING_PLAN.md)
 - [First playable build: handover](docs/PCM_RACING_PACKAGE_11_MASTER_HANDOVER.md), [how the Bangkok world is built](docs/BANGKOK_PROTOTYPE_01_WORLD_BUILD.md), [all assumptions](docs/BANGKOK_PROTOTYPE_01_ASSUMPTIONS.md), [assets and licences](docs/ASSETS.md)
 - [Vision](docs/VISION.md) and [roadmap](docs/ROADMAP.md)
 - [Visual realism standard](docs/REALISM_STANDARD.md): mandatory quality rules for all visual work
