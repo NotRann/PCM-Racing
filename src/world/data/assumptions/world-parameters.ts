@@ -36,6 +36,8 @@ const PARAMETERS = {
   facadeDetail: 'ASM-033',
   streetDetail: 'ASM-034',
   plantDetail: 'ASM-036',
+  infill: 'ASM-037',
+  backdrop: 'ASM-038',
 } as const;
 
 export type WorldParameterName = keyof typeof PARAMETERS;

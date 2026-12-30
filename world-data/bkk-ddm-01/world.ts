@@ -17,7 +17,7 @@ import {
   type WorldParameters,
 } from '../../src/world/data/assumptions/world-parameters';
 import type { SectorId } from '../../src/world/sectorGrid';
-import { SECTOR_SIZE } from '../../src/world/sectorGrid';
+import { SECTOR_SIZE, parseSectorId, sectorOrigin } from '../../src/world/sectorGrid';
 import {
   WORLD_FORMAT_VERSION,
   type SectorTile,
@@ -26,6 +26,8 @@ import {
   type WorldManifest,
 } from '../../src/world/worldFormat';
 import { LEFT_OUT, MAIN_ROADS, PLAZA, corridorSpec, longId, shortId, COURSES } from './roads';
+import { backdrop } from './infill';
+import type { LifeData } from './life';
 import { addScenery } from './scenery';
 import { loadSources, readJson, type SourceData } from './sources';
 
@@ -37,6 +39,9 @@ export interface BangkokWorld {
   tiles: Map<SectorId, SectorTile>;
   traffic: TrafficNetwork;
   evidence: WorldEvidence;
+  life: LifeData;
+  /** BACKDROP_STRIDE numbers for each block. */
+  backdrop: number[];
   /** For tests and reports. */
   corridors: Map<string, Corridor>;
   crossings: Conflict[];
@@ -45,6 +50,25 @@ export interface BangkokWorld {
 }
 
 const structural = (id: string, role: string) => role === 'expressway' || role === 'ramp' || shortId(id) in MAIN_ROADS; // prettier-ignore
+
+/** Street vehicles stay off every lane the player and the traffic use, except far below or above. */
+function meetsLanes(path: number[], { lanes }: TrafficNetwork): boolean {
+  for (let i = 0; i < path.length; i += 3) {
+    const [ax, y, az] = path.slice(i, i + 3);
+    const j = (i + 3) % path.length;
+    const steps = Math.ceil(Math.hypot(path[j] - ax, path[j + 2] - az) / 2) || 1;
+    for (let k = 0; k < steps; k++) {
+      const x = ax + ((path[j] - ax) * k) / steps;
+      const z = az + ((path[j + 2] - az) * k) / steps;
+      for (const { points: p } of lanes) {
+        for (let q = 0; q < p.length; q += 3) {
+          if (Math.abs(p[q] - x) < 3 && Math.abs(p[q + 2] - z) < 3 && Math.abs(p[q + 1] - y) < 3) return true;
+        }
+      }
+    }
+  }
+  return false;
+} // prettier-ignore
 
 export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): BangkokWorld {
   const p = worldParameters(overrides);
@@ -77,11 +101,12 @@ export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): Ban
   });
   addClosures(corridors, tiles, p);
   addPlaza(corridors.get(PLAZA.road)!, tiles, p);
-  const signs = addScenery({ corridors, uses, tiles, data, p });
+  const { signs, life } = addScenery({ corridors, uses, tiles, data, p });
   padTiles(tiles);
 
   const sorted = [...tiles.tiles.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
   const traffic = trafficNetwork(corridors, p);
+  life.rides = life.rides.filter((r) => !meetsLanes(r.path, traffic));
   const manifest: WorldManifest = {
     formatVersion: WORLD_FORMAT_VERSION,
     worldId: WORLD_ID,
@@ -96,17 +121,43 @@ export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): Ban
     courses: COURSES,
     evidence: 'evidence.json',
     traffic: 'traffic.json',
+    life: 'life.json',
+    backdrop: 'backdrop.json',
     signs,
   };
   return {
     manifest,
     tiles: new Map(sorted.map((t) => [t.id, t])),
     traffic,
+    life,
+    backdrop: p.backdrop > 0 ? backdrop(recordedTowers(tiles)) : [],
     evidence: evidence(data, uses, found, changes, p),
     corridors,
     crossings: found,
     heightChanges: changes,
   };
+}
+
+/** Tall buildings whose height is recorded, so that they stay in view from far away. */
+function recordedTowers(tiles: TileSet) {
+  return [...tiles.tiles.values()].flatMap((t) => {
+    const origin = sectorOrigin(parseSectorId(t.id));
+    return (t.scenery?.buildings ?? [])
+      .filter((b) => b.known && b.height > 40)
+      .map((b) => {
+        const xs = b.ring.filter((_, i) => i % 2 === 0);
+        const zs = b.ring.filter((_, i) => i % 2 === 1);
+        const mid = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2;
+        const size = (v: number[]) => Math.max(...v) - Math.min(...v);
+        return {
+          e: mid(xs) + origin.x,
+          n: -(mid(zs) + origin.z),
+          width: Math.min(60, Math.sqrt(size(xs) * size(zs)) * 0.85),
+          height: b.height,
+          seed: b.seed,
+        };
+      });
+  });
 }
 
 /**

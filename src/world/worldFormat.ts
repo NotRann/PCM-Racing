@@ -31,6 +31,10 @@ export interface WorldManifest {
   /** Files beside the manifest, where the world has them. */
   evidence?: string;
   traffic?: string;
+  /** People and vehicles that belong to the scenery. */
+  life?: string;
+  /** Blocks on the horizon. */
+  backdrop?: string;
   /** Lines of text on the sign boards; a gantry names its board by number. */
   signs?: string[][];
   /** Drives against the clock that the region offers. */
@@ -107,6 +111,10 @@ export interface Building {
   known: boolean;
   /** Close to a finished section, so its walls get openings and fittings of their own. */
   detail?: boolean;
+  /** Close enough to a road one can drive on for ledges and equipment to be seen. */
+  near?: boolean;
+  /** Stands on no map: put there to fill an empty plot. */
+  invented?: boolean;
 }
 export type BuildingStyle = 'shophouse' | 'apartment' | 'office' | 'glass' | 'industrial' | 'house';
 
@@ -122,6 +130,7 @@ export type PropKind =
   | 'palm'
   | 'bush'
   | 'grass'
+  | 'debris'
   | 'lamp'
   | 'pole'
   | 'gantry'

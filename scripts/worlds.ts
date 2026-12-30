@@ -39,11 +39,16 @@ const fromNetwork = (network: RoadNetwork): WorldSource => ({
 const bangkok: WorldSource = {
   id: WORLD_ID,
   build() {
-    const { manifest, tiles, traffic, evidence } = buildBangkokWorld();
+    const { manifest, tiles, traffic, evidence, life, backdrop } = buildBangkokWorld();
     return {
       manifest,
       tiles,
-      files: { 'traffic.json': traffic, 'evidence.json': evidence },
+      files: {
+        'traffic.json': traffic,
+        'evidence.json': evidence,
+        'life.json': life,
+        'backdrop.json': backdrop,
+      },
       summary: `${evidence.roads.length} roads, ${traffic.lanes.length} traffic lanes`,
     };
   },
