@@ -1,18 +1,20 @@
 # Roadmap
 
-**Now: a living city** (work package 14). The whole city has roofs, recessed windows and a horizon; people walk and work on the streets, cars have drivers, trees move in the wind, and the sound was made anew ([handover](PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md)).
+**Now: a connected road network** (work package 15). The world grew from twelve roads to the mapped network of an area of about 11 by 11 km, with junctions, traffic lights, traffic on all kinds of road and a map with route finding ([handover](PCM_RACING_PACKAGE_15_MASTER_HANDOVER.md)).
 
-Before that: Package 12 gave one stretch of the expressway new surfaces, building fronts, roadside, vehicles, cockpit and light. Package 13 added evening light, wet-road and glass reflections, grown trees and a [benchmark](BENCHMARK.md). The owner reports having run the benchmark; its results are not imported yet. A review by a second person is still open. Before that, package 11 took first versions of v0.2 to v0.6 together, on documented assumptions. The owner chose this order on 29 December 2026. A milestone below is finished only when its own exit test passes; none does yet.
+Before that: a living city (work package 14). The whole city has roofs, recessed windows and a horizon; people walk and work on the streets, cars have drivers, trees move in the wind, and the sound was made anew ([handover](PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md)).
+
+Package 12 gave one stretch of the expressway new surfaces, building fronts, roadside, vehicles, cockpit and light. Package 13 added evening light, wet-road and glass reflections, grown trees and a [benchmark](BENCHMARK.md). The owner reports having run the benchmark; its results are not imported yet. A review by a second person is still open. Before that, package 11 took first versions of v0.2 to v0.6 together, on documented assumptions. The owner chose this order on 29 December 2026. A milestone below is finished only when its own exit test passes; none does yet.
 
 | Milestone               | What exists                                                                                                | What is still owed                                                                   |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | v0.2 World technology   | Real extract compiled, evidence and assumptions per road, meshing on a second thread                       | Terrain, binary tiles, a long drive measured on a real GPU                           |
-| v0.3 Road technology    | Tapers, merges, gores, decks on editable height profiles; footways beside the finished stretch             | Crossfall, superelevation, junction surfaces, tunnels                                |
+| v0.3 Road technology    | Tapers, merges, gores, decks, paved junctions, medians and street markings, by rule from the map           | Crossfall, superelevation, tunnels, signs outside the core                           |
 | v0.4 Driving technology | Wheel-level physics, collisions, controller, right-hand-drive cockpit with mirrors, instruments and wipers | Steering-wheel devices, comparison with recorded manoeuvres                          |
-| v0.5 Bangkok prototype  | Twelve roads drivable on OpenStreetMap lines and estimated heights; one stretch finished visually          | Everything that the [gate](BANGKOK_PROTOTYPE_01.md) asks for: it is **not** verified |
-| v0.6 Living roads       | Traffic on the main roads with drivers, people and motorcycles on streets, city sound, rain, a timed run   | Tuk-tuks, signals, people who react, crossings                                       |
+| v0.5 Bangkok prototype  | Twelve researched roads and a mapped network around them; one stretch finished visually                    | Everything that the [gate](BANGKOK_PROTOTYPE_01.md) asks for: it is **not** verified |
+| v0.6 Living roads       | Traffic with lights and priorities on all kinds of road, people, city sound, rain, a timed run             | Tuk-tuks, people who react and cross, real signal times                              |
 
-Next: work package 15, proposed in the [handover](PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md#19-recommended-package-15).
+Next: see the [handover](PCM_RACING_PACKAGE_15_MASTER_HANDOVER.md#19-recommended-next-steps).
 
 ## v0.1 Foundation (done)
 

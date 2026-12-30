@@ -21,7 +21,7 @@ Sectors are technical units. Players never see or choose them.
 
 A failed sector is tried again after the player has left and come back.
 
-**Consumers.** The streamer knows nothing about physics or graphics. Both implement `SectorConsumer`. Physics activates first, so a visible road is always drivable. If a consumer fails, the sector is rolled back from the others.
+**Consumers.** The streamer knows nothing about physics or graphics. Both implement `SectorConsumer`, and so do traffic, people and road names: a tile brings its own lanes, footways and notes. Physics activates first, so a visible road is always drivable. If a consumer fails, the sector is rolled back from the others.
 
 **Missing ground.** A vehicle over an unloaded sector is frozen, not dropped.
 
@@ -31,7 +31,16 @@ The compiler samples each road once in world space and cuts it exactly where it 
 
 ## Tile format, version 2
 
-`manifest.json` lists the world's title, **geographic status**, notice, attribution, sectors and start points. `sectors/<x>_<z>.json` holds ground elevation, road pieces, junction patches and piers, relative to the sector corner. Version 2 adds optional parts: paved edges and painted lines per frame, deck depth, use of the road, and scenery (buildings, areas, walls, furniture, cables). A manifest may name `traffic.json`, `evidence.json` and the texts on sign boards. The loader rejects unknown versions. The types are in `src/world/worldFormat.ts`.
+`manifest.json` lists the world's title, **geographic status**, notice, attribution, sectors and start points. `sectors/<x>_<z>.json` holds ground elevation, road pieces, junction patches and piers, relative to the sector corner. Version 2 adds optional parts: paved edges and painted lines per frame, deck depth, use of the road, and scenery (buildings, areas, walls, furniture, cables). A manifest may name `traffic.json`, `evidence.json`, `network.json` and the texts on sign boards. Since package 15 a tile may also hold `lanes` (traffic lanes that begin there), `marks` (stop lines, crossings, arrows), `about` (name, kind, mapped ways and lanes of each road) and `life` (people). The loader rejects unknown versions. The types are in `src/world/worldFormat.ts`.
+
+## The wider world (package 15)
+
+- About 1,160 sectors, 150 MB of JSON, a few hundred kilobytes for a dense one. A web server that compresses sends about a tenth of that. About 40 sectors are active at a time, as before.
+- Lanes are joined when their sectors arrive and cut when they leave. A vehicle on a lane whose sector goes away is removed; that is at least 1.5 km from the player.
+- Large areas of water are cut up by sector. A road that is longer than 420 m has several lanes, one after the other.
+- Taking a sector away now also tells the renderer that each of its meshes is gone. Before, three.js kept the last meshes it had drawn, and with them the whole sector: memory grew by 60 to 80 MB for every trip to another district.
+- Physics looks only at the sector below a wheel and those within 95 m, not at every loaded one.
+- `network.json` (1.3 MB) holds the network for the map. It is fetched after driving has begun.
 
 ## Tested
 

@@ -2,9 +2,9 @@
 
 A browser-based driving simulator that aims, over many milestones, to make driving through a connected, geographically accurate Bangkok feel real.
 
-**Current state: first playable build with one finished stretch in a living city.** You can drive an original double-cab pickup, or a fictional concept car, on twelve expressway roads between Din Daeng and Makkasan, with traffic, day and night, and rain. Below, people walk and work and motorcycles pass, on streets that are scenery only. Engine, tyres, weather, city and traffic have computed sound. About 800 m of the Chaloem Mahanakhon Expressway have much more detail than the rest. Road lines come from OpenStreetMap, lanes were read from videos, and heights are estimates. Widths, columns, building fronts, street furniture, people and the buildings on empty plots are assumptions. **It is not a verified copy of Bangkok and it does not look photographic yet.** The game says so under "What is real here?".
+**Current state: a connected road network in central Bangkok.** You can drive from the Makkasan interchange over the expressways and down into the streets of an area of about 11 by 11 km: Ratchathewi, Phaya Thai, Huai Khwang, Pathum Wan, Sathon, Khlong Toei, Sukhumvit and what lies between, with traffic, traffic lights, a map with route finding, day and night, and rain. Lines and connections come from OpenStreetMap. Lanes come from the map, from videos or from a usual number. Heights, widths, building fronts, street furniture and signal times are assumptions; many roads and turns are mapped but were never checked. [What is built, in numbers](docs/BANGKOK_ROAD_EXPANSION_REPORT.md). **It is a part of the city, not all of it. It is not a verified copy, and it does not look photographic yet.** The game says so under "What is real here?".
 
-![Package 13 on the left, package 14 on the right](docs/images/package-14/skyline-compare.webp)
+![Sukhumvit Road below the railway, in the game](docs/images/package-15/sukhumvit.webp)
 
 ## Play it in the browser
 
@@ -28,12 +28,13 @@ Open the address it prints (normally http://localhost:5173).
 | W A S D / arrows | Drive. Hold S at a standstill to reverse                |
 | Space            | Handbrake                                               |
 | C                | Third person, cockpit, bonnet                           |
+| N                | Map: choose a road or a place and get the way there     |
 | M                | Sound on or off                                         |
 | Drag, wheel      | Look around, third-person distance                      |
 | Q E, L           | Indicators, headlights (automatic, on, off)             |
 | Z X              | Gear down and up, with the manual gearbox               |
 | R                | Back onto the nearest lane                              |
-| T                | Change direction at a closed end (a jump, not a road)   |
+| T                | Turn round (a jump, not a turn that the road allows)    |
 | Enter, F         | Timed run: start again, drive freely                    |
 | Esc or P         | Pause                                                   |
 | H                | Developer overlay: road id, evidence, assumptions, load |
@@ -59,13 +60,16 @@ URL options: `?quality=low|medium|high`, `?drive` skips the menu, `?world=engine
 | `npm run verification:report` / `verification:validate` | Rebuild / check positions and lane counts                             |
 | `npm run vertical:derive`                               | Rewrite the game's height profiles from the estimate (discards edits) |
 | `npm run context:extract`                               | Take scenery from two OpenStreetMap extracts                          |
+| `npm run network:extract` / `network:report`            | Take the wider network from an extract / write its report             |
+| `npm run network:validate`                              | Check the finished roads and lanes, and drive through them            |
 | `npm run benchmark`                                     | CPU cost of meshing and physics                                       |
 
 Browser tests need a browser once: `npx playwright install chromium`. To use one you already have, set `PCM_CHROME` to its path.
 
 ## Documentation
 
-- **[Living city, depth and sound: handover](docs/PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md)**, [visual review](docs/VISUAL_REVIEW_PACKAGE_14.md), [audio review with listening checklist](docs/AUDIO_REVIEW_PACKAGE_14.md)
+- **[Road network: handover](docs/PCM_RACING_PACKAGE_15_MASTER_HANDOVER.md)**, [report with lengths and connectivity](docs/BANGKOK_ROAD_EXPANSION_REPORT.md), [proposal](docs/BANGKOK_ROAD_EXPANSION_PROPOSAL.md), [visual review](docs/VISUAL_REVIEW_PACKAGE_15.md)
+- [Living city, depth and sound: handover](docs/PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md), [visual review](docs/VISUAL_REVIEW_PACKAGE_14.md), [audio review with listening checklist](docs/AUDIO_REVIEW_PACKAGE_14.md)
 - [Evening and performance: handover](docs/PCM_RACING_PACKAGE_13_MASTER_HANDOVER.md), [visual review](docs/VISUAL_REVIEW_PACKAGE_13.md), [benchmark](docs/BENCHMARK.md), [form for an independent review](docs/INDEPENDENT_REVIEW_PACKAGE_13.md)
 - [Finished stretch: handover](docs/PCM_RACING_PACKAGE_12_MASTER_HANDOVER.md) and [visual review with before and after](docs/VISUAL_REVIEW_PACKAGE_12.md); [asset tools](tools/README.md); [vehicle sourcing plan](docs/VEHICLE_SOURCING_PLAN.md)
 - [First playable build: handover](docs/PCM_RACING_PACKAGE_11_MASTER_HANDOVER.md), [how the Bangkok world is built](docs/BANGKOK_PROTOTYPE_01_WORLD_BUILD.md), [all assumptions](docs/BANGKOK_PROTOTYPE_01_ASSUMPTIONS.md), [assets and licences](docs/ASSETS.md)

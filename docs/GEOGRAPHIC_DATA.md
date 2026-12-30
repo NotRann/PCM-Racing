@@ -31,6 +31,23 @@ Source data and game geometry never share a format. Steps 3 to 5 run on the synt
 
 **Licence.** OpenStreetMap data is under the ODbL: attribution is required, and derived databases carry share-alike duties. The manifest has an attribution field and the UI displays it. Review the obligations before publishing derived tiles. Satellite and map imagery providers usually restrict tracing, so check terms before using any as a reference.
 
+## Mapped network (package 15)
+
+The streets and expressways around the core do not use the hand-made format below. They go from the map to tiles by rule:
+
+```
+osm-roads.json   mapped ways, nodes, signals, crossings, restrictions  (npm run network:extract)
+graph.ts         links between shared nodes; what can be reached and left again
+chains.ts        links that carry on into one another; kinds of meeting; paved junctions
+heights.ts       lowest smooth heights that keep the mapped order of levels
+shapes.ts        lanes, tapers, extra lanes at exits
+build.ts         lines, narrow places, checks; a road that fails one is closed
+lanes.ts         traffic lanes, turns, priorities, light plans
+surface.ts       markings, barriers, notes for the evidence panel
+```
+
+All of it is in `world-data/bkk-ddm-01/expansion/`. `npm run network:report` writes the [report](BANGKOK_ROAD_EXPANSION_REPORT.md) and one record for each link, with its mapped ways and nodes, in `references/expansion/`. `npm run network:validate` checks the finished tiles and drives through them with the real physics.
+
 ## Road network format
 
 Defined in `src/roads/model.ts`.
@@ -60,4 +77,4 @@ A synthetic layout: a dual carriageway with embankments, viaducts and turnaround
 
 ## Not supported yet
 
-Terrain, buildings, elevation import, lane tapers, crossfall, sidewalks and medians as geometry, signs, and tunnels as geometry. `tunnel` exists as a structure type, but nothing is drawn for it.
+Terrain, elevation import, crossfall, signs for the wider network, and tunnels as geometry. `tunnel` exists as a structure type, but nothing is drawn for it.
