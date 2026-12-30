@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { measurePicture, snapshot, waitForWorld, watchForErrors } from './helpers';
 
 test.setTimeout(1_500_000);
-test.use({ viewport: { width: 480, height: 270 } });
+test.use({ viewport: { width: 480, height: 270 }, actionTimeout: 60_000 });
 
 const spawn = async (page: Page, name: string) => {
   await page.evaluate((n) => {
@@ -47,10 +47,10 @@ test('finds a way on the map and leads along it', async ({ page }) => {
   await expect(map).toBeVisible({ timeout: 60_000 });
   await expect(map).toContainText('You are on Rama IX Road');
   expect((await snapshot(page)).phase).toBe('paused');
-  await page.getByRole('searchbox', { name: /road by its name/ }).fill('Sukhumvit Road');
+  await page.getByRole('combobox', { name: /road by its name/ }).fill('Sukhumvit Road');
   await page.getByRole('button', { name: 'Go there' }).click();
   await expect(map).toContainText(/Route: [\d.]+ km, about \d+ minutes/);
-  await page.getByRole('searchbox', { name: /road by its name/ }).fill('Nowhere Street');
+  await page.getByRole('combobox', { name: /road by its name/ }).fill('Nowhere Street');
   await page.getByRole('button', { name: 'Go there' }).click();
   await expect(map).toContainText('No road called');
   await page.getByRole('button', { name: /Close/ }).click();

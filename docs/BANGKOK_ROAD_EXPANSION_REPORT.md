@@ -17,17 +17,17 @@ Kilometres of mapped line. Two carriageways of one road count twice; a two-way s
 "Connected" roads can all be reached from each other by driving with the traffic. Roads that "lead out
 or in" are open as far as the edge of the map data, but there is no way round at that end.
 
-| Kind | Links | Mapped | Connected | Lead out or in | Closed | Open length with mapped lane count |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Expressway carriageways | 160 | 109.3 | 65.5 | 43.7 | 0.0 | 60 % |
-| Expressway ramps | 223 | 54.5 | 33.6 | 12.1 | 8.9 | 11 % |
-| Trunk roads | 15 | 5.5 | 3.9 | 1.6 | 0.0 | 30 % |
-| Main roads | 1,804 | 220.9 | 192.7 | 22.4 | 5.8 | 69 % |
-| Secondary roads | 1,456 | 137.0 | 124.6 | 5.8 | 6.7 | 60 % |
-| Collector roads | 1,479 | 146.5 | 142.0 | 1.5 | 3.0 | 42 % |
-| Links between streets | 561 | 28.4 | 24.1 | 1.6 | 2.7 | 36 % |
-| Side streets | 14,546 | 1224.9 | 1169.3 | 0.0 | 55.6 | 7 % |
-| **All** | 20,244 | 1927.0 | 1755.6 | 88.8 | 82.6 |  |
+| Kind                    |  Links | Mapped | Connected | Lead out or in | Closed | Open length with mapped lane count |
+| ----------------------- | -----: | -----: | --------: | -------------: | -----: | ---------------------------------: |
+| Expressway carriageways |    160 |  109.3 |      65.5 |           43.7 |    0.0 |                               60 % |
+| Expressway ramps        |    223 |   54.5 |      33.6 |           12.1 |    8.9 |                               11 % |
+| Trunk roads             |     15 |    5.5 |       3.9 |            1.6 |    0.0 |                               30 % |
+| Main roads              |  1,804 |  220.9 |     192.7 |           22.4 |    5.8 |                               69 % |
+| Secondary roads         |  1,456 |  137.0 |     124.6 |            5.8 |    6.7 |                               60 % |
+| Collector roads         |  1,479 |  146.5 |     142.0 |            1.5 |    3.0 |                               42 % |
+| Links between streets   |    561 |   28.4 |      24.1 |            1.6 |    2.7 |                               36 % |
+| Side streets            | 14,546 | 1224.9 |    1169.3 |            0.0 |   55.6 |                                7 % |
+| **All**                 | 20,244 | 1927.0 |    1755.6 |           88.8 |   82.6 |                                    |
 
 The twelve researched roads of the core add 13.8 km. All 8 of 8 ends of its main
 roads are joined to the new network.
@@ -40,42 +40,42 @@ Not in this table: 14,557 service ways (yards, drives, car parks), which are sce
 
 ## Junctions and ramps
 
-| What | Number |
-| --- | ---: |
-| Paved junctions | 571 |
-| of them with traffic lights, as mapped | 96 |
-| Side streets that meet a road which carries on | 9,167 |
-| Places where a one-way road leaves or joins | 463 |
-| Expressway ramps, open | 91 |
-| Lanes across junctions | 56,752 |
-| Turns left out: against a mapped rule, or on the spot | 484 |
+| What                                                  | Number |
+| ----------------------------------------------------- | -----: |
+| Paved junctions                                       |    571 |
+| of them with traffic lights, as mapped                |     96 |
+| Side streets that meet a road which carries on        |  9,167 |
+| Places where a one-way road leaves or joins           |    463 |
+| Expressway ramps, open                                |     91 |
+| Lanes across junctions                                | 56,752 |
+| Turns left out: against a mapped rule, or on the spot |    484 |
 
 ## Connectivity
 
-| Check | Result |
-| --- | ---: |
-| Separate parts of the mapped graph | 422 |
-| Open links that cannot be reached and left again, except at the edge | 0 |
-| Joints of lanes that lead to no lane | 0 |
-| Lane length, km | 3,588 |
-| of it on one round that includes the core, with turns and lane changes that traffic may make | 2,425 |
-| Dead ends of side streets, as mapped | 5,138 |
-| Ends at the edge of the map data, with a barrier | 349 |
-| Other ends of larger roads, with a barrier | 2 |
+| Check                                                                                        | Result |
+| -------------------------------------------------------------------------------------------- | -----: |
+| Separate parts of the mapped graph                                                           |    422 |
+| Open links that cannot be reached and left again, except at the edge                         |      0 |
+| Joints of lanes that lead to no lane                                                         |      0 |
+| Lane length, km                                                                              |  3,588 |
+| of it on one round that includes the core, with turns and lane changes that traffic may make |  2,425 |
+| Dead ends of side streets, as mapped                                                         |  5,138 |
+| Ends at the edge of the map data, with a barrier                                             |    349 |
+| Other ends of larger roads, with a barrier                                                   |      2 |
 
 Lanes that lead only into a dead end get no traffic: a vehicle could not turn there. The player can
 drive in and turn round. That is why more road is connected than traffic uses.
 
 ### Why 635 links are closed
 
-| Reason | Links | km |
-| --- | ---: | ---: |
-| not joined to the network by an open road | 340 | 29.3 |
-| cut off by the edge of the map data | 177 | 31.0 |
-| one way only: no way back, or no way in | 84 | 14.8 |
-| no driveable height fits | 25 | 5.6 |
-| too little room between levels | 6 | 1.0 |
-| line runs back over itself | 3 | 0.8 |
+| Reason                                    | Links |   km |
+| ----------------------------------------- | ----: | ---: |
+| not joined to the network by an open road |   340 | 29.3 |
+| cut off by the edge of the map data       |   177 | 31.0 |
+| one way only: no way back, or no way in   |    84 | 14.8 |
+| no driveable height fits                  |    25 |  5.6 |
+| too little room between levels            |     6 |  1.0 |
+| line runs back over itself                |     3 |  0.8 |
 
 Closed streets on the ground are drawn and have a barrier at every open end. Closed roads on bridges
 are not built.

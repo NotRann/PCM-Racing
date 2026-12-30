@@ -16,7 +16,7 @@
     "world:build": "node --max-old-space-size=6144 --import tsx scripts/build-world.ts",
     "world:validate": "tsx scripts/validate-world.ts",
     "network:validate": "node --max-old-space-size=6144 --import tsx scripts/validate-network.ts",
-    "network:report": "node --max-old-space-size=6144 --import tsx scripts/network-report.ts",
+    "network:report": "node --max-old-space-size=6144 --import tsx scripts/network-report.ts && prettier --write docs/BANGKOK_ROAD_EXPANSION_REPORT.md",
     "vertical:derive": "tsx scripts/derive-vertical.ts",
     "network:extract": "tsx scripts/extract-network.ts",
     "context:extract": "tsx scripts/extract-context.ts",

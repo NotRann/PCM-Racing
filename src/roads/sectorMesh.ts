@@ -168,11 +168,14 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
   const pavement = new MeshBuilder();
   const concrete = new MeshBuilder();
   const markings = new MeshBuilder();
-  const slab = new MeshBuilder();
+  // Far away, footways are drawn together with the other concrete: one mesh less for each sector.
+  const slab = detail === 'full' ? new MeshBuilder() : concrete;
   const metal = new MeshBuilder();
   const paint = new MeshBuilder();
   const shade = new MeshBuilder();
-  const corridor = { pavement, concrete, markings, metal, paint, shade };
+  // Dirt along kerbs is less than half a metre wide: from 200 m on it covers no pixel.
+  const near = detail === 'full' && { shade };
+  const corridor = { pavement, concrete, markings, metal, paint, ...near };
 
   for (const piece of tile.roads) {
     if (piece.edges) {
@@ -213,7 +216,7 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
   }
   return {
     pavement: pavement.build(),
-    slab: slab.build(),
+    slab: slab === concrete ? null : slab.build(),
     concrete: concrete.build(),
     markings: markings.build(),
     metal: metal.build(),
