@@ -7,7 +7,8 @@ pip install numpy scipy scikit-image shapely pillow pyfqmr
 python tools/vehicles/export.py            # all vehicles, about 3 minutes
 python tools/vehicles/export.py hero van   # only some
 python tools/textures/make.py
-python tools/plants/make.py               # trees, palm, shrub, leaves, grass
+python tools/plants/make.py               # trees, palm, shrub, leaves, small plants
+python tools/people/make.py               # walkers, cook, drivers, riders and their movements
 npm run assets:validate -- --update        # record the new checksums
 ```
 
@@ -22,4 +23,8 @@ npm run assets:validate -- --update        # record the new checksums
 
 ## How a tree is made
 
-`plants/make.py` lets a trunk divide into boughs and twigs by rule, sets a spray of leaves at each end and bends the leaf normals outwards, so that a crown is lit as one body. `leaves.webp` and `grass.webp` are drawn by the same program. Each tree has a near and a far version. The shapes are types (broad, round, slim, young), not species.
+`plants/make.py` lets a trunk divide into boughs and twigs by rule, sets a spray of leaves at each end and bends the leaf normals outwards, so that a crown is lit as one body. `leaves.webp` and `grass.webp` are drawn by the same program. Each tree has a near and a far version. The shapes are types (broad, round, slim, wide, dense, young), not species.
+
+## How a person is made
+
+`people/make.py` builds a body from rounded solids around a skeleton of 15 bones, dresses it, meshes it and paints each part with its kind of surface. Movements (walking, standing, phoning, waiting, cooking, sitting) are formulas for the joints; feet are held on the ground while they carry weight. The table of all frames is `moves.bin`. Drivers fit the seat and wheel in `vehicles/parts.py`, riders the motorcycle. Nobody real is depicted.

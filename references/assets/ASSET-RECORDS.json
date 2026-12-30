@@ -47,7 +47,7 @@
       "files": [
         {
           "path": "public/assets/vehicles/sedan.glb",
-          "sha256": "f5867dacf2627f0aee3d180e6d54d04a7d64b48cdcde7fda74af3f3c50720eb0"
+          "sha256": "de61ffe3a2d958d5d996128a3363e93d3de56c88cc6769020f197382968ebe33"
         }
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
@@ -67,7 +67,7 @@
       "files": [
         {
           "path": "public/assets/vehicles/hatchback.glb",
-          "sha256": "ccc322b44c2ff9852d2634aac15e50f6f6d257e483d65f4ebe43cdab4c935f63"
+          "sha256": "9c854254c727d67c5e53c0991d99400844a50b168006e9961f77dd4ee88badfc"
         }
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
@@ -87,7 +87,7 @@
       "files": [
         {
           "path": "public/assets/vehicles/suv.glb",
-          "sha256": "42171508f222ab0b497dbf7d8aefdfcf559ec2f79c4468a87abd5477962bc8f1"
+          "sha256": "84ceafa94d1b0df3a65e53a925d992d18aefdf2526487abf8ec52c0e306391a8"
         }
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
@@ -107,7 +107,7 @@
       "files": [
         {
           "path": "public/assets/vehicles/pickup.glb",
-          "sha256": "498294a08439cd4e83b2eea6596249d405c14eaaa3a2390fb1331f3dc3132295"
+          "sha256": "8b82f854e3a6b686df1737c138732a10f7d2b12a3391723379981c182d80ea84"
         }
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
@@ -127,7 +127,7 @@
       "files": [
         {
           "path": "public/assets/vehicles/van.glb",
-          "sha256": "0b816b17c33fbf0bf9fa4d02869bfc1da9606d87bfc81431304d9f271879254b"
+          "sha256": "b70e7faf33cfd311e4c07fe8024f59e6cd45123742a093eef22c8975a2a03619"
         }
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
@@ -243,23 +243,31 @@
     },
     {
       "id": "AST-0012",
-      "name": "Broad, round, slim and young trees, palm, shrub, leaves and grass",
+      "name": "Broad, round, slim, wide, dense and young trees, palm, shrub, leaves and four small plants",
       "files": [
         {
           "path": "public/assets/plants/tree-broad.glb",
-          "sha256": "196227bcf1b73107d120a7af8c09da52c9dec7a830943ba39ec6ee60983f0e2a"
+          "sha256": "8d64b6852442994280c832e1ca561fa733d6233a9bcac98e9534d46c341e7c2e"
         },
         {
           "path": "public/assets/plants/tree-round.glb",
-          "sha256": "add4a70693a0b2b6a72e9e3d745ee2234c9d851163ac1b334dbcd879983a66a3"
+          "sha256": "584ada04417912110539c1116fea10f27b53dde34215a594837180fce5994feb"
         },
         {
           "path": "public/assets/plants/tree-slim.glb",
-          "sha256": "505a54d9ec3cbc7cdd98593ac6f219bb7e812c0ac56caaa5f0b266e9c5d132be"
+          "sha256": "9898ed8efe676006e7fbe0128a5066dea2267deb6987505a2346d222eebed270"
+        },
+        {
+          "path": "public/assets/plants/tree-dense.glb",
+          "sha256": "1191eb08786f0e2b7107d5aa0678c1b7262ef26bbac2cb5cd83738f3e4836a37"
+        },
+        {
+          "path": "public/assets/plants/tree-wide.glb",
+          "sha256": "53327e413b4e6fb896bc26299c78f702c0d066ffa95dfc9f268eba41a59931d9"
         },
         {
           "path": "public/assets/plants/tree-young.glb",
-          "sha256": "f6060f403f74a8d9efab9df9f2ee6b9a4833e46f60c21d9fbac3a270e1c5b6ef"
+          "sha256": "4a1053048c62b0c6d0d26d894029e18e6d9edc5f84168fc7a568c5c9a159a350"
         },
         {
           "path": "public/assets/plants/palm.glb",
@@ -267,7 +275,7 @@
         },
         {
           "path": "public/assets/plants/shrub.glb",
-          "sha256": "7b8308aabc8d74e2921405a48ea7530d3d28a8e0fb415584aeb7dbe786922bea"
+          "sha256": "4abfd05a5a0028f3d44248e42502eddfdab3da8e29d71657af36755626b4e2c9"
         },
         {
           "path": "public/assets/plants/leaves.webp",
@@ -275,7 +283,7 @@
         },
         {
           "path": "public/assets/plants/grass.webp",
-          "sha256": "2bdd36133daf24502b83b088af23c562fa272aa36bb35a1878e4a33b841473d0"
+          "sha256": "7888368239c606ee594ecdfac3aae3a4d2766a35c1e6d9759e35f6d0c27bf29d"
         }
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
@@ -304,6 +312,66 @@
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
       "source": "tools/textures/make.py; computed from random numbers, no photograph used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0014",
+      "name": "People: walkers, cook, drivers and motorcycle riders with their movements",
+      "files": [
+        {
+          "path": "public/assets/people/clerk.glb",
+          "sha256": "436698842521a080d57fed420c686e9d2695a8ba387f075200b39e4c2d0782b2"
+        },
+        {
+          "path": "public/assets/people/cook.glb",
+          "sha256": "1e904ae5f1665c1d8e00a39f9336ae3b1d6e8cbe0d733b71a8d4774cacf335ba"
+        },
+        {
+          "path": "public/assets/people/driver.glb",
+          "sha256": "48db2bdd511372e961d192763b564401997342bdd0d03ef3fbec9dc4eca2591f"
+        },
+        {
+          "path": "public/assets/people/elder.glb",
+          "sha256": "34477af4b0648a066a570bd9e535b1a184b873831a3c3a36e68721f059ea79b2"
+        },
+        {
+          "path": "public/assets/people/man.glb",
+          "sha256": "755150335d24fb89b8bcc878c65631f9bcbe922c7018cd9aeb5726b27fb0aa87"
+        },
+        {
+          "path": "public/assets/people/moves.bin",
+          "sha256": "a4489b001af38fc8eed402f53f23436b4aab01f12e2d51fbcca9eed9525cff5f"
+        },
+        {
+          "path": "public/assets/people/passenger.glb",
+          "sha256": "c6ec875dc2478bec67298103fa3310bf1b2b076289a568cc468a4d3f2ecd2eed"
+        },
+        {
+          "path": "public/assets/people/rider-visor.glb",
+          "sha256": "291c015e4bc39dc62d48be6535636029381065fe0f56fb1516ed04306523eace"
+        },
+        {
+          "path": "public/assets/people/rider.glb",
+          "sha256": "a55c5cdc021fe7eb5e291837496fb0909a3e7020481dcadd9bc2788d8762c70f"
+        },
+        {
+          "path": "public/assets/people/student.glb",
+          "sha256": "362008f297efc80c38e342cbcb0655c23f5ba0f650a600d7897b3b4475cc7504"
+        },
+        {
+          "path": "public/assets/people/woman.glb",
+          "sha256": "d9c08ec3b57c0ba6a231c4dc0d5d933a9f453d07f1f4ef30101bdbc5495e7e4a"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/people/make.py; bodies, clothes and movements computed from formulas written for the project; no scan, photograph, motion capture, character library or real person used",
       "licence": "Original work of the project, all rights with the project owner; no third-party material",
       "commercialUse": "yes",
       "modificationAllowed": "yes",

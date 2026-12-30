@@ -6,6 +6,71 @@ from bodies import base, build, solid_of, wheel, smoothed, PICKUP
 FLIP = lambda m: Mesh(m.v, -m.n, m.f[:, ::-1], m.part, m.ao, m.uv)
 
 
+def seat_of(s):
+    """Hip point of the driver: under the roof by the height of a sitting adult, and behind the front window."""
+    zs = [q[0] for q in s.glass[0]]
+    return [.42 if s.name == 'van' else .37 if s.width > 1.75 else .35, s.height - .95, max(zs) - .27]
+
+
+def cabin(s, r):
+    """What one sees through the windows of a car in traffic: lining, seats, dashboard and wheel."""
+    shell = r['shell']
+    x0, h, z0 = seat_of(s)
+    zs, ys = [q[0] for q in s.cabin], [q[1] for q in s.cabin]
+    back = min(max(zs) - .12, z0 + 1.75)
+    low = h - .30
+    half_width = s.width / 2 - .13
+    room = lambda p: smax(smax(shell(p) + .05, np.abs(p[..., 0]) - half_width, .05), np.maximum(np.maximum(low - p[..., 1], p[..., 2] - back), min(zs) + .02 - p[..., 2]), .04)
+    m = FLIP(solid(room, (-1, low - .06, min(zs) - .1), (1, s.height, back + .1), .05, 'cabin', half=True, ao=False))
+    for poly in s.glass:
+        g = smoothed(poly, .022)
+        m = cut(m, lambda v: g(v[:, 2], v[:, 1]) - .012, 'glass', lambda p, n: np.abs(p[:, 0]) > .4)
+    for (bot, top, y0, y1), sgn in ((s.screen, 1), (s.backlight, -1)):
+        g = smoothed([(-bot - .03, y0 - .02), (bot + .03, y0 - .02), (top + .03, y1 - .02), (-top - .03, y1 - .02)], .05)
+        m = cut(m, lambda v: g(v[:, 0], v[:, 1]), 'glass', lambda p, n: (n[:, 2] * sgn > .02) & (p[:, 1] > y0 - .1) & (p[:, 2] * sgn < .3))
+    m = m.without('glass')
+    m = cut(m, lambda v: s.glass[0][0][1] - v[:, 1] + .02, 'roofliner')
+    m.ao = np.clip(.25 + .5 * (m.v[:, 1] - low) / .9, .2, .8)
+    P = [m]
+
+    def chair(x, z, wide):
+        def f(p):
+            q = p - np.array([x, h, z])
+            c = box(rot(q, 'x', -6), (0, -.135, -.16), (wide, .055, .25), .045)
+            b = rot(q, 'x', -20, (0, -.05, .10))
+            f = smin(c, box(b, (0, .24, .155), (wide, .30, .05), .045), .05)
+            for k in ((0,) if wide < .3 else (-.36, .36)):
+                f = np.minimum(f, box(b, (k, .635, .155), (.125, .075, .045), .035))
+            return f
+        return solid(f, (x - wide - .05, h - .25, z - .5), (x + wide + .05, h + .8, z + .55), .032, 'fabric', ao=False)
+    seats = [chair(x0, z0, .225), chair(-x0, z0, .225)]
+    if back - z0 > 1.05:
+        seats.append(chair(0, z0 + .86, half_width - .09))
+    if s.name == 'van':
+        seats.append(chair(0, z0 + 1.65, half_width - .09))
+    for q in seats:
+        q.ao = np.clip(.2 + .6 * (q.v[:, 1] - h + .2) / .8, .2, .8)
+    P += seats
+    # Dashboard below the windscreen, and the wheel where the driver's hands are.
+    y1 = s.screen[2] - .02
+    dash = lambda p: np.maximum(smax(box(p, (0, y1 - .16, z0 - .78), (half_width - .02, .15, .20), .06), -(p[..., 2] - z0 + .60) * -1 - .0, .02), shell(p) + .04)
+    d = solid(dash, (-1, y1 - .4, z0 - 1.1), (1, y1 + .1, z0 - .45), .035, 'cabin', ao=False)
+    d.ao[:] = .55
+    P.append(d)
+    c = np.array([x0, h + .285, z0 - .405])
+
+    def rim(p):
+        q = rot(p - c, 'x', 24)
+        ring = np.hypot(np.hypot(q[..., 0], q[..., 1]) - .178, q[..., 2]) - .0145
+        spokes = np.maximum(np.minimum(np.abs(q[..., 1]), np.maximum(np.abs(q[..., 0]), q[..., 1])) - .016, np.maximum(np.hypot(q[..., 0], q[..., 1]) - .175, np.abs(q[..., 2] + .012) - .008))
+        hub = box(q, (0, 0, -.012), (.055, .05, .022), .02)
+        return np.minimum(np.minimum(ring, spokes), hub)
+    w = solid(rim, c - .24, c + .24, .0125, 'trim', ao=False)
+    w.ao[:] = .7
+    P.append(w)
+    return join(*P)
+
+
 def interior(s, r):
     """Cabin of the pickup: lining, dashboard, seats, doors, console. The driver sits at x = +0.38."""
     shell = r['shell']

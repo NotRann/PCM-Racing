@@ -76,20 +76,38 @@ def spray(kind):
     return im.resize((S, S), Image.LANCZOS)
 
 
-def grass():
+def tuft(kind):
+    """One of four plants that come up on their own: tall, short, broad-leaved, gone to seed."""
     n = S * SS
     im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    for _ in range(150):
-        x = n / 2 + rng.normal(0, n * .15)
-        h = n * rng.uniform(.3, .93)
+    if kind == 'weed':
+        for _ in range(11):
+            x, a, h = n / 2 + rng.normal(0, n * .09), rng.normal(0, .42), n * rng.uniform(.35, .8)
+            t = np.linspace(0, 1, 9)
+            px, py = x + np.sin(a) * h * t, n - np.cos(a) * h * t
+            d.line(list(zip(px, py)), fill=(78, 84, 44, 255), width=3 * SS)
+            for k in range(1, 9):
+                for s in (-1, 1):
+                    l = n * rng.uniform(.07, .13) * (1.25 - k / 11)
+                    leaf(d, px[k], py[k], -np.pi / 2 + a + s * rng.uniform(.7, 1.3), l, l * .22, green((70, 104, 40), .2))
+        return im.resize((S, S), Image.LANCZOS)
+    count, tall, thin, dry = {'tall': (150, .93, 1, .2), 'short': (230, .5, .8, .12), 'seed': (95, .98, .8, .75)}[kind]
+    for i in range(count):
+        x = n / 2 + rng.normal(0, n * (.15 if kind != 'short' else .19))
+        h = n * tall * rng.uniform(.33, 1)
         bend = rng.normal(0, .34)
-        w = n * rng.uniform(.004, .009)
-        c = green((104, 112, 48) if rng.random() < .75 else (150, 134, 78), .22)
+        w = n * rng.uniform(.004, .009) * thin
+        c = green((150, 134, 78) if rng.random() < dry else (96, 112, 46), .22)
         t = np.linspace(0, 1, 9)
         px = x + bend * h * t ** 2
         py = n - h * t * (1 - .12 * abs(bend) * t)
         d.polygon([(a - w * (1 - u), b) for a, b, u in zip(px, py, t)] + [(a + w * (1 - u), b) for a, b, u in zip(px, py, t)][::-1], fill=c + (255,))
+        if kind == 'seed' and i % 4 == 0:
+            for k in np.linspace(.72, 1, 12):
+                j = min(int(k * 8), 7); q = k * 8 - j
+                ex, ey = px[j] + (px[j + 1] - px[j]) * q, py[j] + (py[j + 1] - py[j]) * q
+                d.ellipse([ex - n * .008, ey - n * .010, ex + n * .008, ey + n * .010], fill=green((168, 142, 92), .15) + (255,))
     return im.resize((S, S), Image.LANCZOS)
 
 
@@ -127,15 +145,21 @@ def bled(im):
 
 
 def picture():
-    # Fields: broad | round over clump | frond; grass has a file of its own.
+    # Fields: broad | round over clump | frond; small plants have a file of their own.
     sheet = Image.new('RGBA', (2 * S, 2 * S))
     for i, f in enumerate((spray('broad'), spray('round'), spray('clump'), frond())):
         sheet.paste(bled(f), ((i % 2) * S, (i // 2) * S))
     sheet.save(OUT / 'leaves.webp', quality=88, method=6, exact=True)
-    bled(grass()).save(OUT / 'grass.webp', quality=86, method=6, exact=True)
+    low = Image.new('RGBA', (2 * S, 2 * S))
+    for i, k in enumerate(('tall', 'short', 'weed', 'seed')):
+        low.paste(bled(tuft(k)), ((i % 2) * S, (i // 2) * S))
+    low.save(OUT / 'grass.webp', quality=86, method=6, exact=True)
 
 
 FIELD = {'broad': (0, .5), 'round': (.5, .5), 'clump': (0, 0), 'frond': (.5, 0)}
+
+
+FOLD = 1
 
 
 def card(at, up, side, w, h, field, centre, crown, ao):
@@ -148,14 +172,23 @@ def card(at, up, side, w, h, field, centre, crown, ao):
     n[:, 1] += .25
     n /= np.linalg.norm(n, axis=1, keepdims=True)
     uv = [(u + e, v + e), (u + .5 - e, v + e), (u + .5 - e, v + .5 - e), (u + e, v + .5 - e)]
-    return p, n, uv, ao
+    # A spray is never flat: it folds along its rib and hangs at the tip.
+    face = np.cross(side, up)
+    mid = (p[0] + p[1]) / 2, (p[2] + p[3]) / 2
+    m = np.array([mid[0] + face * w * .10, mid[1] - face * w * .05]) if FOLD else np.array(mid)
+    p = p + (face * w * -.07 if FOLD else 0)
+    p[2:] = p[2:] - np.array([0, h * .10, 0]) * FOLD
+    nm = np.array([(n[0] + n[1]) / 2, (n[2] + n[3]) / 2]); nm /= np.linalg.norm(nm, axis=1, keepdims=True)
+    um = [(u + .25, v + e), (u + .25, v + .5 - e)]
+    return np.vstack([p, m]), np.vstack([n, nm]), uv + um, ao
 
 
 def cards(list_):
     k = len(list_)
-    f = np.concatenate([[[4 * i, 4 * i + 1, 4 * i + 2], [4 * i, 4 * i + 2, 4 * i + 3]] for i in range(k)])
-    return Mesh(np.vstack([c[0] for c in list_]), np.vstack([c[1] for c in list_]), f, np.zeros(4 * k, int),
-                np.concatenate([np.broadcast_to(c[3], 4) for c in list_]), np.vstack([c[2] for c in list_]))
+    # Corners 0 to 3 anticlockwise from below, 4 and 5 on the rib.
+    f = np.concatenate([[[6 * i, 6 * i + 4, 6 * i + 5], [6 * i, 6 * i + 5, 6 * i + 3], [6 * i + 4, 6 * i + 1, 6 * i + 2], [6 * i + 4, 6 * i + 2, 6 * i + 5]] for i in range(k)])
+    return Mesh(np.vstack([c[0] for c in list_]), np.vstack([c[1] for c in list_]), f, np.zeros(6 * k, int),
+                np.concatenate([np.r_[np.broadcast_to(c[3], 4), np.full(2, np.mean(c[3]))] for c in list_]), np.vstack([c[2] for c in list_]))
 
 
 def tube(points, radii, sides):
@@ -289,9 +322,11 @@ def shrub(seed, w, h):
 
 
 SHAPES = {
-    'tree-broad': dict(seed=3, trunk=3.6, radius=.30, bend=.10, rise=.10, depth=3, split=(6, 4, 3), tilt=(1.02, .72), shrink=(1.15, .56), **{'from': ((.62, 1), (.35, 1))}, droop=.05, card=1.3, cards=3, field='broad', far=70, grow=2.0),
-    'tree-round': dict(seed=9, trunk=3.0, radius=.19, bend=.09, rise=.16, depth=3, split=(6, 4, 3), tilt=(.78, .75), shrink=(.78, .58), **{'from': ((.5, 1), (.3, 1))}, droop=-.05, card=1.0, cards=3, field='round', far=52, grow=2.0),
+    'tree-broad': dict(seed=3, trunk=3.6, radius=.30, bend=.10, rise=.10, depth=3, split=(6, 4, 3), tilt=(1.02, .72), shrink=(1.15, .56), **{'from': ((.62, 1), (.35, 1))}, droop=.05, card=1.12, cards=4, field='broad', far=70, grow=2.0),
+    'tree-round': dict(seed=9, trunk=3.0, radius=.19, bend=.09, rise=.16, depth=3, split=(6, 4, 3), tilt=(.78, .75), shrink=(.78, .58), **{'from': ((.5, 1), (.3, 1))}, droop=-.05, card=.86, cards=4, field='round', far=52, grow=2.0),
     'tree-slim': dict(seed=14, trunk=9.5, radius=.13, bend=.02, rise=-.10, depth=1, split=(46,), tilt=(1.25, .8), shrink=(.115, .5), **{'from': ((.12, 1), (.3, 1))}, droop=-.75, card=.85, cards=3, field='round', far=44, grow=1.7),
+    'tree-wide': dict(seed=33, trunk=2.7, radius=.36, bend=.11, rise=.02, depth=3, split=(7, 4, 3), tilt=(1.18, .62), shrink=(1.75, .52), **{'from': ((.72, 1), (.4, 1))}, droop=.02, card=1.2, cards=4, field='broad', far=84, grow=2.1),
+    'tree-dense': dict(seed=47, trunk=2.2, radius=.17, bend=.07, rise=.10, depth=3, split=(8, 4, 3), tilt=(.92, .8), shrink=(.86, .56), **{'from': ((.42, 1), (.25, 1))}, droop=-.15, card=.8, cards=4, field='clump', far=60, grow=1.9),
     'tree-young': dict(seed=21, trunk=2.4, radius=.07, bend=.10, rise=.14, depth=2, split=(6, 4), tilt=(.7, .75), shrink=(.72, .6), **{'from': ((.45, 1), (.3, 1))}, droop=0, card=.85, cards=4, field='round', far=22, grow=1.8),
 }
 

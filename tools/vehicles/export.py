@@ -11,14 +11,15 @@ OUT = Path(__file__).resolve().parents[2] / 'public/assets/vehicles'
 SCALE = 1 / 5000
 
 
-def simplify(m, share, floor=8):
+def simplify(m, share, floor=8, weld=False):
     """Fewer triangles, part by part, so that the edges between paint, glass and lamps stay put."""
     out = []
     for p in np.unique(m.part[m.f[:, 0]]):
         s = m.only(m.part[m.f[:, 0]] == p)
         key = np.round(s.v, 5)
         # Corners with two normals stay two points, or creases would be rounded off.
-        key = np.hstack([key, np.round(s.n * 1.5)])
+        if not weld:
+            key = np.hstack([key, np.round(s.n * 1.5)])
         u, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
         f = inv.reshape(-1)[s.f]
         f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
@@ -27,7 +28,7 @@ def simplify(m, share, floor=8):
         if len(f) > want and len(f) > 24:
             q = pyfqmr.Simplify()
             q.setMesh(v, f)
-            q.simplify_mesh(target_count=want, aggressiveness=5, preserve_border=True, verbose=False)
+            q.simplify_mesh(target_count=want, aggressiveness=3 if weld else 5, preserve_border=True, verbose=False)
             v2, f2, fn = q.getMesh()
             if len(f2):
                 # Normals come back from the fine mesh, from the nearest point facing the same way.
@@ -43,11 +44,11 @@ def simplify(m, share, floor=8):
     return join(*out)
 
 
-def to(m, count):
+def to(m, count, weld=False):
     """Simplifies until about `count` triangles are left."""
     share = min(1, count / len(m.f))
     for _ in range(5):
-        r = simplify(m, share)
+        r = simplify(m, share, weld=weld)
         if len(r.f) <= count * 1.15 or share < .004:
             break
         share *= count / len(r.f)
@@ -156,8 +157,12 @@ def traffic_car(s):
     body = join(r['body'].without('lens'), *[g.painted('chrome') for g in r['glasses']])
     body.uv[:] = 0
     w = car_wheel(s, 1)
-    glb(OUT / f'{s.name}.glb', [('body-0', to(body, 21000), None), ('body-1', to(bodies.build(s, .07, 1)['body'], 4600), None), ('body-2', far_car(s), None),
-                                ('wheel-0', to(w, 2600), None), ('wheel-1', plain_wheel(s.R, s.tyre, .665), None), ('wheel-2', disc(s.R, s.tyre, .665), None)], facts(s))
+    # Up close the glass is clear enough to show who drives.
+    inside = parts.cabin(s, r)
+    inside.uv = np.zeros((len(inside.v), 2))
+    nodes0 = [('body-0', join(to(body.without('glass'), 24000, True), to(inside, 3400)), None), ('glass-0', to(body.having('glass'), 1500), None)]
+    glb(OUT / f'{s.name}.glb', [*nodes0, ('body-1', to(bodies.build(s, .07, 1)['body'], 4600), None), ('body-2', far_car(s), None),
+                                ('wheel-0', to(w, 2600), None), ('wheel-1', plain_wheel(s.R, s.tyre, .665), None), ('wheel-2', disc(s.R, s.tyre, .665), None)], {**facts(s), 'seat': [round(float(q), 3) for q in parts.seat_of(s)]})
 
 
 def plain_wheel(R, width, rim):
