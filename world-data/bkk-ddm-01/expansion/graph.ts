@@ -83,6 +83,9 @@ const number = (v: string | undefined): number | null => {
   return m ? Number(m[0]) : null;
 };
 
+/** Values of `tunnel` for a street at its usual height with something above it. */
+export const OVERHEAD = new Set(['no', 'building_passage', 'covered', 'avalanche_protector']);
+
 function readWay(
   w: OsmWay,
   at: RoadSource['at'],
@@ -92,7 +95,7 @@ function readWay(
   if (!cls) return `kind ${t.highway} is not driven in the game`;
   if (t.area === 'yes') return 'an area, not a line';
   if (/^(no|private)$/.test(t.motor_vehicle ?? t.vehicle ?? t.access ?? '')) return 'closed to general traffic'; // prettier-ignore
-  if (t.tunnel && t.tunnel !== 'no' && t.tunnel !== 'building_passage') return 'tunnel or underpass: its depth is unknown'; // prettier-ignore
+  if (t.tunnel && !OVERHEAD.has(t.tunnel)) return 'tunnel or underpass: its depth is unknown'; // prettier-ignore
   const reverse = t.oneway === '-1';
   const oneway =
     reverse ||

@@ -8,13 +8,15 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "predev": "npm run world:build",
+    "predev": "npm run world:build -- --if-missing",
     "dev": "vite",
     "prebuild": "npm run world:build",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "world:build": "tsx scripts/build-world.ts",
+    "world:build": "node --max-old-space-size=6144 --import tsx scripts/build-world.ts",
     "world:validate": "tsx scripts/validate-world.ts",
+    "network:validate": "node --max-old-space-size=6144 --import tsx scripts/validate-network.ts",
+    "network:report": "node --max-old-space-size=6144 --import tsx scripts/network-report.ts",
     "vertical:derive": "tsx scripts/derive-vertical.ts",
     "network:extract": "tsx scripts/extract-network.ts",
     "context:extract": "tsx scripts/extract-context.ts",
@@ -52,7 +54,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run assets:validate && npm run traffic:validate && npm run audit:validate && npm run verification:validate && npm run reconciliation:validate && npm run evidence:validate"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run world:validate && npm run network:validate && npm run assets:validate && npm run traffic:validate && npm run audit:validate && npm run verification:validate && npm run reconciliation:validate && npm run evidence:validate"
   },
   "dependencies": {
     "three": "0.188.0"

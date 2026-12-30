@@ -11,7 +11,7 @@ import type { SourceData } from '../sources';
 import type { Wider } from '../scenery';
 import { buildNetwork, type Network } from './build';
 import { RoadField } from './field';
-import { RANK, type Link, type RoadClass } from './graph';
+import { OVERHEAD, RANK, type Link, type RoadClass } from './graph';
 import { buildLanes, lightPlans, type LaneNet } from './lanes';
 import { loadCity } from './source';
 import { addSurfaces, armPaint, clearOf, closedLines, networkUses, noteOf, setbackOf, shutClosed } from './surface'; // prettier-ignore
@@ -57,6 +57,29 @@ export function expand(
     drive.add(r.corridor, 0.8);
     if (RANK[r.cls] >= 3) main.add(r.corridor);
   }
+  // Turning vehicles cut the corners of junctions, their rear wheels most of all.
+  for (const { roadId, street, points: q } of lanes.lanes) {
+    if (roadId.startsWith('T')) {
+      drive.addPath(q, 2.3, 4.5);
+      continue;
+    }
+    // So they do in the sharp bends of small streets.
+    if (street !== 'small') continue;
+    for (let i = 3; i + 3 < q.length; i += 3) {
+      const [a, b] = [[q[i] - q[i - 3], q[i + 2] - q[i - 1]], [q[i + 3] - q[i], q[i + 5] - q[i + 2]]]; // prettier-ignore
+      const turn = Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]);
+      if (Math.abs(turn) < 0.22) continue;
+      const near = (from: number, d: number[]) => {
+        const f = Math.min(1, 6 / (Math.hypot(d[0], d[1]) || 1));
+        return [q[from] + d[0] * f, q[from + 1], q[from + 2] + d[1] * f];
+      };
+      drive.addPath(
+        [...near(i, [-a[0], -a[1]]), q[i], q[i + 1], q[i + 2], ...near(i, b)],
+        3.3,
+        0.8,
+      );
+    }
+  }
   for (const [short, row] of Object.entries(MAIN_ROADS)) {
     const c = corridors.get(longId(short));
     if (!c || row.use !== 'drivable') continue;
@@ -64,7 +87,7 @@ export function expand(
     main.add(c);
   }
   const service = net.source.ways
-    .filter((w) => w.t.highway === 'service' && !/parking_aisle|drive-through/.test(w.t.service ?? '') && !(w.t.tunnel && w.t.tunnel !== 'no') && (w.t.layer ?? '0') === '0' && !(w.t.bridge && w.t.bridge !== 'no'))
+    .filter((w) => w.t.highway === 'service' && !/parking_aisle|drive-through/.test(w.t.service ?? '') && !(w.t.tunnel && !OVERHEAD.has(w.t.tunnel)) && (w.t.layer ?? '0') === '0' && !(w.t.bridge && w.t.bridge !== 'no'))
     .map((w) => ({ osm: w.id, line: w.n.map((n) => net.source.at.get(n)!) })); // prettier-ignore
   const wider: Wider = {
     streets: net.roads
@@ -104,7 +127,7 @@ export function finish(
   const paint = armPaint(net);
   const made = addSurfaces(net, tiles, paint, lanes);
   Object.assign(counts, made);
-  counts.shut = shutClosed(net, closed, tiles);
+  counts.shut = shutClosed(net, closed, x.wider, tiles);
   counts.signals = addSignals(net, tiles);
   counts.medians = addMedians(net, tiles);
   for (const l of lanes.lanes) {

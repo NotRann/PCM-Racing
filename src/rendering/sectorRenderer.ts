@@ -10,6 +10,8 @@ import {
   Mesh,
   PlaneGeometry,
   type Material,
+  type Object3D,
+  type Object3DEventMap,
   type Scene,
 } from 'three/webgpu';
 import { SECTOR_SIZE, parseSectorId, sectorOrigin, type SectorId } from '../world/sectorGrid';
@@ -199,6 +201,11 @@ export class SectorRenderer implements SectorConsumer {
     sector.jobs.length = 0;
     this.library.field.remove(id);
     this.scene.remove(sector.root);
+    // The renderer keeps what it drew until the object says that it is gone; its geometry alone does
+    // not free it, and one mesh would hold the whole sector.
+    sector.root.traverse((o) =>
+      (o as Object3D<Object3DEventMap & { dispose: object }>).dispatchEvent({ type: 'dispose' }),
+    );
     sector.geometries.forEach((g) => g.dispose());
     this.sectors.delete(id);
     this.layGround();

@@ -8,7 +8,12 @@ import {
   sectorOrigin,
   type SectorId,
 } from '../world/sectorGrid';
-import { FRAME_STRIDE, type RoadPiece, type SectorTile } from '../world/worldFormat';
+import {
+  FRAME_STRIDE,
+  type JunctionPatch,
+  type RoadPiece,
+  type SectorTile,
+} from '../world/worldFormat';
 import { sectionEdges } from './model';
 import { rightOf } from './referenceCurve';
 
@@ -26,8 +31,11 @@ interface IndexedSector {
   tile: SectorTile;
   origin: { x: number; z: number };
   pieces: IndexedPiece[];
+  junctions: { patch: JunctionPatch; box: [number, number, number, number] }[];
 }
 
+/** Metres that a surface may reach beyond the sector it is filed under. */
+const OVERHANG = 95;
 const END_TOLERANCE = 0.05;
 /** Roads built side by side may leave hairline gaps, which a tyre would bridge. */
 const EDGE_TOLERANCE = 0.25;
@@ -44,6 +52,11 @@ export class RoadSurfaceIndex implements SurfaceQuery, SectorConsumer {
       tile,
       origin: sectorOrigin(parseSectorId(tile.id)),
       pieces: tile.roads.map(indexPiece),
+      junctions: tile.junctions.map((patch) => {
+        const xs = patch.outline.filter((_, i) => i % 3 === 0);
+        const zs = patch.outline.filter((_, i) => i % 3 === 2);
+        return { patch, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] };
+      }),
     });
   }
 
@@ -52,26 +65,33 @@ export class RoadSurfaceIndex implements SurfaceQuery, SectorConsumer {
   }
 
   sample(x: number, z: number, maxY: number): SurfaceSample | null {
-    const home = this.sectors.get(sectorId(sectorAt(x, z)));
+    const here = sectorAt(x, z);
+    const home = this.sectors.get(sectorId(here));
     if (!home) return null;
     let best: SurfaceSample | null = null;
     const consider = (candidate: SurfaceSample) => {
       if (candidate.height <= maxY && (!best || candidate.height > best.height)) best = candidate;
     };
-    for (const sector of this.sectors.values()) {
+    // A wide road or a junction can overhang its sector, so look slightly beyond the boundary.
+    const x0 = sectorOrigin(here).x;
+    const z0 = sectorOrigin(here).z;
+    for (let n = 0; n < 9; n++) {
+      const [i, k] = [(n % 3) - 1, Math.floor(n / 3) - 1];
+      if (i < 0 && x - x0 > OVERHANG) continue;
+      if (i > 0 && x0 + SECTOR_SIZE - x > OVERHANG) continue;
+      if (k < 0 && z - z0 > OVERHANG) continue;
+      if (k > 0 && z0 + SECTOR_SIZE - z > OVERHANG) continue;
+      const sector = i === 0 && k === 0 ? home : this.sectors.get(sectorId({ ix: here.ix + i, iz: here.iz + k })); // prettier-ignore
+      if (!sector) continue;
       const lx = x - sector.origin.x;
       const lz = z - sector.origin.z;
-      // A wide road can overhang its sector, so look slightly beyond the boundary.
-      const margin = 40;
-      if (lx < -margin || lz < -margin || lx > SECTOR_SIZE + margin || lz > SECTOR_SIZE + margin) {
-        continue;
-      }
       for (const p of sector.pieces) {
         if (lx < p.minX || lx > p.maxX || lz < p.minZ || lz > p.maxZ) continue;
         const hit = samplePiece(p, lx, lz);
         if (hit) consider(hit);
       }
-      for (const j of sector.tile.junctions) {
+      for (const { patch: j, box } of sector.junctions) {
+        if (lx < box[0] || lx > box[1] || lz < box[2] || lz > box[3]) continue;
         const height = heightOnConvexPatch(j.outline, lx, lz);
         if (height !== null) {
           consider({ height, normal: UP, surface: j.surface, roadId: null });

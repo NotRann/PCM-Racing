@@ -136,9 +136,13 @@ export class LaneTrack {
     };
     const limit: number[] = [];
     for (let i = 0; i < n; i++) {
-      const lo = Math.max(0, i - 3);
-      const hi = Math.min(n - 2, i + 3);
-      const bend = Math.abs(wrapAngle(bearing(hi) - bearing(lo))) / (at[hi] - at[lo] || 1);
+      // Over about eight metres each way, however far apart the points are.
+      let lo = i;
+      let hi = i;
+      while (lo > 0 && at[i] - at[lo] < 8) lo--;
+      while (hi < n - 2 && at[hi] - at[i] < 8) hi++;
+      const bend =
+        Math.abs(wrapAngle(bearing(hi) - bearing(lo))) / Math.min(at[hi] - at[lo] || 1, 24);
       limit.push(Math.min(data.speed, Math.sqrt(2.3 / Math.max(bend, 1e-5))));
     }
     // Slow down early enough: a backward pass at a gentle braking rate.
@@ -465,7 +469,7 @@ export class TrafficSimulation {
       if (l.away(x, z) > (street ? this.options.streetFar : this.options.spawnFar)) continue;
       lanes.push(l);
       // Traffic on another level is hardly seen, and what is near is seen most.
-      const level = Math.abs(l.data.points[1] - y) < 5 ? (street ? 1 : 3) : 0.12;
+      const level = Math.abs(l.data.points[1] - y) < 5 ? (street ? 1 : 3) : 0.3;
       const near = l.data.street === 'small' ? 0.4 : street ? 1 / (1 + l.away(x, z) / 160) : 1;
       total += l.rough > 25 ? l.rough * (l.data.busy ?? 1) * level * near : 0;
       sums.push(total);
@@ -628,6 +632,16 @@ export class TrafficSimulation {
     if (player && player.s < s) {
       const gap = s - player.s - player.length / 2;
       if (!best || gap < best.gap) best = { gap, speed: player.speed };
+    }
+    // Whoever is about to come from the lane before counts as well.
+    if (!best && s < 60) {
+      for (const f of this.feeders.get(lane.data.id) ?? []) {
+        for (const o of f.vehicles) {
+          if (o.to !== lane) continue;
+          const gap = s + f.length - o.s - TRAFFIC_CLASSES[o.kind].length / 2;
+          if (!best || gap < best.gap) best = { gap, speed: o.speed };
+        }
+      }
     }
     return best;
   }

@@ -69,7 +69,9 @@ const STREET_WIDTH: Record<string, number> = {
   tertiary_link: 6,
   service: 4.2,
 };
-const r3 = (v: number) => Math.round(v * 1000) / 1000;
+/** Steps for each metre in the files: a centimetre is enough for a whole city. */
+let fine = 1000;
+const r3 = (v: number) => Math.round(v * fine) / fine;
 
 export function addScenery({ corridors, uses, tiles, data, p, wider }: Input): {
   signs: string[][];
@@ -77,6 +79,7 @@ export function addScenery({ corridors, uses, tiles, data, p, wider }: Input): {
   count: SceneryCount;
   closed: Map<string, Corridor>;
 } {
+  fine = wider ? 100 : 1000;
   const context = wider ? contextOf(wider) : readJson<Context>('world-data/bkk-ddm-01/osm-context.json'); // prettier-ignore
   const plan = wider ? (q: readonly number[]): Plan => [q[0], q[1]] : toPlan;
   const roads = new Occupancy();
@@ -171,7 +174,7 @@ export function addScenery({ corridors, uses, tiles, data, p, wider }: Input): {
       markings: false,
     })),
     tiles,
-    { groundElevation: 0, deck: 0, columnSpacing: 1e6, columnWidth: 1, lampSpacing: 0, wallBelow: 1e6 }, // prettier-ignore
+    { groundElevation: 0, deck: 0, columnSpacing: 1e6, columnWidth: 1, lampSpacing: 0, wallBelow: 1e6, compact: wider !== undefined }, // prettier-ignore
   );
   const streets = new Occupancy();
   for (const c of minorCorridors.values()) streets.add(c, 0.6, 0);
@@ -201,7 +204,7 @@ export function addScenery({ corridors, uses, tiles, data, p, wider }: Input): {
     for (const r of context.rails) along(taken, r.line.map(plan), r.layer < 2 ? 14 : 6);
     addInfill({
       streets: minor, corridors: minorCorridors, share: p.infill,
-      free: (e, n) => roads.open(e, n) && streets.open(e, n) && built.open(e, n) && taken.open(e, n),
+      free: (e, n) => (!wider || wider.drive.distance(e, n, 2) > 0.6) && roads.open(e, n) && streets.open(e, n) && built.open(e, n) && taken.open(e, n),
       put: (ring, seed, height, style) => {
         const e = ring.reduce((t, q) => t + q[0], 0) / ring.length;
         const n = ring.reduce((t, q) => t + q[1], 0) / ring.length;
@@ -304,8 +307,8 @@ export function addScenery({ corridors, uses, tiles, data, p, wider }: Input): {
     }
   }
   /** On another road that runs beside this one. */
-  const inRoad = (e: number, n: number) =>
-    wider !== undefined && wider.drive.distance(e, n, 1) < 0.35;
+  const inRoad = (e: number, n: number, y = 0) =>
+    wider !== undefined && (wider.main.covers(e, n, y) || (y < 1 && wider.drive.covers(e, n, y)));
   addLamps(uses, structures, p, prop, inRoad);
   if (density > 0) {
     addPoles(
@@ -319,7 +322,7 @@ export function addScenery({ corridors, uses, tiles, data, p, wider }: Input): {
     );
     addBillboards(corridors, free, built, prop);
   }
-  addRails(context, tiles, data, p, plan, wider !== undefined, wider ? uses.map((u) => u.corridor) : []); // prettier-ignore
+  addRails(context, tiles, data, p, plan, wider !== undefined, wider ? uses.map((u) => u.corridor) : [], wider); // prettier-ignore
   addFootbridge(corridors.get(longId('0001'))!, prop);
   const ground = uses.filter((u) => u.use === 'scenery' && !u.structure).map((u) => u.corridor);
   return {
@@ -434,7 +437,6 @@ function addAreas(
   data: SourceData,
   toPlan: (q: readonly number[]) => Plan,
   everywhere: boolean,
-  around: Corridor[],
 ): void {
   // prettier-ignore
   for (const a of context.areas) {
@@ -652,7 +654,8 @@ const CATEGORY: Record<string, string> = {
 function mappedBuildings(wider: Wider | undefined, p: WorldParameters) {
   return (wider?.city.buildings ?? []).map((b) => {
     const known = b.height > 2 ? b.height : b.storeys > 0 ? b.storeys * p.storeyHeight + 1 : null;
-    const ring = b.ring.slice(0, -1);
+    // The file leaves out the last point, which is the first one again.
+    const { ring } = b;
     return {
       id: `OSM-${b.id < 0 ? 'R' : 'W'}${Math.abs(b.id)}`,
       // An office tower only where the map says so; most outlines with that tag are low.
@@ -733,7 +736,7 @@ function addLamps(
   structures: Occupancy,
   p: WorldParameters,
   prop: AddProp,
-  inRoad: (e: number, n: number) => boolean,
+  inRoad: (e: number, n: number, y: number) => boolean,
 ): void {
   for (const { corridor: c, structure: whole, street } of uses) {
     if (street && !street.edges) continue;
@@ -743,7 +746,7 @@ function addLamps(
       if (c.id === PLAZA.road && s > PLAZA.booths - 60 && s < PLAZA.booths + 40) continue;
       const structure = whole || c.curve.sample(s).position.y > 0.7;
       const q = beside(c, s, c.paved(s)[0] - (structure ? 0.18 : 1));
-      if (!structure && inRoad(q.x, -q.z)) continue;
+      if (inRoad(q.x, -q.z, q.y)) continue;
       const base = structure ? q.y + 0.9 : 0;
       const head = beside(c, s, c.paved(s)[0] + 2);
       const top = base + p.lampHeight;
@@ -975,6 +978,36 @@ function addBillboards(
   }
 }
 
+/** No steeper than trains can climb; the lower neighbour is lifted. */
+function climb(rows: [number, number][]): void {
+  for (const dir of [1, -1]) {
+    for (let k = 1; k < rows.length; k++) {
+      const i = dir > 0 ? k : rows.length - 1 - k;
+      const j = i - dir;
+      rows[i][1] = Math.max(rows[i][1], rows[j][1] - Math.abs(rows[i][0] - rows[j][0]) * 0.035);
+    }
+  }
+}
+
+/** Railways pass over every road below them, with room for a deck and a train between. */
+function railHeights(line: Plan[], usual: number, wider?: Wider): [number, number][] {
+  if (!wider) return [[0, usual]];
+  const STEP = 10;
+  const rows: [number, number][] = [];
+  let s = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (let d = 0; d < l; d += STEP) {
+      const top = wider.main.highest(a[0] + ((b[0] - a[0]) * d) / l, a[1] + ((b[1] - a[1]) * d) / l, 6); // prettier-ignore
+      rows.push([s + d, Math.max(usual, top !== null && top > 3 ? top + 7.6 : 0)]);
+    }
+    s += l;
+  }
+  climb(rows);
+  return rows.length > 0 ? rows : [[0, usual]];
+}
+
 /** The elevated airport railway: mapped line, assumed height (ASM-020). */
 function addRails(
   context: Context,
@@ -983,6 +1016,8 @@ function addRails(
   p: WorldParameters,
   toPlan: (q: readonly number[]) => Plan,
   everywhere: boolean,
+  around: Corridor[],
+  wider?: Wider,
 ): void {
   const lines = context.rails.filter((r) => r.layer >= 2 && r.line.length > 1);
   const specs = lines
@@ -990,13 +1025,27 @@ function addRails(
     .filter((r) => everywhere || r.line.some((q) => distanceOutside(data.boundary, q) < 300))
     .map((r) => ({
       ...r,
-      heights: [[0, 8.1 + p.railDeckAbove]] as [number, number][],
+      heights: railHeights(r.line, 8.1 + p.railDeckAbove, wider),
       laneWidth: 4.4,
       lanes: [{ index: 1, from: 0, to: 1e6, taperIn: 0, taperOut: 0 }],
       rightLanes: 0.5,
       start: { kind: 'free' as const },
       end: { kind: 'free' as const },
     }));
+  // Mapped pieces of one line meet at one height.
+  for (let round = 0; wider && round < 12; round++) {
+    const ends = new Map<string, number>();
+    const at = (q: Plan) => `${Math.round(q[0])},${Math.round(q[1])}`;
+    const each = (f: (key: string, row: [number, number]) => void) => {
+      for (const { line, heights } of specs) {
+        f(at(line[0]), heights[0]);
+        f(at(line[line.length - 1]), heights[heights.length - 1]);
+      }
+    };
+    each((k, row) => ends.set(k, Math.max(ends.get(k) ?? 0, row[1])));
+    each((k, row) => (row[1] = ends.get(k)!));
+    specs.forEach((q) => climb(q.heights));
+  }
   const corridors = buildCorridors(specs, {
     shoulderLeft: 0.2, shoulderRight: 0.2, edgeGap: 0, lineSmoothing: 10, profileSmoothing: 5, settle: 0,
   }); // prettier-ignore

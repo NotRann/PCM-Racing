@@ -9,6 +9,7 @@ interface Spot {
   rn: number;
   left: number;
   right: number;
+  y: number;
 }
 
 /** Where the open roads are on the ground, for everything that has to keep its distance. */
@@ -30,11 +31,28 @@ export class RoadField {
       if (q.y > below) continue;
       const h = Math.hypot(t.x, t.z) || 1;
       const [left, right] = c.paved(s);
-      const spot = { e: q.x, n: -q.z, re: -t.z / h, rn: -t.x / h, left, right };
+      const spot = { e: q.x, n: -q.z, re: -t.z / h, rn: -t.x / h, left, right, y: q.y };
       const k = this.key(Math.floor(spot.e / RoadField.CELL), Math.floor(spot.n / RoadField.CELL));
       const here = this.cells.get(k);
       if (here) here.push(spot);
       else this.cells.set(k, [spot]);
+    }
+  }
+
+  /** A path of traffic, x, y, z triples, with room for a lorry. */
+  addPath(points: readonly number[], half: number, below: number): void {
+    for (let i = 0; i + 3 < points.length; i += 3) {
+      const [dx, dz] = [points[i + 3] - points[i], points[i + 5] - points[i + 2]];
+      const l = Math.hypot(dx, dz) || 1;
+      for (let d = 0; d <= l; d += RoadField.PITCH) {
+        const y = points[i + 1] + ((points[i + 4] - points[i + 1]) * d) / l;
+        if (y > below) continue;
+        const spot = { e: points[i] + (dx * d) / l, n: -(points[i + 2] + (dz * d) / l), re: -dz / l, rn: -dx / l, left: -half, right: half, y }; // prettier-ignore
+        const k = this.key(Math.floor(spot.e / RoadField.CELL), Math.floor(spot.n / RoadField.CELL)); // prettier-ignore
+        const here = this.cells.get(k);
+        if (here) here.push(spot);
+        else this.cells.set(k, [spot]);
+      }
     }
   }
 
@@ -57,6 +75,29 @@ export class RoadField {
       best = Math.min(best, Math.hypot(across, Math.max(0, along - RoadField.PITCH / 2)));
     }
     return best;
+  }
+
+  /** True when a road at about this height covers a place. */
+  covers(e: number, n: number, y: number): boolean {
+    for (const q of this.near(e, n, 16)) {
+      if (Math.abs(q.y - y) > 2) continue;
+      const side = (e - q.e) * q.re + (n - q.n) * q.rn;
+      const along = Math.abs((e - q.e) * q.rn - (n - q.n) * q.re);
+      if (along < RoadField.PITCH && side > q.left - 0.1 && side < q.right + 0.1) return true;
+    }
+    return false;
+  }
+
+  /** Height of the highest road at a place, or null in the open. */
+  highest(e: number, n: number, margin: number): number | null {
+    let top: number | null = null;
+    for (const q of this.near(e, n, 16 + margin)) {
+      const side = (e - q.e) * q.re + (n - q.n) * q.rn;
+      const along = Math.abs((e - q.e) * q.rn - (n - q.n) * q.re);
+      if (along > RoadField.PITCH + margin || side < q.left - margin || side > q.right + margin) continue; // prettier-ignore
+      top = Math.max(top ?? 0, q.y);
+    }
+    return top;
   }
 
   /** The nearest place at least `gap` beside every road; null when two roads leave no room. */

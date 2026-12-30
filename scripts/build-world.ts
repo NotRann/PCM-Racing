@@ -1,7 +1,15 @@
+import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { OUTPUT_ROOT, WORLDS } from './worlds';
 
+// The city takes about two minutes. `npm run dev` only builds what is not there yet.
+const onlyMissing = process.argv.includes('--if-missing');
+
 for (const world of WORLDS) {
+  if (onlyMissing && existsSync(new URL(`${world.id}/manifest.json`, OUTPUT_ROOT))) {
+    console.log(`${world.id}: already built (npm run world:build builds it again)`);
+    continue;
+  }
   const problems = world.check();
   if (problems.length > 0) {
     throw new Error(`${world.id} is invalid:\n  ${problems.join('\n  ')}`);

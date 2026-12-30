@@ -60,6 +60,15 @@ export class WallIndex implements SectorConsumer {
         }
       }
     }
+    // Buildings close to a road stop a car; those further back cannot be reached.
+    for (const { ring, near } of tile.scenery?.buildings ?? []) {
+      if (!near) continue;
+      for (let i = 0; i < ring.length; i += 2) {
+        const j = (i + 2) % ring.length;
+        const y = tile.groundElevation + 0.1;
+        add([ring[i], y, ring[i + 1]], [ring[j], y, ring[j + 1]], 0.05);
+      }
+    }
     for (const w of tile.scenery?.walls ?? []) {
       for (let i = 3; i < w.path.length; i += 3) {
         add(w.path.slice(i - 3, i), w.path.slice(i, i + 3), w.thickness / 2);

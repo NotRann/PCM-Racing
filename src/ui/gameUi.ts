@@ -388,13 +388,14 @@ export class GameUi {
     const rows: [string, string][] = [
       ['W S A D, arrows', 'Throttle, brake, steer'],
       ['Space', 'Handbrake'],
+      ['N', 'Map: find a road and the way to it'],
       ['M', 'Sound on or off'],
       ['C', 'Camera: chase, cockpit, bonnet'],
       ['Mouse drag, wheel', 'Look around, distance'],
       ['Q  E', 'Indicators'],
       ['L', 'Headlights'],
       ['R', 'Back onto the road'],
-      ['T', 'Change direction at a closed end'],
+      ['T', 'Turn round (a jump, not a turn that the road allows)'],
       ['Esc, P', 'Pause'],
     ];
     return h(
@@ -421,6 +422,12 @@ export class GameUi {
         {},
         'Nothing here was surveyed. Red and white barriers mark where the game ends or a connection was never confirmed; they are not real closures.',
       ),
+      this.manifest.map &&
+        h(
+          'p',
+          {},
+          'The streets and expressways around the core follow OpenStreetMap: lines and connections as mapped (Estimated), lanes as mapped (Estimated) or a usual number (Placeholder), widths and heights by rule (Assumed). Traffic lights stand where the map has them; their timing is invented. The table shows the twelve roads of the core, which were studied one by one.',
+        ),
       drivable.length > 0 &&
         h(
           'div',

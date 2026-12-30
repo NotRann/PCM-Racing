@@ -92,7 +92,7 @@ export interface AppSnapshot {
   focus: { position: Vec3; geo: GeoPoint; heading: number };
   droppedPhysicsSeconds: number;
   traffic: number;
-  /** People and vehicles of the scenery around the camera. */
+  /** People, and vehicles on city streets, around the camera. */
   life: { people: number; vehicles: number };
   /** Null until the first click, or without a sound device. */
   sound: { engine: string; level: number; loudness: number; heard: number } | null;
@@ -834,7 +834,12 @@ export class App {
       focus: { position: { x, y, z }, geo: this.projection.toGeo({ x, z }), heading },
       droppedPhysicsSeconds: this.clock.droppedSeconds,
       traffic: this.traffic.vehicles.size,
-      life: { people: this.walkers.length, vehicles: this.streets.vehicles.length },
+      life: {
+        people: this.walkers.length,
+        vehicles:
+          this.streets.vehicles.length +
+          [...this.traffic.vehicles.values()].filter((v) => v.lane.data.street).length,
+      },
       sound: this.audio && {
         engine: this.audio.engineKind,
         level: this.audio.mixer.level,

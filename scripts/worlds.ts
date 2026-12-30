@@ -38,7 +38,7 @@ const fromNetwork = (network: RoadNetwork): WorldSource => ({
 
 let built: ReturnType<typeof buildBangkokWorld> | null = null;
 /** Checked and written from the same build: it takes a minute. */
-export const bangkokWorld = () => (built ??= buildBangkokWorld());
+export const bangkokWorld = () => (built ??= buildBangkokWorld({}, { wide: true }));
 
 const bangkok: WorldSource = {
   id: WORLD_ID,

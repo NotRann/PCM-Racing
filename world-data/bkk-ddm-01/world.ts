@@ -30,6 +30,7 @@ import { backdrop } from './infill';
 import type { LifeData } from './life';
 import type { RoadMap } from '../../src/navigation/roadMap';
 import { coreUse, expand, finish, roadMap, widerSpawns, type Expansion } from './expansion';
+import { openParapets } from './expansion/surface';
 import { addScenery, type SceneryCount } from './scenery';
 import { loadSources, readJson, type SourceData } from './sources';
 
@@ -83,7 +84,7 @@ function meetsLanes(path: number[], { lanes }: TrafficNetwork): boolean {
 /** `wide`: with the network of the streets around the researched core. */
 export function buildBangkokWorld(
   overrides: Partial<WorldParameters> = {},
-  { wide = true }: { wide?: boolean } = {},
+  { wide = false }: { wide?: boolean } = {},
 ): BangkokWorld {
   const p = worldParameters(overrides);
   const data = loadSources();
@@ -108,6 +109,7 @@ export function buildBangkokWorld(
   const uses = expansion
     ? [...coreUses.flatMap((u) => coreUse(u, expansion) ?? []), ...expansion.uses]
     : coreUses;
+  if (expansion) openParapets(uses, [...expansion.coreLanes, ...expansion.lanes.lanes], expansion.net); // prettier-ignore
   const tiles = new TileSet(p.groundLevel);
   compileCorridors(uses, tiles, {
     groundElevation: p.groundLevel,
@@ -116,6 +118,7 @@ export function buildBangkokWorld(
     columnWidth: p.columnWidth,
     lampSpacing: p.lampSpacing,
     wallBelow: 4,
+    compact: expansion !== null,
   });
   addClosures(corridors, tiles, p, expansion?.open ?? new Set());
   addPlaza(corridors.get(PLAZA.road)!, tiles, p);
@@ -132,8 +135,9 @@ export function buildBangkokWorld(
     worldId: WORLD_ID,
     title: expansion ? 'Bangkok: inner districts around Makkasan' : 'Bangkok Prototype 01: Din Daeng to Makkasan', // prettier-ignore
     geographicStatus: 'unverified',
-    notice:
-      'Road lines from OpenStreetMap, lanes read from videos, heights estimated. Widths, columns, buildings and street furniture are assumptions. Not a survey, not for navigation.',
+    notice: expansion
+      ? 'Road lines and connections from OpenStreetMap; lanes from the map, from videos or by rule; heights by rule. Widths, columns, building fronts, street furniture and signal times are assumptions. A part of central Bangkok. Not a survey, not for navigation.'
+      : 'Road lines from OpenStreetMap, lanes read from videos, heights estimated. Widths, columns, buildings and street furniture are assumptions. Not a survey, not for navigation.',
     attribution: ['© OpenStreetMap contributors, ODbL 1.0'],
     sectorSize: SECTOR_SIZE,
     sectors: sorted.map((t) => ({ id: t.id, bytes: JSON.stringify(t).length })),

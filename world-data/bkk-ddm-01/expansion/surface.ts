@@ -5,6 +5,7 @@ import type { RoadNote, WallKind } from '../../../src/world/worldFormat';
 import { HULL_LIFT, edgeOf, liftOf, type Arm, type NetRoad, type Network } from './build';
 
 import { RANK, type RoadClass } from './graph';
+import type { RoadField } from './field';
 import type { LaneNet, Setback } from './lanes';
 import { SHAPES } from './shapes';
 import type { Plan } from './source';
@@ -65,6 +66,8 @@ export const setbackOf =
     const { stop, crossing } = paint(road, atStart);
     if (crossing) return STOP.crossing + 0.4;
     if (stop) return STOP.plain + 0.4;
+    // A barrier stands at the edge of the map.
+    if ((atStart ? road.chain.start : road.chain.end).kind === 'end') return 4; // prettier-ignore
     // A side street ends in the middle of the road that it meets.
     const m = atStart ? road.chain.start : road.chain.end;
     if (m.kind !== 'side') return 0;
@@ -132,6 +135,110 @@ export function networkUses(net: Network, core: ReadonlyMap<string, Corridor>): 
   });
 }
 
+/**
+ * Places where a parapet would stand in an open road or in the way of a lane: roads on one deck that
+ * join, cross or lie side by side have none between them.
+ */
+export function openParapets(
+  uses: CorridorUse[],
+  lanes: readonly { points: number[]; turn?: -1 | 1 }[],
+  net: Network,
+): void {
+  const CELL = 8;
+  const key = (x: number, z: number) => Math.floor(x / CELL) * 65536 + Math.floor(z / CELL);
+  interface Spot { c: Corridor | null; x: number; y: number; z: number; rx: number; rz: number; l: number; r: number } // prettier-ignore
+  const grid = new Map<number, Spot[]>();
+  const put = (q: Spot, reach: number) => {
+    for (let i = Math.floor((q.x - reach) / CELL); i <= Math.floor((q.x + reach) / CELL); i++) {
+      for (let j = Math.floor((q.z - reach) / CELL); j <= Math.floor((q.z + reach) / CELL); j++) {
+        const k = i * 65536 + j;
+        const here = grid.get(k);
+        if (here) here.push(q);
+        else grid.set(k, [q]);
+      }
+    }
+  };
+  const PITCH = 2.5;
+  const risen = uses.filter((u) => u.structure || u.corridor.curve.points.some((q) => q.y > 0.5));
+  // Only what lies near a parapet matters.
+  const WIDE = 48;
+  const rough = (x: number, z: number) => Math.floor(x / WIDE) * 65536 + Math.floor(z / WIDE);
+  const watched = new Set<number>();
+  for (const { corridor: c, structure } of risen) {
+    for (let s = 0; s <= c.curve.length; s += 12) {
+      const q = c.curve.sample(s).position;
+      if (q.y < 0.02 && !structure) continue;
+      for (const dx of [-WIDE, 0, WIDE]) for (const dz of [-WIDE, 0, WIDE]) watched.add(rough(q.x + dx, q.z + dz)); // prettier-ignore
+    }
+  }
+  for (const { corridor: c, use } of uses) {
+    if (use !== 'drivable') continue;
+    for (let s = 0; s <= c.curve.length; s += PITCH) {
+      const { position: q, tangent: t } = c.curve.sample(s);
+      if (!watched.has(rough(q.x, q.z))) continue;
+      const h = Math.hypot(t.x, t.z) || 1;
+      const [l, r] = c.paved(s);
+      put({ c, x: q.x, y: q.y, z: q.z, rx: -t.z / h, rz: t.x / h, l, r }, Math.max(-l, r) + 1);
+    }
+  }
+  for (const { points: p, turn } of lanes) {
+    // Rear wheels cut the corner.
+    const room = turn ? 2.4 : 1.8;
+    for (let i = 0; i + 3 < p.length; i += 3) {
+      const d = Math.hypot(p[i + 3] - p[i], p[i + 5] - p[i + 2]);
+      for (let k = 0; k < d; k += 2) {
+        const f = k / d;
+        const y = p[i + 1] + (p[i + 4] - p[i + 1]) * f;
+        if (watched.has(rough(p[i], p[i + 2]))) put({ c: null, x: p[i] + (p[i + 3] - p[i]) * f, y, z: p[i + 2] + (p[i + 5] - p[i + 2]) * f, rx: 1, rz: 0, l: -room, r: room }, room + 0.2); // prettier-ignore
+      }
+    }
+  }
+  const inHull = (x: number, y: number, z: number) =>
+    net.clusters.some(({ outline: o }) => {
+      if (o.length < 3 || Math.abs(o[0].x - x) > 120 || Math.abs(o[0].z - z) > 120 || Math.abs(o[0].y - y) > 2) return false; // prettier-ignore
+      return o.every((a, i) => {
+        const b = o[(i + 1) % o.length];
+        return (b.x - a.x) * (a.z - z) - (a.z - b.z) * (x - a.x) > -0.3 * Math.hypot(b.x - a.x, b.z - a.z); // prettier-ignore
+      });
+    });
+  for (const u of risen) {
+    const { corridor: c } = u;
+    const gaps = { left: [] as [number, number][], right: [] as [number, number][] };
+    const before: Partial<Record<'left' | 'right', { x: number; z: number }>> = {};
+    for (let s = 0; s <= c.curve.length; s += 2) {
+      const { position: q, tangent: t } = c.curve.sample(s);
+      const h = Math.hypot(t.x, t.z) || 1;
+      const [l, r] = c.paved(s);
+      for (const [side, o] of [['left', l - 0.18], ['right', r + 0.18]] as const) {
+        const now = { x: q.x - (t.z / h) * o, z: q.z + (t.x / h) * o };
+        const past = before[side] ?? now;
+        before[side] = now;
+        // Where the road widens at once, the parapet runs slantwise from one place to the next.
+        const parts = Math.max(1, Math.ceil(Math.hypot(now.x - past.x, now.z - past.z) / 1.2) - 1);
+        let hit = false;
+        for (let k = 0; k < parts && !hit; k++) {
+          const x = now.x + ((past.x - now.x) * k) / parts;
+          const z = now.z + ((past.z - now.z) * k) / parts;
+          hit =
+            (grid.get(key(x, z)) ?? []).some((w) => {
+              if (w.c === c || Math.abs(w.y - q.y) > 1.7) return false;
+              const [dx, dz] = [x - w.x, z - w.z];
+              if (w.c === null) return Math.hypot(dx, dz) < w.r;
+              const across = dx * w.rx + dz * w.rz;
+              return Math.abs(dx * w.rz - dz * w.rx) < PITCH * 0.55 && across > w.l + 0.12 && across < w.r - 0.12; // prettier-ignore
+            }) || inHull(x, q.y, z);
+        }
+        if (!hit) continue;
+        const list = gaps[side];
+        const last = list[list.length - 1];
+        if (last && s - last[1] < 7) last[1] = s + 2;
+        else list.push([s - 2.5, s + 2]);
+      }
+    } // prettier-ignore
+    if (gaps.left.length + gaps.right.length > 0) u.openSides = gaps;
+  }
+}
+
 /** Mapped streets that are not open: drawn, but with a barrier at every mouth. */
 export function closedLines(net: Network): { id: string; line: Plan[]; width: number }[] {
   return net.closed
@@ -189,6 +296,9 @@ export function addSurfaces(
     for (const start of [true, false]) {
       const m = start ? road.chain.start : road.chain.end;
       if (m.kind !== 'end') continue;
+      const { parts } = road.chain;
+      // The core carries on here.
+      if (parts[start ? 0 : parts.length - 1].link.core) continue;
       const s = start ? 0 : c.curve.length;
       const { x, y, z } = c.curve.sample(s).position;
       // Real dead ends stay open ground; larger roads, decks and the edge of the data are shut.
@@ -199,7 +309,12 @@ export function addSurfaces(
 }
 
 /** Barriers across closed streets where they meet an open road. */
-export function shutClosed(net: Network, closed: ReadonlyMap<string, Corridor>, tiles: TileSet): number {
+export function shutClosed(
+  net: Network,
+  closed: ReadonlyMap<string, Corridor>,
+  { drive, main }: { drive: RoadField; main: RoadField },
+  tiles: TileSet,
+): number {
   let n = 0;
   const open = new Set(net.layout.meetings.keys());
   for (const l of net.closed) {
@@ -208,18 +323,28 @@ export function shutClosed(net: Network, closed: ReadonlyMap<string, Corridor>, 
       const node = start ? l.a : l.b;
       if (!open.has(node)) continue;
       const others = net.layout.meetings.get(node)!.arms;
-      const main = Math.max(...others.map((a) => net.byChain.get(net.layout.chainOf.get(a.link)?.chain as never)?.width ?? 6)); // prettier-ignore
-      const at = main / 2 + 2.2;
+      const across = Math.max(...others.map((a) => net.byChain.get(net.layout.chainOf.get(a.link)?.chain as never)?.width ?? 6)); // prettier-ignore
+      const at = across / 2 + 2.2;
       if (c) {
-        if (c.curve.length < at + 2) continue;
-        const s = start ? at : c.curve.length - at;
-        const { position: q, tangent: t } = c.curve.sample(s);
-        const h = Math.hypot(t.x, t.z) || 1;
-        const [a, b] = c.paved(s);
-        const { scenery, origin } = tiles.scenery(q.x, q.z);
-        const p = (o: number) => [r3(q.x - (t.z / h) * o - origin.x), 0.04, r3(q.z + (t.x / h) * o - origin.z)]; // prettier-ignore
-        scenery.walls.push({ kind: 'closure', path: [...p(a - 0.4), ...p(b + 0.4)], height: 1, thickness: 0.5 }); // prettier-ignore
-        n++;
+        // Behind the mouth, and never across a road that is open: beside one it stands further in.
+        for (let back = at; back < Math.min(c.curve.length - 2, at + 24); back += 2) {
+          const s = start ? back : c.curve.length - back;
+          const { position: q, tangent: t } = c.curve.sample(s);
+          const h = Math.hypot(t.x, t.z) || 1;
+          const [a, b] = c.paved(s);
+          const place = (o: number): Plan => [q.x - (t.z / h) * o, -q.z - (t.x / h) * o];
+          let free = true;
+          for (let o = a - 0.4; o < b + 1.4 && free; o++) {
+            const [e, n] = place(Math.min(o, b + 0.4));
+            free = drive.distance(e, n, 2) > 0.5 && !main.covers(e, n, 0.04);
+          } // prettier-ignore
+          if (!free) continue;
+          const { scenery, origin } = tiles.scenery(q.x, q.z);
+          const p = (o: number) => [r3(place(o)[0] - origin.x), 0.04, r3(-place(o)[1] - origin.z)];
+          scenery.walls.push({ kind: 'closure', path: [...p(a - 0.4), ...p(b + 0.4)], height: 1, thickness: 0.5 }); // prettier-ignore
+          n++;
+          break;
+        }
       }
     }
   }

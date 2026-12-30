@@ -62,6 +62,8 @@ export function buildLanes(
   const atEnd = new Map<NetRoad, { fwd: Run | null; back: Run | null }>();
   const counts = { turns: 0, banned: 0, dropped: 0 };
   let serial = 0;
+  /** Lanes that begin somewhere along their stretch: one has to change over to them. */
+  const late = new Set<TrafficLane>();
 
   const place = (c: Corridor, s: number, lateral: number, lift: number): P3 => {
     const { position: q, tangent: t } = c.curve.sample(s);
@@ -84,6 +86,7 @@ export function buildLanes(
       const steps = Math.max(1, Math.ceil((to - from) / 3));
       const rows: { s: number; q: P3 }[] = [];
       let last: { s: number; q: P3 } | null = null;
+      let skipped: P3[] = [];
       for (let i = 0; i <= steps; i++) {
         const s = from + ((to - from) * i) / steps;
         const b = c.boundaries(i === 0 ? s + 0.2 : i === steps ? s - 0.2 : s);
@@ -92,15 +95,21 @@ export function buildLanes(
           if (rows.length > 0) break;
           continue;
         }
-        last = { s, q: place(c, s, (b[index - 1] + b[index]) / 2, lift) };
+        const now = { s, q: place(c, s, (b[index - 1] + b[index]) / 2, lift) };
         const before = rows[rows.length - 1];
-        // Dense in bends, sparse on straight road.
-        const bend = before ? Math.abs(wrap(headingAt(c, s) - headingAt(c, before.s))) : 1;
-        if (!before || s - before.s >= 24 || (bend > 0.045 && s - before.s >= 3) || i === steps) rows.push(last); // prettier-ignore
+        // As few points as keep the path within a hand's breadth of the road.
+        const off = before && last ? strays(before.q, now.q, skipped) : 0;
+        if (!before) rows.push(now);
+        else if (last && (off > 0.12 || s - before.s > 24)) {
+          rows.push(last);
+          skipped = [];
+        }
+        skipped.push(now.q);
+        last = now;
       }
-      if (last && rows[rows.length - 1] !== last) rows.push(last);
+      if (last && rows[rows.length - 1].s !== last.s) rows.push(last);
       if (rows.length < 2) return null;
-      const complete = rows[rows.length - 1].s > to - 0.01;
+      const [reachesFrom, reachesTo] = [rows[0].s < from + 0.01, rows[rows.length - 1].s > to - 0.01]; // prettier-ignore
       if (!along) rows.reverse();
       const l: TrafficLane = {
         id: `${id}-${k + 1}`,
@@ -110,13 +119,14 @@ export function buildLanes(
         points: rows.flatMap(({ q }) => [r2(q.x), r2(q.y), r2(q.z)]),
         stations: rows.map(({ s }) => r2(along ? s : -s)),
         next: [],
-        ends: along ? !complete : false,
+        ends: along ? !reachesTo : !reachesFrom,
         leavesArea: false,
         slow: [],
         busy: r2(BUSY[road.cls] * (street ? p.streetTraffic : 1)),
         ...(road.cls !== 'expressway' && road.cls !== 'ramp' && { street: RANK[road.cls] >= 3 ? ('main' as const) : ('small' as const) }), // prettier-ignore
       };
       all.set(l.id, l);
+      if (along ? !reachesFrom : !reachesTo) late.add(l);
       return l;
     });
     const run = { road, along, from, to, lanes, link };
@@ -136,19 +146,44 @@ export function buildLanes(
     return { x, y, z, h: Math.atan2(bx - x, -(bz - z)) };
   };
 
+  /** Takes a piece off the end of a lane, so that there is room to change over to another. */
+  const shorten = (l: TrafficLane, by: number) => {
+    const { points: p, stations: q } = l;
+    const goal = q[q.length - 1] - by;
+    while (q.length > 2 && q[q.length - 2] > goal) {
+      q.pop();
+      p.length -= 3;
+    }
+    const n = q.length;
+    const t = (goal - q[n - 2]) / (q[n - 1] - q[n - 2] || 1);
+    if (t <= 0 || t >= 1) return;
+    for (let k = 0; k < 3; k++) p[n * 3 - 3 + k] = r2(p[n * 3 - 6 + k] + (p[n * 3 - 3 + k] - p[n * 3 - 6 + k]) * t); // prettier-ignore
+    q[n - 1] = r2(goal);
+  };
+
   /** A lane across a junction, bent from the end of one lane to the start of another. */
   const connect = (from: TrafficLane, to: TrafficLane, turn: -1 | 0 | 1, lift = 0): TrafficLane | null => {
     const [a, b] = [endOf(from), startOf(to)];
     const d = Math.hypot(b.x - a.x, b.z - a.z);
+    const bend = Math.abs(wrap(b.h - a.h));
+    // Nobody turns round within a car's length.
+    if (d < 3 && bend > 1.4) {
+      counts.banned++;
+      return null;
+    }
     if (d < 1.2) {
       join(from, to);
       return null;
     }
-    const bend = Math.abs(wrap(b.h - a.h));
+    // No path through the air between roads that do not meet at one level.
+    if (Math.abs(b.y - a.y) > 0.25 + 0.13 * d) {
+      counts.banned++;
+      return null;
+    }
     const pull = d * (bend > 1.2 ? 0.5 : 0.36);
     const c1 = { x: a.x + Math.sin(a.h) * pull, z: a.z - Math.cos(a.h) * pull };
     const c2 = { x: b.x - Math.sin(b.h) * pull, z: b.z + Math.cos(b.h) * pull };
-    const n = Math.max(1, Math.min(12, Math.round(d / (bend > 0.15 ? 3 : 12))));
+    const n = Math.max(bend > 0.8 ? 5 : bend > 0.15 ? 3 : 1, Math.min(12, Math.round(d / (bend > 0.15 ? 3 : 12)))); // prettier-ignore
     const points: number[] = [];
     const stations: number[] = [];
     let s = 0;
@@ -271,7 +306,7 @@ export function buildLanes(
   const carryOn = (a: Run | null | undefined, b: Run | null | undefined): (TrafficLane | null)[] => {
     if (!a || !b) return [];
     const ends = a.lanes.filter((l) => l !== null).filter((l) => !l.ends);
-    const starts = b.lanes.filter((l) => l !== null);
+    const starts = b.lanes.filter((l) => l !== null).filter((l) => !late.has(l));
     return ends.map((l) => {
       const e = endOf(l);
       let best: TrafficLane | null = null;
@@ -284,6 +319,13 @@ export function buildLanes(
         if (side < near) [near, best] = [side, n];
       }
       if (!best) l.ends = true;
+      else if (near > 0.7) {
+        // Sideways only as fast as a vehicle can: ten metres along for each metre across.
+        const q = startOf(best);
+        const along = (q.x - e.x) * Math.sin(e.h) - (q.z - e.z) * Math.cos(e.h);
+        const lack = near * 9 - along;
+        if (lack > 0) shorten(l, Math.min(lack, l.stations[l.stations.length - 1] - l.stations[0] - 4)); // prettier-ignore
+      }
       return best && connect(l, best, 0);
     });
   };
@@ -307,8 +349,11 @@ export function buildLanes(
     list[k]?.add(way);
     movements.set(key, list);
   };
-  const outer = (r: Run | null | undefined, side: 'left' | 'right') => {
-    const l = r?.lanes.filter((x) => x !== null) ?? [];
+  /** Lanes that reach the end of a stretch, or begin where it begins. */
+  const whole = (r: Run | null | undefined, at: 'end' | 'start') =>
+    (r?.lanes.filter((x) => x !== null) ?? []).filter((x) => (at === 'end' ? !x.ends : !late.has(x)));
+  const outer = (r: Run | null | undefined, side: 'left' | 'right', at: 'end' | 'start') => {
+    const l = whole(r, at);
     return side === 'left' ? l[l.length - 1] : l[0];
   };
   const chainRoad = (c: Chain) => net.byChain.get(c);
@@ -334,40 +379,40 @@ export function buildLanes(
         .flatMap((c) => armRuns(c, m));
       const [inLink, outLink] = m.through!;
       for (const side of sides) {
-        const leave = outer(side.leave, 'left');
-        const arrive = outer(side.arrive, 'left');
+        const leave = outer(side.leave, 'left', 'start');
+        const arrive = outer(side.arrive, 'left', 'end');
         for (const dir of main) {
           const from = dir.in;
           if (from && side.leave && leave) {
-            const lane = outer(from, 'left')!;
+            const lane = outer(from, 'left', 'end');
             if (lane) {
               const turn = wrap(startOf(leave).h - endOf(lane).h);
               const ok = Math.abs(turn) < 2.5 && allowed(from.link === outLink ? outLink : inLink, [m.node.id], [], side.link); // prettier-ignore
               if (!ok) counts.banned++;
               else if (turn < 0) connect(lane, leave, -1);
               else {
-                const t = connect(outer(from, 'right')!, outer(side.leave, 'right')!, 1);
+                const t = connect(outer(from, 'right', 'end'), outer(side.leave, 'right', 'start'), 1);
                 if (t) t.yields = dir.against.map((l) => l.id);
               }
             }
           }
           const to = dir.out;
           if (to && side.arrive && arrive) {
-            const target = outer(to, 'left');
+            const target = outer(to, 'left', 'start');
             if (!target) continue;
             const turn = wrap(startOf(target).h - endOf(arrive).h);
             if (Math.abs(turn) > 2.5 || !allowed(side.link, [m.node.id], [], to.link)) {
               counts.banned++;
               continue;
             }
-            const t = turn < 0 ? connect(arrive, target, -1) : connect(outer(side.arrive, 'right')!, outer(to, 'right')!, 1); // prettier-ignore
+            const t = turn < 0 ? connect(arrive, target, -1) : connect(outer(side.arrive, 'right', 'end'), outer(to, 'right', 'start'), 1); // prettier-ignore
             if (t) t.yields = [...dir.lanes, ...(turn > 0 ? dir.against : [])].map((l) => l.id);
           }
         }
         // Straight over into another side street.
         for (const other of sides) {
           if (other === side || !arrive || !other.leave) continue;
-          const target = outer(other.leave, 'left');
+          const target = outer(other.leave, 'left', 'start');
           if (!target || Math.abs(wrap(startOf(target).h - endOf(arrive).h)) > 0.6) continue;
           const t = connect(arrive, target, 0);
           if (t) t.yields = main.flatMap((d) => d.lanes.map((l) => l.id));
@@ -387,7 +432,7 @@ export function buildLanes(
     c.arms.forEach((arm, ai) => {
       const run = arm.start ? atStart.get(arm.road)?.back : atEnd.get(arm.road)?.fwd;
       if (!run) return;
-      const lanes = run.lanes.filter((l) => l !== null);
+      const lanes = whole(run, 'end');
       if (lanes.length === 0) return;
       const plan = light(c, arm);
       if (plan) lanes.forEach((l) => (l.signal = plan));
@@ -397,7 +442,7 @@ export function buildLanes(
         const leave = to.start ? atStart.get(to.road)?.fwd : atEnd.get(to.road)?.back;
         const route = reach.get(to.node);
         if (!leave || !route || (to.road === arm.road && to.start === arm.start)) return [];
-        const targets = leave.lanes.filter((l) => l !== null);
+        const targets = whole(leave, 'start');
         if (targets.length === 0) return [];
         const s = startOf(targets[0]);
         const e = endOf(lanes[0]);
@@ -434,7 +479,7 @@ export function buildLanes(
                   ? Math.min(m - 1, k)
                   : Math.min(m - 1, Math.round((k * (m - 1)) / Math.max(1, n - 1)) || Math.min(k, m - 1)); // prettier-ignore
             const lane = connect(lanes[k], targets[t], way === 'left' ? -1 : way === 'right' ? 1 : 0, HULL_LIFT - 0.05); // prettier-ignore
-            note(run, k, way);
+            note(run, run.lanes.indexOf(lanes[k]), way);
             if (lane) plans.push({ lane, rank: RANK[arm.road.cls] - (RANK[to.road.cls] < RANK[arm.road.cls] ? 0.4 : 0), way, arm: ai, from: lanes[k] }); // prettier-ignore
           }
         });
@@ -513,6 +558,19 @@ export function buildLanes(
   for (const l of core.lanes) l.next = l.next.filter((id) => all.has(id) || coreIds.has(id)); // prettier-ignore
   return { lanes: [...all.values()], movements, counts };
 } // prettier-ignore
+
+/** How far points stand off the straight line between two others; heights count double. */
+function strays(a: P3, b: P3, list: readonly P3[]): number {
+  const [dx, dz] = [b.x - a.x, b.z - a.z];
+  const l = Math.hypot(dx, dz) || 1;
+  let worst = 0;
+  for (const p of list) {
+    const t = ((p.x - a.x) * dx + (p.z - a.z) * dz) / (l * l);
+    const side = Math.abs((p.x - a.x) * dz - (p.z - a.z) * dx) / l;
+    worst = Math.max(worst, side, 2 * Math.abs(p.y - a.y - (b.y - a.y) * t));
+  }
+  return worst;
+}
 
 const headingAt = (c: Corridor, s: number) => {
   const { tangent: t } = c.curve.sample(s);

@@ -28,6 +28,8 @@ export interface CorridorUse {
   /** Lifts surface streets by a few millimetres each, so that crossings do not flicker. */
   lift: number | ((s: number) => number);
   markings: boolean;
+  /** Stretches without a parapet, because another road lies beside it on the same deck. */
+  openSides?: { left: [number, number][]; right: [number, number][] };
   /** Only these stretches are built, where given. */
   keep?: [number, number][];
 }
@@ -48,6 +50,8 @@ export interface CorridorOptions {
   lampSpacing: number;
   /** Decks lower than this above ground stand on walls instead of columns. */
   wallBelow: number;
+  /** Streets are written with millimetres and four digits of direction, for smaller files. */
+  compact?: boolean;
   /** Roads built elsewhere that columns have to keep off. */
   around?: readonly Corridor[];
 }
@@ -93,6 +97,9 @@ export class TileSet {
     return { scenery: tile.scenery, origin };
   }
 }
+
+const mm = (v: number) => Math.round(v * 1000) / 1000;
+const r4 = (v: number) => Math.round(v * 10000) / 10000;
 
 /** Ranges of [0, length] not covered by `holes`. */
 export function outsideOf(length: number, holes: [number, number][]): [number, number][] {
@@ -268,7 +275,17 @@ const sliceLine = (points: number[], from: number, to: number): number[] | null 
 
 /** Adds the road pieces and columns of all corridors to the tiles. */
 export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: CorridorOptions): void {
-  for (const { corridor: c, use, structure, street, surface, lift, markings, keep } of list) {
+  for (const {
+    corridor: c,
+    use,
+    structure,
+    street,
+    surface,
+    lift,
+    markings,
+    keep,
+    openSides,
+  } of list) {
     const { curve } = c;
     const risen = street ? risenRanges(c, o.groundElevation) : [];
     const high = (s: number) => structure || risen.some(([a, b]) => s >= a && s <= b);
@@ -279,6 +296,8 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
         ...(l.taperOut === 0 ? [c.fromSource(l.to) - 0.06, c.fromSource(l.to) + 0.06] : []),
       ]),
       ...(street?.gaps.flat() ?? []),
+      // Physics follows whole stretches between frames, so a barrier has to end at one.
+      ...(openSides ? [...openSides.left, ...openSides.right].flat() : []),
     ].filter((s) => s > 0.2 && s < curve.length - 0.2);
     const steps = [...risen.flat(), ...(keep?.flat() ?? [])].filter(
       (s) => s > 0.5 && s < curve.length - 0.5,
@@ -289,7 +308,7 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
       : sampleFrames(curve, [...joints, ...steps], structure ? 5 : 12);
     const stations = frames.map((f) => f.s);
     const lines = !markings ? [] : street ? streetLines(c, stations, street) : corridorLines(c, stations); // prettier-ignore
-    const barriers = structure
+    const solid = structure
       ? corridorBarriers(c, use)
       : risen.length > 0
         ? corridorBarriers(c, use).flatMap((b) =>
@@ -299,6 +318,17 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
             }),
           )
         : [];
+    const barriers = openSides
+      ? solid.flatMap((b) =>
+          outsideOf(b.toS ?? curve.length, openSides[b.side])
+            .map(([a, z]): [number, number] => [
+              Math.max(a, b.fromS),
+              Math.min(z, b.toS ?? curve.length),
+            ])
+            .filter(([a, z]) => z - a > 1)
+            .map(([fromS, toS]) => ({ ...b, fromS, toS })),
+        )
+      : solid;
     const cuts = [0, ...crossed, ...steps, curve.length].sort((a, b) => a - b).filter((v, i, l) => i === 0 || v - l[i - 1] > 0.02); // prettier-ignore
     for (let i = 1; i < cuts.length; i++) {
       const middle = curve.sample((cuts[i - 1] + cuts[i]) / 2).position;
@@ -321,16 +351,28 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
         barriers: barriers.filter(
           (b) => b.fromS < own[own.length - 1].s && (b.toS ?? Infinity) > own[0].s,
         ),
-        frames: own.flatMap(({ s, position: p, tangent: t }) => [
-          round6(s),
-          p.x - origin.x,
-          quantize(p.y + (typeof lift === 'number' ? lift : lift(s))),
-          p.z - origin.z,
-          t.x,
-          t.y,
-          t.z,
-        ]),
-        edges: own.flatMap((f) => c.paved(f.s).map(quantize)),
+        frames: own.flatMap(({ s, position: p, tangent: t }) =>
+          o.compact
+            ? [
+                mm(s),
+                mm(p.x - origin.x),
+                mm(p.y + (typeof lift === 'number' ? lift : lift(s))),
+                mm(p.z - origin.z),
+                r4(t.x),
+                r4(t.y),
+                r4(t.z),
+              ]
+            : [
+                round6(s),
+                p.x - origin.x,
+                quantize(p.y + (typeof lift === 'number' ? lift : lift(s))),
+                p.z - origin.z,
+                t.x,
+                t.y,
+                t.z,
+              ],
+        ),
+        edges: own.flatMap((f) => c.paved(f.s).map(o.compact ? mm : quantize)),
         ...(pieceLines.length > 0 && { lines: pieceLines }),
         ...(onDeck && { deck: o.deck }),
         ...((structure || street?.edges) && { lampSpacing: o.lampSpacing }),

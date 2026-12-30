@@ -162,6 +162,43 @@ function faults(
       }
     }
   }
+  // Roads that meet have to be level with each other there.
+  const endOf = (r: NetRoad, start: boolean) => r.corridor.curve.sample(start ? 0 : r.corridor.curve.length).position; // prettier-ignore
+  const dropEnd = (r: NetRoad, start: boolean, why: string) =>
+    drop(r.chain, start ? 0 : r.chain.length, why);
+  const apart = (a: { x: number; y: number; z: number }, b: typeof a) =>
+    Math.abs(a.y - b.y) > 0.5 + 0.1 * Math.hypot(a.x - b.x, a.z - b.z);
+  for (const { arms } of net.clusters) {
+    const list = [...arms].sort((a, b) => rank(b.road.chain) - rank(a.road.chain));
+    list.forEach((arm, i) => {
+      const q = endOf(arm.road, arm.start);
+      if (list.slice(0, i).some((o) => apart(q, endOf(o.road, o.start)))) dropEnd(arm.road, arm.start, 'not level with the junction it leads to'); // prettier-ignore
+    });
+  }
+  for (const r of net.roads) {
+    for (const start of [true, false]) {
+      const m = start ? r.chain.start : r.chain.end;
+      if (m.kind !== 'side' || !m.through) continue;
+      const main = net.byChain.get(net.layout.chainOf.get(m.through[0])?.chain as Chain);
+      if (!main || main === r) continue;
+      const q = endOf(r, start);
+      const { curve } = main.corridor;
+      let near = { d: Infinity, y: q.y };
+      for (let s = 0; s <= curve.length; s += 3) {
+        const o = curve.sample(s).position;
+        const d = Math.hypot(o.x - q.x, o.z - q.z);
+        if (d < near.d) near = { d, y: o.y };
+      }
+      if (near.d < 30 && Math.abs(near.y - q.y) > 0.6) dropEnd(r, start, 'not level with the road it leads to'); // prettier-ignore
+    }
+    // A line that comes back over itself at the same level.
+    if (rank(r.chain) >= 5) continue;
+    const { curve } = r.corridor;
+    const list: { s: number; x: number; y: number; z: number }[] = [];
+    for (let s = 0; s < curve.length && curve.length < 900; s += 5) list.push({ s, ...curve.sample(s).position }); // prettier-ignore
+    const fold = list.find((a) => list.some((b) => b.s - a.s > 30 && Math.hypot(a.x - b.x, a.z - b.z) < r.width * 0.7 && Math.abs(a.y - b.y) > 0.3 && Math.abs(a.y - b.y) < 4)); // prettier-ignore
+    if (fold) drop(r.chain, r.corridor.toSource(fold.s) + r.cutStart, 'runs back over itself without room for a deck'); // prettier-ignore
+  }
   const byId = new Map(net.layout.chains.map((c) => [c.id, c]));
   const least = p.deckDepth + p.minClearHeight - 0.05;
   const ends = CORE_MAIN.flatMap((id) => {
@@ -285,11 +322,14 @@ function attempt(
     const dir = m.diverge ? 1 : -1;
     const [s0, t0] = [m.diverge ? branch.part.from : branch.part.to, m.diverge ? main.part.from : main.part.to]; // prettier-ignore
     const reach = half.get(branch.chain)! + half.get(main.chain)! + 2.2;
+    const levels = [layerOf(branch.chain), layerOf(main.chain)];
     for (let d = 9; d < 190; d += 9) {
       const [s, t] = [s0 + dir * d, t0 + dir * d];
       if (s < 0 || t < 0 || s > branch.chain.length || t > main.chain.length) break;
       const [p1, q1] = [along(branch.chain.line, s, true), along(main.chain.line, t, true)];
       if (Math.hypot(p1[0] - q1[0], p1[1] - q1[1]) > reach) break;
+      // One of them climbs away while the other stays below, side by side.
+      if (d > 20 && levels[0](s) !== levels[1](t)) break;
       ties.push({ a: [indexOf.get(branch.chain)!, s], b: [indexOf.get(main.chain)!, t] });
     }
   }
