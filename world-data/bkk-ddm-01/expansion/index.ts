@@ -65,19 +65,26 @@ export function expand(
     }
     // So they do in the sharp bends of small streets.
     if (street !== 'small') continue;
+    const walk = (from: number, step: 3 | -3) => {
+      let left = 5;
+      for (let i = from; i + step >= 0 && i + step < q.length; i += step) {
+        const d = [q[i + step] - q[i], q[i + step + 2] - q[i + 2]];
+        const l = Math.hypot(d[0], d[1]) || 1e-6;
+        if (l >= left) return [q[i] + (d[0] / l) * left, q[i + 1], q[i + 2] + (d[1] / l) * left];
+        left -= l;
+      }
+      return null;
+    };
+    // The turn over ten metres: a bend may be drawn with many small steps.
     for (let i = 3; i + 3 < q.length; i += 3) {
-      const [a, b] = [[q[i] - q[i - 3], q[i + 2] - q[i - 1]], [q[i + 3] - q[i], q[i + 5] - q[i + 2]]]; // prettier-ignore
-      const turn = Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]);
-      if (Math.abs(turn) < 0.22) continue;
-      const near = (from: number, d: number[]) => {
-        const f = Math.min(1, 6 / (Math.hypot(d[0], d[1]) || 1));
-        return [q[from] + d[0] * f, q[from + 1], q[from + 2] + d[1] * f];
-      };
-      drive.addPath(
-        [...near(i, [-a[0], -a[1]]), q[i], q[i + 1], q[i + 2], ...near(i, b)],
-        3.3,
-        0.8,
-      );
+      const [a, b] = [walk(i, -3), walk(i, 3)];
+      if (!a || !b) continue;
+      const [u, v] = [
+        [q[i] - a[0], q[i + 2] - a[2]],
+        [b[0] - q[i], b[2] - q[i + 2]],
+      ];
+      const turn = Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]);
+      if (Math.abs(turn) > 0.4) drive.addPath([...a, q[i], q[i + 1], q[i + 2], ...b], 3.3, 0.8);
     }
   }
   for (const [short, row] of Object.entries(MAIN_ROADS)) {

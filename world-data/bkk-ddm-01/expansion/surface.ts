@@ -66,8 +66,10 @@ export const setbackOf =
     const { stop, crossing } = paint(road, atStart);
     if (crossing) return STOP.crossing + 0.4;
     if (stop) return STOP.plain + 0.4;
-    // A barrier stands at the edge of the map.
-    if ((atStart ? road.chain.start : road.chain.end).kind === 'end') return 4; // prettier-ignore
+    const { parts, start, end } = road.chain;
+    // The researched core carries on without a gap; elsewhere an end of the map has a barrier.
+    if (parts[atStart ? 0 : parts.length - 1].link.core) return 0;
+    if ((atStart ? start : end).kind === 'end') return 4;
     // A side street ends in the middle of the road that it meets.
     const m = atStart ? road.chain.start : road.chain.end;
     if (m.kind !== 'side') return 0;

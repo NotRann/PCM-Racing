@@ -45,6 +45,16 @@
       "kind": "lanes without a road below",
       "lane": "turn near 6740,1130",
       "reason": "Turn from Soi Ramkhamhaeng 39 into a side street that joins it on a slope. The path of the traffic leaves the paved area for some metres."
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W156815149-5326@0-1",
+      "reason": "A ramp comes up beside the Sirat Expressway. Over about 12 m the two decks overlap at the edge while the ramp is still up to 0.7 m lower."
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W1008314468-18525@2-1",
+      "reason": "A ramp comes up beside the Sirat Expressway. Over about 12 m the two decks overlap at the edge while the ramp is still up to 0.7 m lower."
     }
   ]
 }

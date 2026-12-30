@@ -1,0 +1,405 @@
+{
+  "title": "Connectivity of the wider network",
+  "generatedBy": "npm run network:report",
+  "source": "REF-BKK-DDM-0061",
+  "boundary": {
+    "south": 13.695,
+    "west": 100.515,
+    "north": 13.79,
+    "east": 100.62
+  },
+  "mappedKm": 1927,
+  "connectedKm": 1755.6,
+  "leadsOutOrInKm": 88.8,
+  "closedKm": 82.6,
+  "coreKm": 13.8,
+  "components": 422,
+  "coreEnds": [
+    {
+      "road": "0001",
+      "begins": true,
+      "joined": true
+    },
+    {
+      "road": "0001",
+      "begins": false,
+      "joined": true
+    },
+    {
+      "road": "0002",
+      "begins": true,
+      "joined": true
+    },
+    {
+      "road": "0002",
+      "begins": false,
+      "joined": true
+    },
+    {
+      "road": "0005",
+      "begins": true,
+      "joined": true
+    },
+    {
+      "road": "0005",
+      "begins": false,
+      "joined": true
+    },
+    {
+      "road": "0006",
+      "begins": true,
+      "joined": true
+    },
+    {
+      "road": "0006",
+      "begins": false,
+      "joined": true
+    }
+  ],
+  "junctions": {
+    "paved": 571,
+    "withLights": 96,
+    "sideStreets": 9167,
+    "mergesAndExits": 463,
+    "deadEndsMapped": 5138,
+    "endsAtEdge": 349,
+    "otherEnds": [
+      {
+        "node": 701120623,
+        "at": [
+          3587,
+          -5055
+        ],
+        "kind": "tertiary"
+      },
+      {
+        "node": 5950346294,
+        "at": [
+          -3354,
+          -1566
+        ],
+        "kind": "secondary"
+      }
+    ]
+  },
+  "lanes": {
+    "count": 70638,
+    "km": 3588,
+    "mutuallyReachableKm": 2425,
+    "brokenLinks": 0,
+    "turnsNotAllowedByTheMap": 484
+  },
+  "failed": [
+    {
+      "link": 37,
+      "ways": [
+        19834674
+      ],
+      "metres": 499,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 5345,
+      "ways": [
+        156825472
+      ],
+      "metres": 46,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 8949,
+      "ways": [
+        211040181
+      ],
+      "metres": 207,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 22221,
+      "ways": [
+        25743323,
+        32039637,
+        751456116
+      ],
+      "metres": 362,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 1621,
+      "ways": [
+        55080327
+      ],
+      "metres": 155,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 22527,
+      "ways": [
+        156771528,
+        156771534
+      ],
+      "metres": 787,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 5876,
+      "ways": [
+        156966571
+      ],
+      "metres": 289,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 8141,
+      "ways": [
+        175683946
+      ],
+      "metres": 82,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 8985,
+      "ways": [
+        220429932
+      ],
+      "metres": 279,
+      "why": "runs back over itself without room for a deck"
+    },
+    {
+      "link": 13845,
+      "ways": [
+        668173591
+      ],
+      "metres": 148,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 11721,
+      "ways": [
+        461861534
+      ],
+      "metres": 146,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 11780,
+      "ways": [
+        463224404
+      ],
+      "metres": 371,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 18083,
+      "ways": [
+        933812308
+      ],
+      "metres": 139,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 18644,
+      "ways": [
+        1024429741
+      ],
+      "metres": 80,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 20127,
+      "ways": [
+        1223876456
+      ],
+      "metres": 76,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 22320,
+      "ways": [
+        152822806,
+        90534378,
+        210294514
+      ],
+      "metres": 557,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 22815,
+      "ways": [
+        210294522,
+        1180051079
+      ],
+      "metres": 424,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 23230,
+      "ways": [
+        864231122,
+        626333599,
+        32011930,
+        32011934
+      ],
+      "metres": 377,
+      "why": "grade too steep for the known order of levels"
+    },
+    {
+      "link": 8041,
+      "ways": [
+        167534425
+      ],
+      "metres": 181,
+      "why": "not level with the junction it leads to"
+    },
+    {
+      "link": 18619,
+      "ways": [
+        1022776967
+      ],
+      "metres": 6,
+      "why": "not level with the junction it leads to"
+    },
+    {
+      "link": 23638,
+      "ways": [
+        1023117001,
+        1023116998
+      ],
+      "metres": 223,
+      "why": "not level with the junction it leads to"
+    },
+    {
+      "link": 5268,
+      "ways": [
+        156810575
+      ],
+      "metres": 330,
+      "why": "runs back over itself without room for a deck"
+    },
+    {
+      "link": 8736,
+      "ways": [
+        207659171
+      ],
+      "metres": 184,
+      "why": "not level with the road it leads to"
+    },
+    {
+      "link": 14597,
+      "ways": [
+        698141790
+      ],
+      "metres": 51,
+      "why": "not level with the road it leads to"
+    },
+    {
+      "link": 12433,
+      "ways": [
+        546000201
+      ],
+      "metres": 86,
+      "why": "not level with the road it leads to"
+    },
+    {
+      "link": 13079,
+      "ways": [
+        623294297
+      ],
+      "metres": 50,
+      "why": "not level with the road it leads to"
+    },
+    {
+      "link": 14004,
+      "ways": [
+        685778264
+      ],
+      "metres": 238,
+      "why": "runs back over itself without room for a deck"
+    },
+    {
+      "link": 22382,
+      "ways": [
+        153174721,
+        685778297
+      ],
+      "metres": 56,
+      "why": "not level with the road it leads to"
+    },
+    {
+      "link": 13751,
+      "ways": [
+        641161921
+      ],
+      "metres": 56,
+      "why": "too little height at a crossing (2.4 m between OSM-W9166124-23 and OSM-W641161921-13751)"
+    },
+    {
+      "link": 21135,
+      "ways": [
+        1369219478
+      ],
+      "metres": 67,
+      "why": "too little height at a crossing (2.4 m between OSM-W9166124-23 and OSM-W1369219478-21133)"
+    },
+    {
+      "link": 9038,
+      "ways": [
+        225200196
+      ],
+      "metres": 47,
+      "why": "too little height at a crossing (2.4 m between OSM-W9166124-23 and OSM-W225200196-9033)"
+    },
+    {
+      "link": 23247,
+      "ways": [
+        863486912,
+        627094458,
+        627094457
+      ],
+      "metres": 121,
+      "why": "too little height at a crossing (4.0 m between OSM-W9166124-23 and OSM-W32045077-982)"
+    },
+    {
+      "link": 620,
+      "ways": [
+        25978873
+      ],
+      "metres": 210,
+      "why": "too little height at a crossing (2.9 m between OSM-W25744948-319 and OSM-W25978873-620)"
+    },
+    {
+      "link": 23710,
+      "ways": [
+        1177251441,
+        1177251444
+      ],
+      "metres": 459,
+      "why": "too little height at a crossing (-7.3 m between OSM-W25978873-620 and OSM-W25744948-319)"
+    }
+  ],
+  "reducedHeadroom": [
+    {
+      "upper": "LOC-BKK-DDM-0002",
+      "lower": "OSM-W32008424-878",
+      "metres": 6.9,
+      "at": [
+        -182,
+        1607
+      ]
+    }
+  ],
+  "scenery": {
+    "mapped": 102112,
+    "moved": 23059,
+    "left": 3195,
+    "invented": 106874
+  },
+  "counts": {
+    "walls": 352,
+    "patches": 571,
+    "raised": 7,
+    "shut": 96,
+    "signals": 608,
+    "medians": 1481
+  }
+}
