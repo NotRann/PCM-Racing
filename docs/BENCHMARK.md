@@ -4,6 +4,8 @@ A repeatable measurement of the finished stretch. It runs in the game itself, ne
 
 **The owner reports having run the benchmark on their own computer** after package 13. The report itself is not in the repository, and it was not found in the issues or in the folder the owner shared, so its state is **owner-run, not imported**. Until the text or the file `pcm-racing-benchmark.json` is added, no frame rate is quoted here and nothing is claimed about that graphics card.
 
+Package 15 made the world much larger. Results from before it do not describe the game any more; a new run is needed.
+
 The build machine has no graphics card. Its numbers for work per frame (draw calls, triangles, memory) are valid anywhere; its frame rates are not, and the report marks them `SOFTWARE RENDERING`.
 
 ## On your own computer
