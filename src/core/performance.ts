@@ -36,6 +36,10 @@ export class RollingStat {
     this.count = Math.min(this.count + 1, this.samples.length);
   }
 
+  get last(): number {
+    return this.samples[(this.next + this.samples.length - 1) % this.samples.length];
+  }
+
   get mean(): number {
     let sum = 0;
     for (let i = 0; i < this.count; i++) sum += this.samples[i];

@@ -12,6 +12,8 @@ export interface GameUiActions {
   run(course: string): void;
   /** Measures how fast the game runs here and then shows the report. */
   speedTest(): void;
+  /** Measures all settings one after the other; the page reloads in between. */
+  benchmark(): void;
   /** Ends a timed run and leaves the vehicle where it is. */
   freeRoam(): void;
   resume(): void;
@@ -62,6 +64,8 @@ export class GameUi {
   course: string | null = null;
   /** Text of the last speed test. */
   report = '';
+  /** The same as data, for saving. */
+  reportData: unknown = null;
 
   constructor(
     parent: HTMLElement,
@@ -460,12 +464,24 @@ export class GameUi {
     return h(
       'main',
       { class: 'menu wide' },
-      h('h1', {}, 'Speed test'),
+      h('h1', {}, this.reportData ? 'Benchmark' : 'Speed test'),
       box,
       note,
       this.button('Copy', () => void copy(), { class: 'primary', 'data-first': '' }),
+      this.reportData ? this.button('Save as file', () => this.saveReport()) : null,
+      this.reportData
+        ? null
+        : this.button('Full benchmark, about 15 minutes', this.actions.benchmark),
       this.button('Main menu', this.actions.menu),
     );
+  }
+
+  private saveReport(): void {
+    const text = JSON.stringify(this.reportData, null, 2);
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = h('a', { href: url, download: 'pcm-racing-benchmark.json' });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   private credits(): HTMLElement {

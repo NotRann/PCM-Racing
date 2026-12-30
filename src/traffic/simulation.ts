@@ -268,6 +268,13 @@ export class TrafficSimulation {
     this.clock = 0;
   }
 
+  /** Empties the roads and begins the same sequence of random choices again. */
+  restart(): void {
+    this.clear();
+    this.random = this.options.seed;
+    this.clock = 0;
+  }
+
   step(dt: number, player: PlayerPresence): void {
     this.clock -= dt;
     if (this.clock <= 0) {

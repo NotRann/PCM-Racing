@@ -1,5 +1,12 @@
 import './ui/style.css';
 import { App } from './app';
+import {
+  benchmarkText,
+  loadPlan,
+  planFrom,
+  savePlan,
+  type BenchmarkPlan,
+} from './gameplay/benchmark';
 import { loadSettings } from './gameplay/settings';
 import { QUALITY, type QualityLevel } from './rendering/quality';
 import { showFatalError } from './ui/errorScreen';
@@ -23,6 +30,43 @@ function automaticQuality(): QualityLevel {
   return cores >= 12 ? 'high' : 'medium';
 }
 
+/** Measures the settings that are still open, one per page load, and shows the report at the end. */
+async function benchmark(app: App, plan: BenchmarkPlan, ui: HTMLElement): Promise<void> {
+  const note = document.createElement('p');
+  note.className = 'loading';
+  note.setAttribute('role', 'status');
+  ui.append(note);
+  const { quality, backend } = plan.configs[0];
+  const total = plan.results.length + plan.configs.length;
+  const timer = setInterval(() => {
+    const p = app.benchmarkProgress;
+    if (!p) return;
+    note.textContent = `Benchmark ${plan.results.length + 1} of ${total}: ${quality}, ${backend}. ${p.title} (${Math.round(p.share * 100)} %). Leave this window in front.`;
+  }, 500);
+  const { backend: used } = app.graphics;
+  // Without WebGPU there is nothing new to measure.
+  const missing = backend === 'webgpu' && used !== 'WebGPU';
+  const cases = missing ? [] : await app.runBenchmark(plan.runs, plan.seconds);
+  clearInterval(timer);
+  plan.configs.shift();
+  plan.results.push({ quality, askedBackend: backend, runs: plan.runs, cases, ...app.graphics });
+  if (plan.configs.length > 0) {
+    savePlan(sessionStorage, plan);
+    location.reload();
+    return;
+  }
+  savePlan(sessionStorage, null);
+  history.replaceState(null, '', location.pathname);
+  note.remove();
+  const about = {
+    build: __BUILD__,
+    browser: navigator.userAgent,
+    threads: navigator.hardwareConcurrency ?? 'unknown',
+    screen: `${screen.width} x ${screen.height} at ${devicePixelRatio}`,
+  };
+  app.showReport(benchmarkText(plan.results, about), { ...about, results: plan.results });
+}
+
 async function main(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#view');
   const ui = document.querySelector<HTMLElement>('#ui');
@@ -35,7 +79,10 @@ async function main(): Promise<void> {
   };
   const world = WORLDS.find((w) => w === query.get('world')) ?? WORLDS[0];
   const { quality } = loadSettings();
-  const asked = query.get('quality') ?? quality;
+  const plan = query.has('benchmark')
+    ? (loadPlan(sessionStorage) ?? planFrom(query))
+    : (savePlan(sessionStorage, null), null);
+  const asked = plan?.configs[0]?.quality ?? query.get('quality') ?? quality;
   const loading = document.createElement('p');
   loading.className = 'loading';
   loading.setAttribute('role', 'status');
@@ -44,10 +91,10 @@ async function main(): Promise<void> {
   try {
     app = await App.create(canvas, ui, {
       worldUrl: new URL(`${import.meta.env.BASE_URL}world/${world}`, location.href).href,
-      forceWebGL: query.get('backend') === 'webgl',
+      forceWebGL: (plan?.configs[0]?.backend ?? query.get('backend')) === 'webgl',
       gpuTiming: query.has('profile'),
       onDeviceLost,
-      vehicleId: query.get('vehicle'),
+      vehicleId: plan ? 'double-cab-pickup' : query.get('vehicle'),
       quality: asked in QUALITY ? (asked as QualityLevel) : automaticQuality(),
       baseUrl: new URL(import.meta.env.BASE_URL, location.href).href,
       // The engineering world has no menu entry; it opens straight on the road.
@@ -56,6 +103,7 @@ async function main(): Promise<void> {
     if (import.meta.env.DEV || query.has('debug-api')) window.__PCM__ = app;
     loading.remove();
     app.start();
+    if (plan) await benchmark(app, plan, ui);
   } catch (error) {
     console.error(error);
     showFatalError(

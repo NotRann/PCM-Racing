@@ -22,6 +22,13 @@ import type { GeoPoint } from './geography/transverseMercator';
 import { WorldProjection } from './geography/worldProjection';
 import type { CollisionQuery, PhysicsSystem, VehiclePose, VehicleState } from './physics/types';
 import { WallIndex } from './physics/wallIndex';
+import {
+  BENCHMARK_DAY,
+  BENCHMARK_SIZE,
+  BenchmarkRunner,
+  type BenchmarkCase,
+  type CaseResult,
+} from './gameplay/benchmark';
 import { SpeedTest } from './gameplay/speedTest';
 import { TimedRun, formatTime, type TimedCourse } from './gameplay/timedRun';
 import { WheelPhysics } from './physics/wheelPhysics';
@@ -155,6 +162,8 @@ export class App {
   private station: { road: string; s: number } | null = null;
   private run: TimedRun | null = null;
   private speedTest: SpeedTest | null = null;
+  private benchmark: { runner: BenchmarkRunner; done: (r: CaseResult[]) => void } | null = null;
+  private flight = 0;
   private readonly touch: TouchControls;
   private lastFrame = 0;
   private lastPanel = 0;
@@ -213,6 +222,9 @@ export class App {
         start: () => this.startDriving(),
         run: (id) => this.startRun(id),
         speedTest: () => this.startSpeedTest(),
+        benchmark: () => {
+          location.search = '?benchmark=low,medium,high&backends=webgl,webgpu';
+        },
         freeRoam: () => {
           this.endRun();
           this.setPhase('driving');
@@ -306,6 +318,107 @@ export class App {
     this.setPhase('driving');
   }
 
+  /** Runs every case of the benchmark and hands back the medians. */
+  runBenchmark(runs: number, seconds: number): Promise<CaseResult[]> {
+    this.engine.startTiming();
+    this.settings = { ...this.settings, traffic: 'normal', dayMinutes: 0 };
+    if (this.spec.id !== DOUBLE_CAB_PICKUP.id) this.changeVehicle(DOUBLE_CAB_PICKUP.id);
+    this.headlights = 'auto';
+    this.engine.resize(BENCHMARK_SIZE.width, BENCHMARK_SIZE.height, 1);
+    const place = (c: BenchmarkCase) => this.benchmarkPlace(c);
+    const runner = new BenchmarkRunner(
+      {
+        prepare: (c) => {
+          const lane = place(c);
+          this.setPhase('driving');
+          this.hud.root.classList.add('hud-off');
+          this.engine.mirrorsOn = c.mirrors;
+          this.traffic.restart();
+          this.weather.set(c.weather, true);
+          this.setTime(c.hours);
+          this.setCamera(c.camera === 'flight' ? 'free' : c.camera);
+          this.flight = 0;
+          if (c.camera === 'flight') this.fly(lane);
+        },
+        busy: () => {
+          const s = this.streamer.stats();
+          return s.loading + s.waiting + this.engine.sectors.pending > 0;
+        },
+        sample: (frameMs) => {
+          const e = this.engine.stats();
+          const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory;
+          return {
+            frameMs, cpuMs: this.profiler.cpu.last, gpuMs: e.gpuFrameMs, drawCalls: e.last.drawCalls,
+            triangles: e.last.triangles, gpuBytes: e.gpuMemoryBytes, heapBytes: heap?.usedJSHeapSize ?? null,
+          }; // prettier-ignore
+        },
+        advance: (c, s) => {
+          this.flight += s * 60;
+          this.fly(this.benchmarkLane(c));
+        },
+        sectors: () => {
+          const s = this.streamer.stats();
+          return { loads: s.totalLoads, lastLoadMs: s.lastLoadMs };
+        },
+      },
+      runs,
+      seconds,
+    );
+    return new Promise((done) => (this.benchmark = { runner, done }));
+  }
+
+  private benchmarkLane(c: BenchmarkCase): { lane: LaneTrack; from: number } {
+    const course = this.source.manifest.courses?.[0];
+    const lane = this.lanes.find((l) => l.data.id === course?.laneId) ?? this.lanes[0];
+    const from = c.camera === 'flight' ? 0 : (course?.checkpoints[2] ?? 0);
+    return { lane, from: lane.fromStation(from) ?? 5 };
+  }
+
+  private benchmarkPlace(c: BenchmarkCase): { lane: LaneTrack; from: number } {
+    const spot = this.benchmarkLane(c);
+    const p = spot.lane.place(spot.from);
+    this.teleport({ position: { x: p.x, y: p.y + 0.02, z: p.z }, heading: p.heading });
+    return spot;
+  }
+
+  private fly({ lane, from }: { lane: LaneTrack; from: number }): void {
+    const p = lane.place(Math.min(lane.length - 5, from + this.flight));
+    Object.assign(this.freeCamera, {
+      position: { x: p.x, y: p.y + 3, z: p.z }, heading: p.heading, pitch: -0.03,
+    }); // prettier-ignore
+  }
+
+  private followBenchmark(frameMs: number): void {
+    const b = this.benchmark;
+    if (!b) return;
+    const results = b.runner.frame(frameMs);
+    if (!results) return;
+    this.benchmark = null;
+    this.engine.mirrorsOn = true;
+    this.hud.root.classList.remove('hud-off');
+    b.done(results);
+  }
+
+  get benchmarkProgress(): { share: number; title: string } | null {
+    const r = this.benchmark?.runner;
+    return r ? { share: r.progress, title: r.current.title } : null;
+  }
+
+  get graphics(): { backend: string; device: string; width: number; height: number } {
+    return {
+      backend: this.engine.stats().backend, device: this.engine.device,
+      width: this.canvas.width, height: this.canvas.height,
+    }; // prettier-ignore
+  }
+
+  /** Shows a finished measurement in the menu. */
+  showReport(text: string, data?: unknown): void {
+    this.ui.report = text;
+    this.ui.reportData = data ?? null;
+    this.setPhase('menu');
+    this.ui.show('report');
+  }
+
   /** Stands in the finished stretch, by day, and measures. */
   private startSpeedTest(): void {
     const course = this.source.manifest.courses?.[0];
@@ -338,6 +451,7 @@ export class App {
     const r = test.result;
     const e = this.engine.stats();
     const { cpu, phases } = this.profiler;
+    this.ui.reportData = null;
     this.ui.report = [
       `PCM Racing speed test, build ${__BUILD__}`,
       `${r.fps.toFixed(1)} frames a second (${r.meanMs.toFixed(1)} ms mean, ${r.p95Ms.toFixed(1)} ms p95, ${r.worstMs.toFixed(1)} ms worst, ${r.frames} frames)`,
@@ -347,8 +461,7 @@ export class App {
       `Graphics: ${this.engine.device}`,
       `Processor threads ${navigator.hardwareConcurrency ?? 'unknown'}; ${navigator.userAgent}`,
     ].join('\n');
-    this.setPhase('menu');
-    this.ui.show('report');
+    this.showReport(this.ui.report);
   }
 
   private endRun(): void {
@@ -550,7 +663,7 @@ export class App {
   }
 
   private updateSun(): void {
-    const date = new Date();
+    const date = this.benchmark ? new Date(BENCHMARK_DAY) : new Date();
     date.setUTCHours(0, Math.round((this.hours - BANGKOK_UTC_OFFSET_HOURS) * 60), 0, 0);
     this.sun = sunDirection(sunPosition(date, this.projection.toGeo(this.focus)));
   }
@@ -699,6 +812,7 @@ export class App {
     this.profiler.endFrame(frameMs);
     this.followRun(dt);
     this.followSpeedTest(frameMs);
+    this.followBenchmark(frameMs);
 
     const v = this.vehicle;
     this.audio?.update(
@@ -909,6 +1023,7 @@ export class App {
   private listen(): void {
     const { signal } = this.cleanup;
     const resize = () =>
+      !this.benchmark &&
       this.engine.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     resize();
     window.addEventListener('resize', resize, { signal });
