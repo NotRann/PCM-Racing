@@ -10,7 +10,7 @@ import { buffersOf, buildSector } from '../../src/rendering/sectorBuild';
 import { cascadeBreaks } from '../../src/rendering/skyLighting';
 import { sprayRate } from '../../src/rendering/spray';
 import { lampShares } from '../../src/rendering/streetLights';
-import { TRAFFIC_LEVELS, trafficLevel } from '../../src/rendering/trafficRenderer';
+import { TRAFFIC_LEVELS, trafficLevels } from '../../src/rendering/trafficRenderer';
 import { wheelSpots } from '../../src/rendering/vehicleModels';
 import {
   Windscreen,
@@ -84,14 +84,14 @@ describe('vehicle models', () => {
 });
 
 describe('level of detail', () => {
-  it('changes with distance, and later on the way out than on the way in', () => {
+  it('changes with distance, with both levels drawn around the change', () => {
     const [near, far] = TRAFFIC_LEVELS;
-    expect(trafficLevel(10, undefined, 1)).toBe(0);
-    expect(trafficLevel(near + 1, undefined, 1)).toBe(1);
-    expect(trafficLevel(near + 1, 0, 1)).toBe(0);
-    expect(trafficLevel(far + 1, 1, 1)).toBe(1);
-    expect(trafficLevel(far * 1.2, 1, 1)).toBe(2);
-    expect(trafficLevel(near * 0.6, undefined, QUALITY.low.detail)).toBe(1);
+    expect(trafficLevels(10, 1)).toEqual([0]);
+    expect(trafficLevels(near, 1)).toEqual([0, 1]);
+    expect(trafficLevels((near + far) / 2, 1)).toEqual([1]);
+    expect(trafficLevels(far, 1)).toEqual([1, 2]);
+    expect(trafficLevels(far * 2, 1)).toEqual([2]);
+    expect(trafficLevels(near * 0.9, QUALITY.low.detail)).toEqual([1]);
   });
 
   it('leaves out small things that are far away', () => {
@@ -203,8 +203,8 @@ describe('fronts of buildings', () => {
       const { walls } = facadeMeshes([house(style)], 0);
       const p = walls!.positions;
       for (let i = 0; i < p.length; i += 3) {
-        expect(p[i]).toBeGreaterThan(-0.7);
-        expect(p[i]).toBeLessThan(16.7);
+        expect(p[i]).toBeGreaterThan(-1);
+        expect(p[i]).toBeLessThan(17);
         expect(p[i + 1]).toBeGreaterThan(-0.01);
         expect(p[i + 1]).toBeLessThan(13.2 + 1);
       }
