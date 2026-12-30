@@ -61,3 +61,25 @@ test('draws people, riders and wind through WebGPU at high quality', async ({ pa
   expect((await measurePicture(page)).colours).toBeGreaterThan(1500);
   expectNoErrors();
 });
+
+test('draws a street with traffic lights through WebGPU', async ({ page }) => {
+  test.setTimeout(1_800_000);
+  const expectNoErrors = watchForErrors(page);
+  await page.goto('/?debug-api&quality=high&drive');
+  const adapter = await page.evaluate(
+    async () => 'gpu' in navigator && (await navigator.gpu.requestAdapter()) !== null,
+  );
+  test.skip(!adapter, 'This machine offers no WebGPU adapter');
+  await waitForWorld(page);
+  await page.evaluate(() => {
+    const app = window.__PCM__!;
+    app.teleport(app.spawnPose('Sathon Tai Road'));
+  });
+  await waitForWorld(page);
+  await page.waitForTimeout(8000);
+  const s = await snapshot(page);
+  expect(s.render.backend).toBe('WebGPU');
+  expect(s.vehicle.roadId).toMatch(/^OSM-W/);
+  expect((await measurePicture(page)).colours).toBeGreaterThan(1500);
+  expectNoErrors();
+});
