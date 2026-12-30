@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0061",
+  "type": "map-data",
+  "title": "OpenStreetMap roads, restrictions, signals, crossings and barriers, central Bangkok, box 13.695,100.515,13.790,100.620",
+  "source": "Overpass API, public instance overpass.private.coffee, in tiles; query for each tile: way[highway] of all driven kinds, relation[type=restriction], node[highway=traffic_signals|crossing|stop|give_way], node[barrier]; out body geom. Fetched in 16 tiles; the exact text of the tile queries was not kept",
+  "url": "https://overpass.private.coffee/api/interpreter",
+  "creator": "OpenStreetMap contributors",
+  "captured": null,
+  "obtained": "2026-12-30",
+  "coverage": {
+    "lon": 100.5675,
+    "lat": 13.7425,
+    "heading": null
+  },
+  "accuracy": "Varies by mapper; not checked",
+  "licence": {
+    "name": "ODbL 1.0",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "© OpenStreetMap contributors",
+    "proof": "https://osmfoundation.org/wiki/Licence_and_Legal_FAQ"
+  },
+  "file": {
+    "storage": "pcm-osm-expansion-2026-12-30.json (outside Git); extract in world-data/bkk-ddm-01/expansion/",
+    "sha256": "e4c2a4164817f4fba340773d84400d3fb11e433b1a3838bae5343e473c3a6cb1"
+  },
+  "derivedFrom": [],
+  "limitations": "Same database as REF-BKK-DDM-0001 to -0003, so NOT independent evidence. The answers of the service were built from database states between 2026-12-23 and 2026-12-30. No heights. Lanes, widths and signals are mapped for part of the roads only. Coverage point is the centre of the box."
+}

@@ -16,6 +16,7 @@
     "world:build": "tsx scripts/build-world.ts",
     "world:validate": "tsx scripts/validate-world.ts",
     "vertical:derive": "tsx scripts/derive-vertical.ts",
+    "network:extract": "tsx scripts/extract-network.ts",
     "context:extract": "tsx scripts/extract-context.ts",
     "vehicle:figures": "tsx scripts/vehicle-figures.ts",
     "assumptions:report": "tsx scripts/assumptions-report.ts",

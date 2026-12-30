@@ -1,0 +1,29 @@
+{
+  "id": "REF-BKK-DDM-0062",
+  "type": "map-data",
+  "title": "OpenStreetMap building outlines, land, water, railways, trees and footbridges, central Bangkok, box 13.695,100.515,13.790,100.620",
+  "source": "Overpass API, public instance overpass.private.coffee, in tiles; query for each tile: way/relation[building]; way[natural|landuse|leisure|waterway|railway]; node[natural=tree]; way[highway=footway][bridge]; out body geom. The queries are recorded in world-data/bkk-ddm-01/expansion/osm-city.json",
+  "url": "https://overpass.private.coffee/api/interpreter",
+  "creator": "OpenStreetMap contributors",
+  "captured": null,
+  "obtained": "2026-12-30",
+  "coverage": {
+    "lon": 100.5675,
+    "lat": 13.7425,
+    "heading": null
+  },
+  "accuracy": "Varies by mapper; not checked",
+  "licence": {
+    "name": "ODbL 1.0",
+    "commercialUse": true,
+    "derivatives": true,
+    "attribution": "© OpenStreetMap contributors",
+    "proof": "https://osmfoundation.org/wiki/Licence_and_Legal_FAQ"
+  },
+  "file": {
+    "storage": "pcm-osm-expansion-2026-12-30.json (outside Git); extract in world-data/bkk-ddm-01/expansion/",
+    "sha256": "e4c2a4164817f4fba340773d84400d3fb11e433b1a3838bae5343e473c3a6cb1"
+  },
+  "derivedFrom": [],
+  "limitations": "Same database as REF-BKK-DDM-0061. 14,527 of 106,781 outlines have a height or a number of storeys; all other heights in the game are placeholders. Coverage point is the centre of the box."
+}
