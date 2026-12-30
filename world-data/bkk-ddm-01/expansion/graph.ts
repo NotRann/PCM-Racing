@@ -70,7 +70,7 @@ const CLASS: Record<string, RoadClass> = {
   living_street: 'local',
 }; // prettier-ignore
 
-/** Lanes for one direction where the map says nothing: a usual number (ASM-043). */
+/** Lanes for one direction where the map says nothing: a usual number (ASM-045). */
 const DEFAULT_LANES: Record<RoadClass, number> = {
   expressway: 3, ramp: 1, trunk: 3, primary: 3, secondary: 2, tertiary: 1, link: 1, local: 1,
 }; // prettier-ignore
@@ -134,7 +134,9 @@ export function buildGraph(
   source: RoadSource,
   leaveOut: ReadonlySet<number>,
   ends: readonly { core: CoreEnd; line: Plan[]; lanes: number; cls: RoadClass }[] = [],
+  mainLanes = 3,
 ): Graph {
+  for (const k of ['expressway', 'trunk', 'primary'] as const) DEFAULT_LANES[k] = mainLanes;
   const skipped: Graph['skipped'] = [];
   const parts: Omit<Link, 'id' | 'a' | 'b'>[] = [];
   for (const w of source.ways) {
@@ -241,6 +243,50 @@ export function turnRound(l: Link): void {
   l.layer.reverse();
   [l.lanes, l.back] = [l.back, l.lanes];
   [l.turns, l.turnsBack] = [l.turnsBack, l.turns];
+}
+
+/**
+ * Larger one-way roads that lead out of the region, or into it. They hang on the network at one end
+ * only, so they belong to it as far as the edge of the map data.
+ */
+export function tails(
+  graph: Graph,
+  inside: ReadonlySet<Link>,
+  without: { has(l: Link): boolean },
+  atEdge: (p: Plan) => boolean,
+): { out: Set<Link>; in: Set<Link> } {
+  const free = graph.links.filter((l) => !inside.has(l) && !without.has(l) && !l.core && RANK[l.cls] >= 2); // prettier-ignore
+  const core = new Set<number>();
+  for (const l of inside) for (const n of [l.a, l.b]) core.add(n);
+  const edge = new Set<number>();
+  for (const n of graph.nodes.values()) if (n.links.length === 1 && atEdge(n.at)) edge.add(n.id);
+  /** Links met when walking from the nodes `from`, along the traffic or against it. */
+  const walk = (from: ReadonlySet<number>, along: boolean): Set<Link> => {
+    const next = new Map<number, Link[]>();
+    for (const l of free) {
+      for (const n of l.oneway ? [along ? l.a : l.b] : [l.a, l.b]) next.set(n, [...(next.get(n) ?? []), l]); // prettier-ignore
+    }
+    const found = new Set<Link>();
+    const seen = new Set(from);
+    const open = [...from];
+    while (open.length > 0) {
+      const n = open.pop()!;
+      for (const l of next.get(n) ?? []) {
+        found.add(l);
+        const to = l.a === n ? l.b : l.a;
+        if (!seen.has(to)) {
+          seen.add(to);
+          open.push(to);
+        }
+      }
+    }
+    return found;
+  };
+  const both = (a: Set<Link>, b: Set<Link>) => new Set([...a].filter((l) => b.has(l)));
+  return {
+    out: both(walk(core, true), walk(edge, false)),
+    in: both(walk(core, false), walk(edge, true)),
+  };
 }
 
 /** Largest set of links from each of which every other can be reached by driving. */

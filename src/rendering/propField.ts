@@ -10,6 +10,7 @@ import {
   type Scene,
 } from 'three/webgpu';
 import type { Vec3 } from '../core/math';
+import { SECTOR_SIZE } from '../world/sectorGrid';
 import { PROP_STRIDE, type PropKind } from '../world/worldFormat';
 import { paintFor } from './carMaterial';
 import { levelsAt, setBand } from './detailFade';
@@ -62,6 +63,8 @@ export function propLevels(
   return template.far ? levelsAt(distance, [template.far.from * detail], MOVED) : [0];
 }
 
+/** Their own number is the plan of the lights, not a colour. */
+const LIT: ReadonlySet<PropKind> = new Set<PropKind>(['signal', 'signal-arm']);
 const GROWN: ReadonlySet<PropKind> = new Set<PropKind>(['tree', 'palm', 'bush', 'grass']);
 
 /** Repeatable number for a place, 0 to 1. */
@@ -165,8 +168,16 @@ export class PropField {
   ): void {
     const mine = (list: readonly number[], i: number) =>
       shapes === 1 || Math.floor(list[i + 5]) % shapes === shape;
+    // Sectors that lie wholly out of range are not looked at.
+    const reach = template.range * this.detail + MOVED;
+    const inRange = [...this.sectors.values()].filter(({ origin: o, props }) => {
+      if (!props[kind]) return false;
+      const dx = Math.max(o.x - eye.x, 0, eye.x - o.x - SECTOR_SIZE);
+      const dz = Math.max(o.z - eye.z, 0, eye.z - o.z - SECTOR_SIZE);
+      return Math.hypot(dx, dz) < reach + 90;
+    });
     let total = 0;
-    for (const { props } of this.sectors.values()) {
+    for (const { props } of inRange) {
       const list = props[kind] ?? [];
       for (let i = 0; i < list.length; i += PROP_STRIDE) if (mine(list, i)) total++;
     }
@@ -177,7 +188,7 @@ export class PropField {
     const up = new Vector3(0, 1, 0);
     const place = new Vector3();
     const size = new Vector3();
-    for (const { origin, props } of this.sectors.values()) {
+    for (const { origin, props } of inRange) {
       const list = props[kind];
       if (!list) continue;
       for (let i = 0; i < list.length; i += PROP_STRIDE) {
@@ -209,7 +220,10 @@ export class PropField {
           const n = level.count++;
           matrix.toArray(level.matrices, n * 16);
           level.own[n] = own;
-          if (level.paint) paintFor(list[i + 5] / 16 + 0.03).toArray(level.paint, n * 3);
+          if (level.paint && LIT.has(kind)) {
+            const plan = list[i + 5];
+            level.paint.set([Math.floor(plan / 10000), Math.floor(plan / 1000) % 10, plan % 1000], n * 3); // prettier-ignore
+          } else if (level.paint) paintFor(list[i + 5] / 16 + 0.03).toArray(level.paint, n * 3);
         }
       }
     }
@@ -239,7 +253,8 @@ export class PropField {
     const plain = kind === 'tree' || kind === 'palm';
     const make = (parts: PropPart[], distant = false, shade = false): Level => {
       const matrices = new Float32Array(room * 16);
-      const painted = kind === 'car' || kind === 'motorcycle';
+      const lit = LIT.has(kind);
+      const painted = kind === 'car' || kind === 'motorcycle' || lit;
       const paint = painted ? new Float32Array(room * 3) : null;
       const own = new Float32Array(room);
       const meshes = parts.map(({ geometry, material, shadow }) => {
@@ -250,12 +265,13 @@ export class PropField {
         number.setUsage(DynamicDrawUsage);
         g.setAttribute('own', number);
         if (paint) {
-          for (const name of ['paint', 'lower']) {
+          for (const name of lit ? ['paint'] : ['paint', 'lower']) {
             const a = new InstancedBufferAttribute(paint, 3);
             a.setUsage(DynamicDrawUsage);
             g.setAttribute(name, a);
           }
-          g.setAttribute('lights', new InstancedBufferAttribute(new Float32Array(room * 3), 3));
+          if (!lit)
+            g.setAttribute('lights', new InstancedBufferAttribute(new Float32Array(room * 3), 3));
         }
         const mesh = new InstancedMesh(g, material, room);
         mesh.instanceMatrix = new InstancedBufferAttribute(matrices, 16);

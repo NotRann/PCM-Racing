@@ -112,6 +112,8 @@ export interface FrameInput {
   visibility: number;
   /** True below a deck, where the eye opens up. */
   covered: boolean;
+  /** Clock of the traffic lights, seconds. */
+  signalTime: number;
   dt: number;
 }
 
@@ -372,6 +374,7 @@ export class RenderEngine {
     // A light breeze on clear days, more under clouds, squalls with the rain.
     const breeze = 0.32 + input.cloud * 0.22 + input.rain * 0.75;
     uniforms.wind.value += (breeze - uniforms.wind.value) * (1 - Math.exp(-input.dt / 4));
+    uniforms.signalTime.value = input.signalTime;
     uniforms.windTime.value = (uniforms.windTime.value + input.dt * (0.8 + uniforms.wind.value * 0.5)) % 3600; // prettier-ignore
     uniforms.originX.value = this.origin.x;
     uniforms.originZ.value = this.origin.z;

@@ -36,10 +36,14 @@ const fromNetwork = (network: RoadNetwork): WorldSource => ({
   check: () => validateNetwork(network).map((i) => `[${i.code}] ${i.subject}: ${i.message}`),
 });
 
+let built: ReturnType<typeof buildBangkokWorld> | null = null;
+/** Checked and written from the same build: it takes a minute. */
+export const bangkokWorld = () => (built ??= buildBangkokWorld());
+
 const bangkok: WorldSource = {
   id: WORLD_ID,
   build() {
-    const { manifest, tiles, traffic, evidence, life, backdrop } = buildBangkokWorld();
+    const { manifest, tiles, traffic, evidence, life, backdrop, map, expansion } = bangkokWorld();
     return {
       manifest,
       tiles,
@@ -48,11 +52,12 @@ const bangkok: WorldSource = {
         'evidence.json': evidence,
         'life.json': life,
         'backdrop.json': backdrop,
+        ...(map && { 'network.json': map }),
       },
-      summary: `${evidence.roads.length} roads, ${traffic.lanes.length} traffic lanes`,
+      summary: `${evidence.roads.length} researched roads, ${expansion?.net.roads.length ?? 0} mapped roads, ${expansion?.lanes.lanes.length ?? traffic.lanes.length} traffic lanes`, // prettier-ignore
     };
   },
-  check: () => checkBangkok(buildBangkokWorld()),
+  check: () => checkBangkok(bangkokWorld()),
 };
 
 /** The EXAT layer: no permission to use it (owner decision). */
@@ -60,11 +65,17 @@ const EXCLUDED = ['REF-BKK-DDM-0033'];
 
 /** Rules that the Bangkok world has to keep whatever values are chosen. */
 export function checkBangkok(world: ReturnType<typeof buildBangkokWorld>): string[] {
-  const out = validateTrafficNetwork(world.traffic, confirmedLinks());
+  const known0 = confirmedLinks();
+  const core = (id: string) => id.startsWith('LOC-');
+  // Between researched roads only confirmed turns; the wider network follows the mapped ones.
+  const out = validateTrafficNetwork(
+    { lanes: [...world.traffic.lanes, ...(world.expansion?.lanes.lanes ?? [])] },
+    (a, b) => !core(a) || !core(b) || known0.has(`${a}>${b}`),
+  );
   const { roads, assumptions } = world.evidence;
   out.push(...validateAssumptions(assumptions, EXCLUDED));
   const known = new Set(assumptions.map((a) => a.id));
-  for (let i = 1; i <= 60; i++) known.add(`REF-BKK-DDM-${String(i).padStart(4, '0')}`);
+  for (let i = 1; i <= 62; i++) known.add(`REF-BKK-DDM-${String(i).padStart(4, '0')}`);
   EXCLUDED.forEach((id) => known.delete(id));
   for (const r of roads) {
     for (const k of ['line', 'direction', 'height', 'clearance'] as const) {

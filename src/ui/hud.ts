@@ -2,6 +2,7 @@ import type { CameraMode } from '../camera/rigs';
 import type { VehicleState } from '../physics/types';
 import type { VehicleSpec } from '../vehicles/spec';
 import { h } from './dom';
+import { MiniMap } from './roadMapView';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const START = -220;
@@ -28,6 +29,8 @@ export class Hud {
   private readonly gear = h('div', { class: 'hud-gear' }, 'D1');
   private readonly road = h('div', { class: 'hud-road' });
   private readonly message = h('div', { class: 'hud-message', role: 'status', hidden: true });
+  readonly miniMap = new MiniMap();
+  private readonly guide = h('div', { class: 'hud-guide', hidden: true });
   private readonly run = h('div', { class: 'hud-run', hidden: true });
   private readonly runTime = h('strong', {}, '0:00.000');
   private readonly runInfo = h('span', {}, '');
@@ -44,7 +47,7 @@ export class Hud {
     const cluster = h('div', { class: 'hud-cluster' }, this.dial, h('div', { class: 'hud-digits' }, this.speed, h('div', { class: 'hud-unit' }, 'km/h'), this.gear)); // prettier-ignore
     this.blinkers.forEach((b) => (b.className = 'hud-blinker'));
     this.run.append(this.runTime, this.runInfo);
-    this.root.append(this.run, this.count, this.road, this.message, h('div', { class: 'hud-side' }, this.blinkers[0], cluster, this.blinkers[1])); // prettier-ignore
+    this.root.append(this.miniMap.canvas, this.guide, this.run, this.count, this.road, this.message, h('div', { class: 'hud-side' }, this.blinkers[0], cluster, this.blinkers[1])); // prettier-ignore
     parent.append(this.root);
   }
 
@@ -77,6 +80,12 @@ export class Hud {
     this.runTime.textContent = run.time;
     if (this.runInfo.textContent !== run.info) this.runInfo.textContent = run.info;
     if (this.count.textContent !== run.count) this.count.textContent = run.count;
+  }
+
+  /** The next change of road on the way to the goal, or null. */
+  showGuide(text: string | null): void {
+    this.guide.hidden = text === null;
+    if (text !== null && this.guide.textContent !== text) this.guide.textContent = text;
   }
 
   say(text: string, seconds = 4): void {

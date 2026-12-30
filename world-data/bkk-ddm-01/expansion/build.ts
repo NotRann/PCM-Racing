@@ -1,5 +1,6 @@
 import {
   buildCorridors,
+  table,
   type Corridor,
   type CorridorEnd,
   type CorridorSpec,
@@ -7,11 +8,11 @@ import {
 import { convexHull } from '../../../src/roads/compileNetwork';
 import type { WorldParameters } from '../../../src/world/data/assumptions/world-parameters';
 import { MAIN_ROADS, longId, stationOn } from '../roads';
-import { readJson, type SourceData } from '../sources';
+import { readJson, toPlan, type SourceData } from '../sources';
 import { along, layOut, type Chain, type Layout } from './chains';
-import { RANK, buildGraph, strongest, type CoreEnd, type Graph, type Link, type RoadClass } from './graph'; // prettier-ignore
+import { RANK, buildGraph, strongest, tails, type CoreEnd, type Graph, type Link, type RoadClass } from './graph'; // prettier-ignore
 import { solveHeights, type HeightResult, type Tie, type Track } from './heights';
-import { SHAPES, classOf, cut, oneWayLanes, twoWayLanes, widthOf } from './shapes';
+import { SHAPES, applyParameters, classOf, cut, oneWayLanes, twoWayLanes, widthOf } from './shapes';
 import { loadRoads, type Plan, type RoadSource } from './source';
 
 /** Roads of the researched core that are built from their own records. */
@@ -58,6 +59,10 @@ export interface Network {
   failed: Map<Link, string>;
   heights: HeightResult & { ids: string[] };
   components: number;
+  /** Links from each of which every other one of them can be reached. */
+  strong: Set<Link>;
+  /** Roads that leave or enter the region: open, but there is no way round. */
+  tails: { out: Set<Link>; in: Set<Link> };
   coreEnds: { road: string; begins: boolean; joined: boolean }[];
 }
 
@@ -89,6 +94,7 @@ export function buildNetwork(
   core: ReadonlyMap<string, Corridor>,
   p: WorldParameters,
 ): Network {
+  applyParameters(p);
   const source = loadRoads();
   const ends = CORE_MAIN.flatMap((road) => {
     const { line } = data.roads.get(longId(road))!;
@@ -105,7 +111,7 @@ export function buildNetwork(
       };
     });
   });
-  const graph = buildGraph(source, coreWays(), ends);
+  const graph = buildGraph(source, coreWays(), ends, Math.round(p.newMainLanes));
 
   // Which links one can drive to and from. The core joins its own ends.
   const endNode = endNodeOf(graph);
@@ -190,7 +196,9 @@ function attempt(
   p: WorldParameters,
 ): Network {
   const endNode = endNodeOf(graph);
-  const { inside, components } = strongest(graph, extra, failed);
+  const { inside: strong, components } = strongest(graph, extra, failed);
+  const ways = tails(graph, strong, failed, edgeOf(source));
+  const inside = new Set([...strong, ...ways.out, ...ways.in]);
   const layout = layOut(graph, inside, new Set());
   const chains = layout.chains;
 
@@ -313,6 +321,8 @@ function attempt(
     expresswayGrade: 0.045, grade: Math.min(0.07, p.maxGrade),
   }); // prettier-ignore
 
+  const room = roomFor(chains, half, heights.profiles, layout);
+
   // --- Cross-sections and lines -----------------------------------------------------------------
   const specs: CorridorSpec[] = [];
   const kept: { chain: Chain; cls: RoadClass; a: number; b: number; against: number }[] = [];
@@ -366,6 +376,14 @@ function attempt(
       return [s, out];
     });
     if (right.length === 1 && right[0][0] === 0) right.push([b - a, right[0][1]]);
+    // Narrower lanes stay in the middle of the mapped line.
+    const own = room[k];
+    if (own) {
+      const rows = [...right.map(([s]) => s), ...own.map(([s]) => s - a)].filter((s) => s >= 0 && s <= b - a); // prettier-ignore
+      const old = right.map((q): [number, number] => [...q]);
+      right.length = 0;
+      for (const s of [...new Set(rows)].sort((x, y) => x - y)) right.push([s, table(old, s) * table(own, s + a)]); // prettier-ignore
+    }
     specs.push({
       id: chain.id,
       line: cut(chain.line, a, b),
@@ -375,6 +393,7 @@ function attempt(
       rightLanes: right[0][1] / lane,
       right,
       against,
+      ...(room[k] && { squeeze: room[k].map(([s, v]): [number, number] => [s - a, v]) }),
       shoulders: shape.shoulders,
       smoothing: Math.min(shape.smoothing, Math.max(1, (b - a) / 6)),
       straightEnds: true,
@@ -429,12 +448,93 @@ function attempt(
     failed,
     heights: { ...heights, ids: tracks.map((t) => t.id) },
     components,
+    strong,
+    tails: ways,
     coreEnds: CORE_MAIN.flatMap((road) => [true, false].map((begins) => {
       const l = endNode(road, begins);
       return { road, begins, joined: !!l && inside.has(l) && layout.meetings.get(begins ? l.a : l.b)!.arms.length > 1 };
     })),
   }; // prettier-ignore
 } // prettier-ignore
+
+/**
+ * Share of its usual width that each road has room for. Mapped lines of two directions often lie
+ * closer together than usual lanes need; both then get narrower lanes instead of covering each other.
+ */
+function roomFor(
+  chains: readonly Chain[],
+  half: ReadonlyMap<Chain, number>,
+  profiles: readonly [number, number][][],
+  layout: Layout,
+): ([number, number][] | null)[] {
+  const STEP = 10;
+  const CELL = 30;
+  const NARROWEST = 0.74;
+  interface Spot { k: number; s: number; p: Plan; h: number; y: number } // prettier-ignore
+  const grid = new Map<string, Spot[]>();
+  const spots: Spot[][] = chains.map((c, k) => {
+    const out: Spot[] = [];
+    if (RANK[classOf(c)] < 2) return out;
+    const n = Math.max(1, Math.round(c.length / STEP));
+    for (let i = 0; i <= n; i++) {
+      const s = (i / n) * c.length;
+      const p = along(c.line, s, true);
+      const [a, b] = [along(c.line, Math.max(0, s - 3), true), along(c.line, s + 3, true)];
+      out.push({ k, s, p, h: Math.atan2(b[0] - a[0], b[1] - a[1]), y: table(profiles[k], s) });
+    }
+    return out;
+  });
+  const key = (p: Plan) => `${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)}`;
+  for (const q of spots.flat()) grid.set(key(q.p), [...(grid.get(key(q.p)) ?? []), q]);
+  // Roads that leave or join each other run side by side by intention.
+  const joined = new Set<string>();
+  const pair = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`);
+  const index = new Map(chains.map((c, i) => [c, i]));
+  for (const m of layout.meetings.values()) {
+    if (m.kind !== 'flow') continue;
+    const [a, b] = [m.branch!, m.through![0]].map((l) => index.get(layout.chainOf.get(l)!.chain)!);
+    joined.add(pair(a, b));
+  }
+  return spots.map((list, k) => {
+    if (list.length === 0) return null;
+    const share = list.map((q) => {
+      let least = 1;
+      const [i, j] = [Math.floor(q.p[0] / CELL), Math.floor(q.p[1] / CELL)];
+      for (let a = i - 1; a <= i + 1; a++) {
+        for (let b = j - 1; b <= j + 1; b++) {
+          for (const o of grid.get(`${a},${b}`) ?? []) {
+            if (o.k === k || Math.abs(o.y - q.y) > 3 || joined.has(pair(o.k, k))) continue;
+            if (Math.abs(Math.sin(o.h - q.h)) > 0.25) continue;
+            const [dx, dy] = [o.p[0] - q.p[0], o.p[1] - q.p[1]];
+            if (Math.abs(dx * Math.sin(q.h) + dy * Math.cos(q.h)) > STEP * 0.6) continue;
+            const apart = Math.abs(dx * Math.cos(q.h) - dy * Math.sin(q.h));
+            const need = half.get(chains[k])! + half.get(chains[o.k])! + 0.5;
+            // Closer than half of that is one place mapped twice, not two roads.
+            if (apart < need && apart > need * 0.5) least = Math.min(least, apart / need);
+          }
+        }
+      }
+      return Math.max(NARROWEST, least);
+    });
+    if (share.every((v) => v > 0.995)) return null;
+    // Change over some length, never in a step.
+    const wide = share.map((_, i) => Math.min(...share.slice(Math.max(0, i - 3), i + 4)));
+    const soft = wide.map((_, i) => {
+      const part = wide.slice(Math.max(0, i - 3), i + 4);
+      return part.reduce((a, b) => a + b, 0) / part.length;
+    });
+    return list.map((q, i): [number, number] => [q.s, soft[i]]);
+  });
+}
+
+/** True for places at the edge of the box that was fetched, or beyond it. */
+export function edgeOf(source: RoadSource): (p: Plan) => boolean {
+  const [s, w, n, e] = source.source.box;
+  const [x0, y0] = toPlan([w, s]);
+  const [x1, y1] = toPlan([e, n]);
+  const near = 60;
+  return ([x, y]) => x < x0 + near || x > x1 - near || y < y0 + near || y > y1 - near;
+}
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 

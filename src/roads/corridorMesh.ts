@@ -47,6 +47,7 @@ const LINE: Record<LineStyle, { width: number; dash: number; period: number }> =
   'solid-yellow': { width: 0.15, dash: 0, period: 0 },
   // MRK-TH-005 and MRK-TH-007 in references/traffic/TH-ROAD-MARKINGS.json.
   'dashed-white': { width: 0.15, dash: 3, period: 12 },
+  'dashed-yellow': { width: 0.13, dash: 3, period: 12 },
   'wide-white': { width: 0.25, dash: 2, period: 6 },
 };
 const LIFT = 0.012;
@@ -151,7 +152,9 @@ export function addCorridorPiece(
   full: boolean,
 ): void {
   const all = piecePoints(piece);
-  const rows = full ? all : all.filter((_, i) => i % 4 === 0 || i === all.length - 1);
+  // Streets have frames only where they bend, so there is nothing to leave out.
+  const dense = all[all.length - 1].s - all[0].s < all.length * 7;
+  const rows = full || !dense ? all : all.filter((_, i) => i % 4 === 0 || i === all.length - 1);
   // Red: 1000 on a deck, with joints, plus the distance from the left edge. Green: 1000 with lamp
   // light, plus the distance from the right edge. Blue: use.
   const color = (r: Row, lateral = 0) => [
@@ -166,7 +169,10 @@ export function addCorridorPiece(
     (r) => [r.right, 0],
     { road: true, color },
   );
-  if (piece.deck === undefined) return;
+  if (piece.deck === undefined) {
+    if (full && piece.lines) addLines(out.markings, piece, all);
+    return;
+  }
   addDeck(out.concrete, rows, piece.deck, ground);
   if (out.shade && full) addShade(out.shade, rows, ground);
   for (const b of piece.barriers) {
@@ -303,7 +309,7 @@ function addParapet(
 function addLines(out: MeshBuilder, piece: RoadPiece, rows: readonly Row[]): void {
   for (const line of piece.lines ?? []) {
     const { width, dash, period } = LINE[line.style];
-    const color = line.style === 'solid-yellow' ? YELLOW : WHITE;
+    const color = line.style.endsWith('yellow') ? YELLOW : WHITE;
     const from = line.points[0];
     const to = line.points[line.points.length - 2];
     const paint = (a: number, b: number) => {

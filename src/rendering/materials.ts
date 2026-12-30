@@ -77,6 +77,8 @@ export interface WorldUniforms {
   /** Strength of the wind, 1 for a fresh breeze, and its own clock in seconds. */
   wind: { value: number };
   windTime: { value: number };
+  /** Clock of the traffic lights, seconds. */
+  signalTime: { value: number };
 }
 
 /** Physically based materials shared by all sectors. Texture coordinates are in metres. */
@@ -147,6 +149,7 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
   const skyShare = uniform(0.3);
   const wind = uniform(0.35);
   const windTime = uniform(0);
+  const signalTime = uniform(0);
   const plan = positionWorld.xz.add(vec2(originX, originZ));
 
   // --- Asphalt -----------------------------------------------------------------------------
@@ -684,7 +687,7 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
   return {
     ...materials,
     uniforms: {
-      wetness, night, originX, originZ, skyShare, wind, windTime,
+      wetness, night, originX, originZ, skyShare, wind, windTime, signalTime,
       sunWay: sunWay as unknown as { value: Vector3 },
       sunLight: sunLight as unknown as { value: Color },
     }, // prettier-ignore

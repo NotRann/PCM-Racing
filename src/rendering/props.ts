@@ -19,7 +19,8 @@ import { PROP_STRIDE, type PropKind, type Scenery } from '../world/worldFormat';
 import { createBoardTexture, sectorBoards } from './boards';
 import { carMaterial } from './carMaterial';
 import type { WorldUniforms } from './materials';
-import { box, merged, post } from './shapes';
+import { box, merged, post, tinted } from './shapes';
+import { signalMaterial } from './signalMaterial';
 import { always, bandMask } from './detailFade';
 import { grassTuft, plantMaterial, wholePlant, type PlantName, type Plants } from './plants';
 import { FINE } from './skyLighting';
@@ -108,12 +109,14 @@ export class PropLibrary {
         far: { from, parts: [part(wholePlant(model, 1), leaves, name !== 'shrub')] },
       };
     };
+    const lights = signalMaterial(uniforms);
     this.cars = carMaterial(uniforms, { parked: true, surroundings });
     this.owned.push(
       picture,
       leaves,
       blades,
       repeated,
+      lights,
       plants.leaves,
       plants.grass,
       this.cars,
@@ -167,6 +170,8 @@ export class PropLibrary {
         false,
       ),
       tank: solid(560, tank(), false),
+      signal: { parts: [part(signal(), lights, false)], range: 260 },
+      'signal-arm': { parts: [part(signalArm(), lights, false)], range: 420 },
       car: {
         parts: [part(wholeVehicle(parked.car, 1), this.cars, false)],
         range: 300,
@@ -250,6 +255,34 @@ function lamp(far = false): BufferGeometry {
       rotation: new Euler(0, 0, 0.06),
     }),
     box([0.6, 0.03, 0.22], [2.36, 9.71, 0], LAMP, { rotation: new Euler(0, 0, 0.06), glow: 1 }),
+  ]);
+}
+
+/** Three lamps in a housing, facing traffic that drives towards -z. `glow` tells them apart. */
+function head(x: number, y: number, z: number): BufferGeometry[] {
+  return [
+    box([0.36, 1.12, 0.2], [x, y, z], DARK),
+    ...[0, 1, 2].flatMap((k) => [
+      tinted(post(0.125, 0.03, [0, 0, 0], WHITE, 0.125, 14).rotateX(Math.PI / 2).translate(x, y + 0.35 - k * 0.35, z + 0.1), WHITE, k + 1), // prettier-ignore
+      box([0.3, 0.02, 0.2], [x, y + 0.5 - k * 0.35, z + 0.19], DARK),
+    ]),
+  ];
+}
+function signal(): BufferGeometry {
+  return merged([
+    post(0.07, 3.5, [0, 0, 0], STEEL, 0.06, 8),
+    post(0.18, 0.12, [0, 0, 0], CONCRETE, 0.16, 8),
+    ...head(0, 3.0, 0.12),
+  ]);
+}
+/** Reaches over the lanes to its right. */
+function signalArm(): BufferGeometry {
+  return merged([
+    post(0.13, 6.4, [0, 0, 0], STEEL, 0.09, 8),
+    post(0.26, 0.16, [0, 0, 0], CONCRETE, 0.24, 8),
+    box([4.9, 0.1, 0.1], [2.4, 6.15, 0], STEEL, { rotation: new Euler(0, 0, 0.03) }),
+    ...head(4.4, 5.85, 0.12),
+    ...head(0, 3.3, 0.16),
   ]);
 }
 

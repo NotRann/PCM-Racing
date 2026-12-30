@@ -1,12 +1,15 @@
 import { buildCorridors, type Corridor } from '../../src/roads/corridor';
 import { compileCorridors, type CorridorUse, type TileSet } from '../../src/roads/compileCorridors';
 import type { WorldParameters } from '../../src/world/data/assumptions/world-parameters';
+import { SECTOR_SIZE, sectorAt, sectorId } from '../../src/world/sectorGrid';
 import type { AreaKind, BuildingStyle, PropKind } from '../../src/world/worldFormat';
 import { MAIN_ROADS, PLAZA, SHOWCASE, longId, shortId, stationOn } from './roads';
 import { distanceOutside, readJson, toPlan, type SourceData } from './sources';
 import { addInfill } from './infill';
 import { lifeOf, walkways, type LifeData, type Side } from './life';
 import { CELL, Occupancy, hash, type Plan } from './occupancy';
+import type { RoadField } from './expansion/field';
+import type { CitySource } from './expansion/source';
 import { beside } from './world';
 
 /**
@@ -29,7 +32,27 @@ interface BuildingFeature {
 interface Metadata {
   buildings: Record<string, { height?: { value: number | null } }>;
 }
+/** The wider network, where the world has one. */
+export interface Wider {
+  /** Streets on the ground that belong to it, with their kind. */
+  streets: { id: number; kind: string; corridor: Corridor }[];
+  /** Streets that are on the map but shut. */
+  closed: { id: string; line: Plan[]; width: number }[];
+  service: { osm: number; line: Plan[] }[];
+  city: CitySource;
+  /** Metres from the middle of the world within which the horizon has blocks. */
+  drive: RoadField;
+  main: RoadField;
+}
+export interface SceneryCount {
+  mapped: number;
+  /** Outlines moved back from a road, and left out because they stand on one. */
+  moved: number;
+  left: number;
+  invented: number;
+}
 interface Input {
+  wider?: Wider;
   corridors: Map<string, Corridor>;
   uses: CorridorUse[];
   tiles: TileSet;
@@ -48,18 +71,26 @@ const STREET_WIDTH: Record<string, number> = {
 };
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
-export function addScenery({ corridors, uses, tiles, data, p }: Input): {
+export function addScenery({ corridors, uses, tiles, data, p, wider }: Input): {
   signs: string[][];
   life: LifeData;
+  count: SceneryCount;
+  closed: Map<string, Corridor>;
 } {
-  const context = readJson<Context>('world-data/bkk-ddm-01/osm-context.json');
+  const context = wider ? contextOf(wider) : readJson<Context>('world-data/bkk-ddm-01/osm-context.json'); // prettier-ignore
+  const plan = wider ? (q: readonly number[]): Plan => [q[0], q[1]] : toPlan;
   const roads = new Occupancy();
   const structures = new Occupancy();
   for (const u of uses) {
+    if (u.street) {
+      roads.add(u.corridor, 1, p.deckDepth, 0.6);
+      structures.add(u.corridor, 1.2, p.deckDepth, 0.6);
+      continue;
+    }
     roads.add(u.corridor, u.structure ? 1.2 : 1.5, p.deckDepth);
     if (u.structure) structures.add(u.corridor, 1.4, p.deckDepth);
   }
-  const reach = (q: Plan) => distanceOutside(data.boundary, q);
+  const reach = (q: Plan) => (wider ? 0 : distanceOutside(data.boundary, q));
   const near: Plan[] = [];
   for (const [short, row] of Object.entries(MAIN_ROADS)) {
     const c = corridors.get(longId(short));
@@ -70,7 +101,13 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
     }
   }
   const distanceToDrive = (e: number, n: number) =>
-    near.reduce((a, q) => Math.min(a, Math.hypot(q[0] - e, q[1] - n)), Infinity);
+    wider
+      ? wider.main.distance(e, n, 140)
+      : near.reduce((a, q) => Math.min(a, Math.hypot(q[0] - e, q[1] - n)), Infinity);
+  /** Close enough for ledges and equipment on the walls. */
+  const isNear = (e: number, n: number) =>
+    wider ? wider.main.distance(e, n, 80) < 62 || wider.drive.distance(e, n, 30) < 17 : distanceToDrive(e, n) < 240; // prettier-ignore
+  const isClose = (e: number, n: number) => (wider ? distanceToDrive(e, n) < 110 : distanceToDrive(e, n) < 420); // prettier-ignore
 
   // Points along the finished stretch.
   const finished: Plan[] = [];
@@ -100,16 +137,18 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
   };
 
   // Minor streets, drawn as plain strips.
-  const minor = context.streets
+  const drawn: Minor[] = context.streets
     .filter((s) => s.layer === 0 && s.line.length > 1)
     .map((s) => {
-      const line = s.line.map(toPlan);
+      const line = s.line.map(plan);
       const width = STREET_WIDTH[s.kind] ?? p.minorStreetWidth;
       return { kind: s.kind, osm: s.osm, line, width };
     })
     .filter((s) => reach(s.line[0]) < 330);
+  const shut = (wider?.closed ?? []).map((s, i): Minor => ({ kind: 'residential', osm: -1e6 - i, line: s.line, width: s.width })); // prettier-ignore
+  drawn.push(...shut);
   const minorCorridors = buildCorridors(
-    minor.map((s) => ({
+    drawn.map((s) => ({
       id: `OSM-WAY-${s.osm}`,
       line: s.line,
       heights: [[0, 0]],
@@ -123,7 +162,7 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
   );
   const lifts: Record<string, number> = { service: 0.02, residential: 0.028, tertiary: 0.04 };
   compileCorridors(
-    minor.map((s, i) => ({
+    drawn.map((s, i) => ({
       corridor: minorCorridors.get(`OSM-WAY-${s.osm}`)!,
       use: 'scenery',
       structure: false,
@@ -136,25 +175,30 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
   );
   const streets = new Occupancy();
   for (const c of minorCorridors.values()) streets.add(c, 0.6, 0);
+  const minor = [...drawn];
+  for (const s of wider?.streets ?? []) {
+    minor.push({ kind: s.kind, osm: -s.id, line: [], width: 0 });
+    minorCorridors.set(`OSM-WAY-${-s.id}`, s.corridor);
+    streets.add(s.corridor, 0.6, 0);
+  }
   const free = (e: number, n: number) =>
     roads.at(e, n) === Infinity && streets.at(e, n) === Infinity;
-
-  addAreas(context, tiles, data, p);
+  addAreas(context, tiles, data, plan, wider !== undefined);
+  const count: SceneryCount = { mapped: 0, moved: 0, left: 0, invented: 0 };
   const density0 = p.sceneryDensity;
   let filled = 0;
   const built = addBuildings({
-    tiles, data, p, structures, prop, distanceToDrive, distanceToShowcase, streets,
+    tiles, data, p, structures, prop, isNear, isClose, distanceToShowcase, streets, wider, count,
   }); // prettier-ignore
-
   // Buildings that no map shows, along the mapped streets (ASM-037).
   if (density0 > 0 && p.infill > 0) {
     const taken = new Occupancy();
     for (const a of context.areas) {
       if (a.kind === 'bare') continue;
-      cover(taken, a.line.map(toPlan));
+      cover(taken, a.line.map(plan));
     }
-    for (const c of context.canals) along(taken, c.line.map(toPlan), c.kind === 'canal' ? 7 : 4);
-    for (const r of context.rails) along(taken, r.line.map(toPlan), r.layer < 2 ? 14 : 6);
+    for (const c of context.canals) along(taken, c.line.map(plan), c.kind === 'canal' ? 7 : 4);
+    for (const r of context.rails) along(taken, r.line.map(plan), r.layer < 2 ? 14 : 6);
     addInfill({
       streets: minor, corridors: minorCorridors, share: p.infill,
       free: (e, n) => roads.open(e, n) && streets.open(e, n) && built.open(e, n) && taken.open(e, n),
@@ -168,10 +212,11 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
           id: `FILL-${++filled}`,
           ring: ring.flatMap((q) => [r3(q[0] - origin.x), r3(-q[1] - origin.z)]),
           height: r3(height), style, seed: r3(seed), known: false, invented: true,
-          ...(distanceToDrive(e, n) < 240 ? { near: true } : {}),
+          ...(isNear(e, n) ? { near: true } : {}),
           ...(near ? { detail: true } : {}),
         });
-        if (distanceToDrive(e, n) > 420) return;
+        count.invented++;
+        if (!isClose(e, n)) return;
         if (seed > 0.45 && height < 26 && style !== 'house') {
           prop('tank', e + 1, n + 1, height, seed * 6, 0.8 + seed * 0.4, Math.floor(seed * 7) % 2);
         }
@@ -179,7 +224,6 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
       },
     }); // prettier-ignore
   }
-
   // Trees: mapped ones first, then green areas and the edges of larger streets.
   const density = p.sceneryDensity;
   const tree = (e: number, n: number) => {
@@ -196,9 +240,9 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
       [0, 0, 1, 4, 5, 2, 2, 5, 1, 3, 4, 0][Math.floor(hash(e, 7) * 12)],
     );
   };
-  context.trees.map(toPlan).forEach(([e, n]) => tree(e, n));
+  context.trees.map(plan).forEach(([e, n]) => tree(e, n));
   for (const a of context.areas.filter((x) => x.kind === 'green')) {
-    const ring = a.line.map(toPlan);
+    const ring = a.line.map(plan);
     const es = ring.map((q) => q[0]);
     const ns = ring.map((q) => q[1]);
     const step = 9 / Math.sqrt(Math.max(0.05, density));
@@ -209,20 +253,20 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
       }
     }
   }
-  for (const u of uses.filter((x) => !x.structure && density > 0)) {
+  for (const u of uses.filter((x) => !x.structure && density > 0 && x.street?.edges !== false)) {
     const c = u.corridor;
     for (let s = 10; s < c.curve.length - 5; s += 17 / density) {
       for (const side of [0, 1]) {
         const q = beside(c, s + side * 6, c.paved(s)[side] + (side ? 2.4 : -2.4));
+        if (q.y > 0.7) continue;
         if (hash(q.x, q.z) < 0.6) tree(q.x, -q.z);
       }
     }
   }
-
   let life: Pick<LifeData, 'walks' | 'spots'> = { walks: [], spots: [] };
   const detours = new Occupancy();
   if (density > 0 && p.streetDetail > 0) {
-    life = walkways(addStreetLife({ minor, corridors: minorCorridors, tiles, roads, streets, built, distanceToShowcase, distanceToDrive, detours, prop })); // prettier-ignore
+    life = walkways(addStreetLife({ minor, corridors: minorCorridors, tiles, roads, streets, built, distanceToShowcase, distanceToDrive, betweenRoads: (e, n) => wider !== undefined && wider.main.distance(e, n, 8) < 5, detours, prop })); // prettier-ignore
     // The outlines are rastered, so a stool may still end up half in a wall.
     life.spots = life.spots.filter(({ at: [x, , z] }) =>
       [[-1, -1], [-1, 1], [1, -1], [1, 1]].every(([a, b]) => built.open(x + a, b - z)),
@@ -232,7 +276,7 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
   if (density > 0 && p.plantDetail > 0) {
     const greens = context.areas
       .filter((x) => x.kind === 'green')
-      .map((x) => x.line.map(toPlan))
+      .map((x) => x.line.map(plan))
       .filter((ring) => ring.some((q) => distanceToShowcase(...q) < 160));
     // Open ground, or ground below a high deck.
     const under0 = (e: number, n: number) => roads.at(e, n) > 5 && streets.open(e, n) && built.open(e, n); // prettier-ignore
@@ -259,44 +303,107 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): {
       }
     }
   }
-
-  addLamps(uses, structures, p, prop);
+  /** On another road that runs beside this one. */
+  const inRoad = (e: number, n: number) =>
+    wider !== undefined && wider.drive.distance(e, n, 1) < 0.35;
+  addLamps(uses, structures, p, prop, inRoad);
   if (density > 0) {
     addPoles(
       minor,
       minorCorridors,
       tiles,
-      (e, n) => roads.at(e, n) === Infinity,
+      (e, n) => roads.at(e, n) === Infinity && !inRoad(e, n),
       distanceToDrive,
       detours,
       prop,
     );
     addBillboards(corridors, free, built, prop);
   }
-  addRails(context, tiles, data, p, free, prop);
+  addRails(context, tiles, data, p, plan, wider !== undefined, wider ? uses.map((u) => u.corridor) : []); // prettier-ignore
   addFootbridge(corridors.get(longId('0001'))!, prop);
   const ground = uses.filter((u) => u.use === 'scenery' && !u.structure).map((u) => u.corridor);
   return {
+    count,
+    closed: new Map(
+      (wider?.closed ?? []).map((s, i) => [s.id, minorCorridors.get(`OSM-WAY-${-1e6 - i}`)!]),
+    ),
     signs: addSigns(corridors, structures, prop),
     life: {
       ...life,
       rides:
-        p.streetDetail > 0
+        p.streetDetail > 0 && !wider
           ? lifeOf(minor, ground, distanceToDrive, (e, n) => built.open(e, n) && roads.at(e, n) > 4)
           : [],
     },
   };
 }
 
+interface Minor {
+  kind: string;
+  osm: number;
+  line: Plan[];
+  width: number;
+}
+
+/** Lateral offset of a point `out` metres beyond the edge of a street. */
+const edgeOf = (c: Corridor, s: number, side: number, out: number): number => {
+  const [l, r] = c.paved(s);
+  return side < 0 ? l - out : r + out;
+};
+
+function contextOf({ city, service }: Wider): Context {
+  return {
+    streets: service.map((s) => ({ osm: s.osm, kind: 'service', layer: 0, line: s.line })),
+    areas: city.areas.map((a) => ({ osm: a.osm, kind: a.kind, line: a.line })),
+    canals: city.canals.map((a) => ({ osm: a.osm, kind: a.kind, line: a.line })),
+    rails: city.rails.map((a) => ({ osm: a.osm, layer: a.layer, line: a.line })),
+    trees: city.trees,
+  };
+}
+
 /** Marks everything inside an outline. */
 function cover(o: Occupancy, ring: Plan[]): void {
-  const es = ring.map((q) => q[0]);
   const ns = ring.map((q) => q[1]);
-  for (let e = Math.min(...es); e <= Math.max(...es) + CELL; e += CELL) {
-    for (let n = Math.min(...ns); n <= Math.max(...ns) + CELL; n += CELL) {
-      if (distanceOutside(ring, [e, n]) < 1) o.fill(e, n);
+  const [low, high] = [least(ns), -least(ns.map((v) => -v))];
+  for (let n = Math.floor(low / CELL) * CELL + CELL / 2; n <= high + CELL; n += CELL) {
+    const cuts: number[] = [];
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, ay] = ring[j];
+      const [bx, by] = ring[i];
+      if (ay > n !== by > n) cuts.push(ax + ((bx - ax) * (n - ay)) / (by - ay));
+    }
+    cuts.sort((x, y) => x - y);
+    for (let k = 0; k + 1 < cuts.length; k += 2) {
+      for (let e = cuts[k] - 0.8; e <= cuts[k + 1] + CELL; e += CELL) o.fill(Math.min(e, cuts[k + 1] + 0.8), n); // prettier-ignore
     }
   }
+  // Thin outlines may lie between two rows.
+  for (let i = 0; i < ring.length; i++) {
+    const [p, q] = [ring[i], ring[(i + 1) % ring.length]];
+    const steps = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / CELL) || 1;
+    for (let k = 0; k < steps; k++) o.fill(p[0] + ((q[0] - p[0]) * k) / steps, p[1] + ((q[1] - p[1]) * k) / steps); // prettier-ignore
+  }
+}
+
+const least = (v: readonly number[]) => v.reduce((a, b) => Math.min(a, b), Infinity);
+
+/** The part of an outline inside a rectangle (Sutherland and Hodgman). */
+function within(ring: readonly Plan[], x0: number, y0: number, x1: number, y1: number): Plan[] {
+  let out: Plan[] = [...ring];
+  for (const [axis, limit, sign] of [[0, x0, 1], [0, x1, -1], [1, y0, 1], [1, y1, -1]] as const) {
+    const input = out;
+    out = [];
+    for (let i = 0; i < input.length; i++) {
+      const [a, b] = [input[i], input[(i + 1) % input.length]];
+      const [da, db] = [(a[axis] - limit) * sign, (b[axis] - limit) * sign];
+      if (da >= 0) out.push(a);
+      if (da >= 0 !== db >= 0) {
+        const t = da / (da - db);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+    }
+  } // prettier-ignore
+  return out;
 }
 
 function along(o: Occupancy, line: Plan[], reach: number): void {
@@ -321,10 +428,37 @@ type AddProp = (
   variant: number,
 ) => void;
 
-function addAreas(context: Context, tiles: TileSet, data: SourceData, p: WorldParameters): void {
+function addAreas(
+  context: Context,
+  tiles: TileSet,
+  data: SourceData,
+  toPlan: (q: readonly number[]) => Plan,
+  everywhere: boolean,
+  around: Corridor[],
+): void {
+  // prettier-ignore
   for (const a of context.areas) {
     const ring = a.line.map(toPlan).slice(0, -1);
     if (ring.length < 3) continue;
+    const box = [least(ring.map((q) => q[0])), least(ring.map((q) => q[1])), -least(ring.map((q) => -q[0])), -least(ring.map((q) => -q[1]))]; // prettier-ignore
+    if (everywhere && Math.max(box[2] - box[0], box[3] - box[1]) > 700) {
+      // Larger than a sector: cut up, so that each part comes with the sector it lies in.
+      const S = SECTOR_SIZE;
+      for (let i = Math.floor(box[0] / S); i * S < box[2]; i++) {
+        for (let k = Math.floor(box[1] / S); k * S < box[3]; k++) {
+          const part = within(ring, i * S, k * S, (i + 1) * S, (k + 1) * S);
+          if (part.length < 3) continue;
+          const id = sectorId(sectorAt((i + 0.5) * S, -(k + 0.5) * S));
+          if (!tiles.tiles.has(id)) continue;
+          const { scenery, origin } = tiles.scenery((i + 0.5) * S, -(k + 0.5) * S);
+          scenery.areas.push({
+            kind: a.kind as AreaKind,
+            ring: part.flatMap((q) => [r3(q[0] - origin.x), r3(-q[1] - origin.z)]),
+          });
+        }
+      }
+      continue;
+    }
     const e = ring.reduce((s, q) => s + q[0], 0) / ring.length;
     const n = ring.reduce((s, q) => s + q[1], 0) / ring.length;
     const { scenery, origin } = tiles.scenery(e, -n);
@@ -336,7 +470,7 @@ function addAreas(context: Context, tiles: TileSet, data: SourceData, p: WorldPa
   const strip = (line: Plan[], width: number, kind: AreaKind) => {
     for (let i = 1; i < line.length; i++) {
       const [a, b] = [line[i - 1], line[i]];
-      if (distanceOutside(data.boundary, a) > 400) continue;
+      if (!everywhere && distanceOutside(data.boundary, a) > 400) continue;
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const o: Plan = [(-(b[1] - a[1]) / l) * (width / 2), ((b[0] - a[0]) / l) * (width / 2)];
       const { scenery, origin } = tiles.scenery(a[0], -a[1]);
@@ -353,7 +487,6 @@ function addAreas(context: Context, tiles: TileSet, data: SourceData, p: WorldPa
   };
   for (const c of context.canals) strip(c.line.map(toPlan), c.kind === 'canal' ? 9 : 4, 'water');
   for (const r of context.rails) if (r.layer < 2) strip(r.line.map(toPlan), 3.4, 'track');
-  void p;
 }
 
 /** Height and look of a building for which nothing is recorded: a placeholder by outline size. */
@@ -403,9 +536,12 @@ function addBuildings(o: {
   p: WorldParameters;
   structures: Occupancy;
   prop: AddProp;
-  distanceToDrive: (e: number, n: number) => number;
+  isNear: (e: number, n: number) => boolean;
+  isClose: (e: number, n: number) => boolean;
   distanceToShowcase: (e: number, n: number) => number;
   streets: Occupancy;
+  wider?: Wider;
+  count: SceneryCount;
 }): Occupancy {
   const { tiles, p, structures, prop } = o;
   const { features } = readJson<{ features: BuildingFeature[] }>(
@@ -413,11 +549,13 @@ function addBuildings(o: {
   );
   const { buildings } = readJson<Metadata>('references/buildings/BKK-DDM-BUILDING-METADATA.json');
   const covered = new Occupancy();
-  const mark = covered as unknown as { cells: Map<number, number>; key(e: number, n: number): number }; // prettier-ignore
-  for (const f of features) {
-    const known = buildings[f.id]?.height?.value ?? null;
+  const recorded = features.map((f) => ({ ...f, known: buildings[f.id]?.height?.value ?? null, plan: null as Plan[] | null })); // prettier-ignore
+  const all = [...recorded, ...mappedBuildings(o.wider, p)];
+  for (const [index, f] of all.entries()) {
+    const { known } = f;
     let ring: Plan[];
-    if (f.geometry.type === 'Point') {
+    if (f.plan) ring = f.plan;
+    else if (f.geometry.type === 'Point') {
       // Skyline towers are mapped as points; a square stands in for the outline.
       const [e, n] = toPlan(f.geometry.coordinates);
       const h = Math.sqrt(f.properties.footprint ?? 900) / 2;
@@ -436,6 +574,18 @@ function addBuildings(o: {
     if (area < 0) ring.reverse();
     area = Math.abs(area);
     if (area < 9) continue;
+    // The researched buildings come first; the same outline is in the wider file as well.
+    if (index >= recorded.length && !covered.open(e, n)) continue;
+    if (o.wider) {
+      const held = standBack(ring, o.wider.drive);
+      if (!held) {
+        o.count.left++;
+        continue;
+      }
+      if (held !== ring) o.count.moved++;
+      ring = held;
+    }
+    o.count.mapped++;
     const seed = hash(e, n);
     const guess = guessBuilding(f.properties.category, f.properties.massing, area, seed, p);
     let height = known ?? guess.height;
@@ -467,7 +617,7 @@ function addBuildings(o: {
       if (known || under < 4.5) continue;
       height = under - 1.2;
     }
-    for (const q of inside) mark.cells.set(mark.key(...q), 0);
+    for (const q of inside) covered.fill(...q);
     const { scenery, origin } = tiles.scenery(e, -n);
     scenery.buildings.push({
       id: f.id,
@@ -476,13 +626,13 @@ function addBuildings(o: {
       style,
       seed: r3(seed),
       known: known !== null,
-      ...(o.distanceToDrive(e, n) < 240 ? { near: true } : {}),
+      ...(o.isNear(e, n) ? { near: true } : {}),
       ...(p.facadeDetail > 0 && ring.some((q) => o.distanceToShowcase(...q) < SHOWCASE.buildings)
         ? { detail: true }
         : {}),
     });
 
-    if (p.sceneryDensity > 0 && height < 26 && area > 40 && o.distanceToDrive(e, n) < 420) {
+    if (p.sceneryDensity > 0 && height < 26 && area > 40 && o.isClose(e, n)) {
       if (seed > 0.35) {
         const q = inside[inside.length - 1];
         prop('tank', q[0], q[1], height, seed * 6, 0.8 + seed * 0.5, Math.floor(seed * 7) % 2);
@@ -491,6 +641,64 @@ function addBuildings(o: {
     }
   }
   return covered;
+}
+
+/** What the kinds of the wider file are called in the records of the core. */
+const CATEGORY: Record<string, string> = {
+  roof: 'roof', industrial: 'Industrial', office: 'Office', shop: 'Commercial', hotel: 'Hotel',
+  flat: 'mid-rise', house: 'House', holy: 'Institutional', unknown: 'Unknown',
+}; // prettier-ignore
+
+function mappedBuildings(wider: Wider | undefined, p: WorldParameters) {
+  return (wider?.city.buildings ?? []).map((b) => {
+    const known = b.height > 2 ? b.height : b.storeys > 0 ? b.storeys * p.storeyHeight + 1 : null;
+    const ring = b.ring.slice(0, -1);
+    return {
+      id: `OSM-${b.id < 0 ? 'R' : 'W'}${Math.abs(b.id)}`,
+      // An office tower only where the map says so; most outlines with that tag are low.
+      properties: { category: b.kind === 'office' ? 'Institutional' : CATEGORY[b.kind], massing: '', footprint: null, zone: '' }, // prettier-ignore
+      geometry: { type: 'Polygon' as const, coordinates: [] as number[][][] },
+      known,
+      plan: ring,
+    };
+  });
+}
+
+/** Moves the corners of an outline off the roads. The same outline when it was clear already. */
+function standBack(ring: Plan[], roads: RoadField): Plan[] | null {
+  const GAP = 0.55;
+  if (ring.every((q) => roads.distance(q[0], q[1], 2) > GAP) && clearSides(ring, roads))
+    return ring;
+  let out: Plan[] = ring;
+  for (let round = 0; round < 2; round++) {
+    const next: Plan[] = [];
+    for (const q of out) {
+      const r = roads.clear(q, GAP + 0.1);
+      if (!r || Math.hypot(r[0] - q[0], r[1] - q[1]) > 5) return null;
+      next.push(r);
+    }
+    out = next;
+    if (clearSides(out, roads)) return areaOf(out) > 0.55 * Math.abs(areaOf(ring)) ? out : null;
+    // Long walls get a corner in the middle, which can then move as well.
+    out = out.flatMap((q, i): Plan[] => {
+      const b = out[(i + 1) % out.length];
+      return Math.hypot(b[0] - q[0], b[1] - q[1]) > 6 ? [q, [(q[0] + b[0]) / 2, (q[1] + b[1]) / 2]] : [q]; // prettier-ignore
+    });
+  }
+  return null;
+}
+
+const areaOf = (ring: Plan[]) => Math.abs(ring.reduce((s, q, i) => { const w = ring[(i + 1) % ring.length]; return s + (q[0] * w[1] - w[0] * q[1]) / 2; }, 0)); // prettier-ignore
+
+function clearSides(ring: Plan[], roads: RoadField): boolean {
+  return ring.every((a, i) => {
+    const b = ring[(i + 1) % ring.length];
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.5);
+    for (let k = 0; k < n; k++) {
+      if (roads.distance(a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, 1) <= 0.1) return false; // prettier-ignore
+    }
+    return true;
+  });
 }
 
 /** Hanging boards on walls that face a street. */
@@ -525,13 +733,17 @@ function addLamps(
   structures: Occupancy,
   p: WorldParameters,
   prop: AddProp,
+  inRoad: (e: number, n: number) => boolean,
 ): void {
-  for (const { corridor: c, structure } of uses) {
+  for (const { corridor: c, structure: whole, street } of uses) {
+    if (street && !street.edges) continue;
     const holes = [...c.openings];
     for (let s = p.lampSpacing / 2; s < c.curve.length; s += p.lampSpacing) {
       if (holes.some((h) => s > h.from - 2 && s < h.to + 2)) continue;
       if (c.id === PLAZA.road && s > PLAZA.booths - 60 && s < PLAZA.booths + 40) continue;
+      const structure = whole || c.curve.sample(s).position.y > 0.7;
       const q = beside(c, s, c.paved(s)[0] - (structure ? 0.18 : 1));
+      if (!structure && inRoad(q.x, -q.z)) continue;
       const base = structure ? q.y + 0.9 : 0;
       const head = beside(c, s, c.paved(s)[0] + 2);
       const top = base + p.lampHeight;
@@ -546,7 +758,7 @@ function addLamps(
  * Mapped are only the streets; all of this is spread by rule (ASM-034).
  */
 function addStreetLife(o: {
-  minor: { osm: number; kind: string; width: number }[];
+  minor: Minor[];
   corridors: Map<string, Corridor>;
   tiles: TileSet;
   roads: Occupancy;
@@ -554,6 +766,7 @@ function addStreetLife(o: {
   built: Occupancy;
   distanceToShowcase: (e: number, n: number) => number;
   distanceToDrive: (e: number, n: number) => number;
+  betweenRoads: (e: number, n: number) => boolean;
   detours: Occupancy;
   prop: AddProp;
 }): Side[] {
@@ -585,20 +798,25 @@ function addStreetLife(o: {
     if (m.kind === 'service') continue;
     const c = o.corridors.get(`OSM-WAY-${m.osm}`)!;
     for (const side of [-1, 1]) {
-      const edge = m.width / 2;
+      // Many side streets have no footway; which of them is not mapped (ASM-034).
+      if (m.osm < 0 && m.kind === 'residential' && hash(m.osm % 9973, side, 77) > 0.3) continue;
+      const edge = 0;
       const walk: { x: number; z: number }[] = [];
       const wall: { x: number; z: number }[] = [];
       let last = 0;
       const row: Side = { osm: m.osm, side, edge, steps: [], spots: [] };
       sides.push(row);
-      const at = (s: number, lateral: number) => beside(c, s, side * (edge + lateral));
+      const at = (s: number, lateral: number) => beside(c, s, edgeOf(c, s, side, lateral));
       for (let s = 3; s < c.curve.length - 3; s += 3) {
-        const q = beside(c, s, side * (edge + 0.25 + WIDTH / 2));
-        const near = o.distanceToShowcase(q.x, -q.z) < SHOWCASE.streets || o.distanceToDrive(q.x, -q.z) < 85; // prettier-ignore
-        const outer = beside(c, s, side * (edge + WIDTH));
+        const q = beside(c, s, edgeOf(c, s, side, 0.25 + WIDTH / 2));
+        const near = o.distanceToShowcase(q.x, -q.z) < SHOWCASE.streets || (m.osm < 0 && q.y < 0.3) || o.distanceToDrive(q.x, -q.z) < 85; // prettier-ignore
+        const outer = beside(c, s, edgeOf(c, s, side, WIDTH));
         // Streets already count half a metre more than they are wide.
         const crossing = o.streets.at(outer.x, -outer.z) !== Infinity;
-        const step: Side['steps'][number] = { s, kind: !near || !open(q) ? 'block' : crossing ? 'cross' : 'walk', lateral: 1.12, at }; // prettier-ignore
+        // No footway between the two directions of a divided road.
+        const beyond = m.osm < 0 && m.kind !== 'residential' ? beside(c, s, edgeOf(c, s, side, 7)) : null; // prettier-ignore
+        const middle = beyond !== null && o.betweenRoads(beyond.x, -beyond.z);
+        const step: Side['steps'][number] = { s, kind: !near || middle || !open(q) ? 'block' : crossing ? 'cross' : 'walk', lateral: 1.12, at }; // prettier-ignore
         row.steps.push(step);
         if (step.kind !== 'walk') {
           flush(walk, 'footway', WIDTH, HEIGHT);
@@ -608,11 +826,15 @@ function addStreetLife(o: {
         walk.push(q);
         // Leaves, grit and rubbish collect along the kerb.
         if (hash(q.x, 41) < 0.34) {
-          const spot = beside(c, s + hash(q.z, 43) * 2, side * (edge - 0.12 - hash(q.x, 44) * 0.3));
+          const spot = beside(
+            c,
+            s + hash(q.z, 43) * 2,
+            edgeOf(c, s, side, -0.12 - hash(q.x, 44) * 0.3),
+          );
           prop('debris', spot.x, -spot.z, 0.05, hash(q.x, 42) * 6.3, 0.8 + hash(q.z, 45) * 0.5, Math.floor(hash(q.z, 46) * 3)); // prettier-ignore
         }
-        const yard = beside(c, s, side * (edge + WIDTH + 0.45));
-        const deeper = beside(c, s, side * (edge + WIDTH + 3));
+        const yard = beside(c, s, edgeOf(c, s, side, WIDTH + 0.45));
+        const deeper = beside(c, s, edgeOf(c, s, side, WIDTH + 3));
         const walled = hash(Math.floor(s / 27), m.osm % 1e4, side) < 0.55;
         if (walled && open(yard) && open(deeper)) wall.push(yard);
         else flush(wall, 'yard-wall', 0.12, 1.9);
@@ -625,14 +847,14 @@ function addStreetLife(o: {
           // Motorcycles stand side by side, across the kerb.
           const count = 2 + Math.floor(hash(q.z, 3) * 4);
           for (let k = 0; k < count && s + k * 0.75 < c.curve.length - 3; k++) {
-            const spot = beside(c, s + k * 0.75, side * (edge + 0.95));
+            const spot = beside(c, s + k * 0.75, edgeOf(c, s, side, 0.95));
             place('motorcycle', spot, away - Math.PI / 2 + hash(spot.x, 4) * 0.25, Math.floor(hash(spot.z, 5) * 16)); // prettier-ignore
           }
           last = s + 3;
           row.spots.push({ s: s - 1.6, lateral: 0.4, turn: 'street', kind: hash(q.x, 21) < 0.5 ? 'stand' : 'phone' }); // prettier-ignore
           detour(row, s - 1.5, s + count * 0.75 + 1.5, -0.6);
         } else if (h < 0.23) {
-          place('stall', beside(c, s, side * (edge + 1.05)), away + Math.PI / 2);
+          place('stall', beside(c, s, edgeOf(c, s, side, 1.05)), away + Math.PI / 2);
           last = s + 4;
           // Local axes of the cart: the cook stands behind it, guests sit in front.
           row.spots.push({ s, lateral: 1.05, turn: 'cook', kind: 'cook' });
@@ -641,11 +863,11 @@ function addStreetLife(o: {
           }
           detour(row, s - 3.4, s + 3.4, -0.65);
         } else if (h < 0.4) {
-          for (let k = 0; k < 3; k++) place('planter', beside(c, s + k * 0.7, side * (edge + WIDTH - 0.05)), h * 40 + k); // prettier-ignore
+          for (let k = 0; k < 3; k++) place('planter', beside(c, s + k * 0.7, edgeOf(c, s, side, WIDTH - 0.05)), h * 40 + k); // prettier-ignore
           last = s;
           detour(row, s - 1, s + 2.4, 0.72);
         } else if (h < 0.46) {
-          place('bin', beside(c, s, side * (edge + 0.55)), away);
+          place('bin', beside(c, s, edgeOf(c, s, side, 0.55)), away);
           last = s;
           detour(row, s - 1, s + 1, 1.2);
         } else if (h < 0.475 && open(deeper)) {
@@ -679,7 +901,7 @@ function detour(row: Side, from: number, to: number, lateral: number): void {
 }
 
 function addPoles(
-  minor: { osm: number; kind: string; width: number }[],
+  minor: Minor[],
   corridors: Map<string, Corridor>,
   tiles: TileSet,
   free: (e: number, n: number) => boolean,
@@ -691,12 +913,13 @@ function addPoles(
     const c = corridors.get(`OSM-WAY-${m.osm}`)!;
     if (c.curve.length < 45) continue;
     const middle = c.curve.sample(c.curve.length / 2).position;
-    if (distanceToDrive(middle.x, -middle.z) > 480) continue;
+    const own = m.osm < 0 && m.osm > -1e6;
+    if (!own && distanceToDrive(middle.x, -middle.z) > (m.osm < 0 ? 100 : 480)) continue;
     if (m.kind !== 'service') {
       let last: { x: number; z: number } | null = null;
       for (let s = 6; s < c.curve.length - 4; s += 32) {
-        const q = beside(c, s, -m.width / 2 - 0.7);
-        if (!free(q.x, -q.z)) {
+        const q = beside(c, s, edgeOf(c, s, -1, 0.7));
+        if (!free(q.x, -q.z) || q.y > 0.3) {
           last = null;
           continue;
         }
@@ -711,12 +934,13 @@ function addPoles(
         last = { x: q.x, z: q.z };
       }
     }
-    // Parked cars at the kerb.
+    // Parked cars at the kerb, but not where cars have to pass each other.
+    if (own && m.kind !== 'tertiary') continue;
     for (let s = 12; s < c.curve.length - 8; s += 7.5) {
       if (hash(middle.x, s) > 0.13) continue;
-      const q = beside(c, s, -m.width / 2 + 0.95);
+      const q = beside(c, s, edgeOf(c, s, -1, -0.95));
       // People who step off the footway need this place.
-      if ([-3, 0, 3].some((d) => !detours.open(beside(c, s + d, -m.width / 2 + 0.95).x, -beside(c, s + d, -m.width / 2 + 0.95).z))) continue; // prettier-ignore
+      if ([-3, 0, 3].some((d) => !detours.open(beside(c, s + d, edgeOf(c, s, -1, -0.95)).x, -beside(c, s + d, edgeOf(c, s, -1, -0.95)).z))) continue; // prettier-ignore
       prop('car', q.x, -q.z, 0.04, q.heading, 1, Math.floor(hash(q.x, s) * 16));
     }
   }
@@ -757,15 +981,13 @@ function addRails(
   tiles: TileSet,
   data: SourceData,
   p: WorldParameters,
-  free: (e: number, n: number) => boolean,
-  prop: AddProp,
+  toPlan: (q: readonly number[]) => Plan,
+  everywhere: boolean,
 ): void {
-  void free;
-  void prop;
   const lines = context.rails.filter((r) => r.layer >= 2 && r.line.length > 1);
   const specs = lines
     .map((r) => ({ id: `OSM-RAIL-${r.osm}`, line: r.line.map(toPlan) }))
-    .filter((r) => r.line.some((q) => distanceOutside(data.boundary, q) < 300))
+    .filter((r) => everywhere || r.line.some((q) => distanceOutside(data.boundary, q) < 300))
     .map((r) => ({
       ...r,
       heights: [[0, 8.1 + p.railDeckAbove]] as [number, number][],
@@ -788,7 +1010,7 @@ function addRails(
       markings: false,
     })),
     tiles,
-    { groundElevation: p.groundLevel, deck: p.deckDepth, columnSpacing: 30, columnWidth: 1.7, lampSpacing: 0, wallBelow: 4 }, // prettier-ignore
+    { groundElevation: p.groundLevel, deck: p.deckDepth, columnSpacing: 30, columnWidth: 1.7, lampSpacing: 0, wallBelow: 4, around }, // prettier-ignore
   );
 }
 

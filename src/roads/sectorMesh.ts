@@ -200,6 +200,7 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
     if (detail === 'full') addMarkings(markings, piece);
   }
   for (const j of tile.junctions) pavement.convexPatch(j.outline);
+  if (detail === 'full' && tile.marks) addMarks(markings, tile.marks);
   for (const w of tile.scenery?.walls ?? []) addWall(corridor, w);
   for (const s of tile.scenery?.strips ?? []) addStrip({ ...corridor, slab }, s);
   for (const p of tile.piers) {
@@ -296,6 +297,15 @@ function addCappedColumn(out: MeshBuilder, p: Pier, [left, right]: [number, numb
       out.vertex(at(b, half), n, [2 * half, b[0]]),
       out.vertex(at(a, half), n, [2 * half, a[0]]),
     );
+  }
+}
+
+function addMarks(out: MeshBuilder, marks: readonly number[]): void {
+  for (let i = 0; i < marks.length; i += 12) {
+    const v = [0, 3, 6, 9].map((k) =>
+      out.vertex(marks.slice(i + k, i + k + 3), [0, 1, 0], [0, 0], WHITE),
+    );
+    out.quad(v[0], v[1], v[2], v[3]);
   }
 }
 

@@ -97,15 +97,27 @@ export interface LifeView {
  * person, so nobody has to be created or cleared away, and nobody can be left behind.
  */
 export class StreetLife {
-  private readonly walks: Path[];
+  private readonly parts = new Map<string, { walks: Path[]; spots: LifeData['spots']; seed: number }>(); // prettier-ignore
 
   constructor(
-    private readonly data: LifeData,
+    data: LifeData,
     /** Share of the people that are shown, 0 to 1. */
     private readonly share: number,
     private readonly range: number,
   ) {
-    this.walks = data.walks.map((w) => new Path(w.path));
+    this.add('', data);
+  }
+
+  /** People of a sector. They need no tidying up: who is where follows from the time. */
+  add(sector: string, data: Pick<LifeData, 'walks' | 'spots'>): void {
+    let seed = 0;
+    for (const c of sector) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) | 0;
+    const walks = data.walks.map((w) => new Path(w.path));
+    this.parts.set(sector, { walks, spots: data.spots, seed: (seed & 0xfffff) * 1000 });
+  }
+
+  remove(sector: string): void {
+    this.parts.delete(sector);
   }
 
   /** `busy`: 0 to 1, fewer people late at night and in rain. Nearest first, at most `most`. */
@@ -116,23 +128,27 @@ export class StreetLife {
       const distance = Math.hypot(p.x - view.x, p.y + 1 - view.y, p.z - view.z);
       if (distance < this.range) found.push({ ...p, distance });
     };
-    this.walks.forEach((path, i) => {
-      if (path.away(view.x, view.z) > this.range) return;
-      const count = Math.max(1, Math.round(path.length / SPACING));
-      for (let k = 0; k < count; k++) {
-        if (hash(i * 131 + 7, k) < share) add(walker(path, i * 131 + k, time));
-      }
-    });
-    this.data.spots.forEach(({ kind, at }, i) => {
-      const [x, y, z, heading] = at;
-      if (Math.abs(x - view.x) > this.range || Math.abs(z - view.z) > this.range) return;
-      // Whoever stands at a cart stays there; others come and go every few minutes.
-      const stays = kind === 'cook' || kind === 'sit';
-      const visit = stays ? 0 : Math.floor(time / 240 + hash(i, 3));
-      if (hash(i, 11 + visit) > (stays ? 0.45 + share * 0.55 : share * 0.85)) return;
-      const phase = (time / REST_SECONDS[kind] + hash(i, 5)) % 1;
-      add({ x, y, z, heading, clip: kind, phase, look: hash(i, 17 + visit) });
-    });
+    for (const { walks, spots, seed } of this.parts.values()) {
+      walks.forEach((path, n) => {
+        const i = seed + n;
+        if (path.away(view.x, view.z) > this.range) return;
+        const count = Math.max(1, Math.round(path.length / SPACING));
+        for (let k = 0; k < count; k++) {
+          if (hash(i * 131 + 7, k) < share) add(walker(path, i * 131 + k, time));
+        }
+      });
+      spots.forEach(({ kind, at }, n) => {
+        const i = seed + n;
+        const [x, y, z, heading] = at;
+        if (Math.abs(x - view.x) > this.range || Math.abs(z - view.z) > this.range) return;
+        // Whoever stands at a cart stays there; others come and go every few minutes.
+        const stays = kind === 'cook' || kind === 'sit';
+        const visit = stays ? 0 : Math.floor(time / 240 + hash(i, 3));
+        if (hash(i, 11 + visit) > (stays ? 0.45 + share * 0.55 : share * 0.85)) return;
+        const phase = (time / REST_SECONDS[kind] + hash(i, 5)) % 1;
+        add({ x, y, z, heading, clip: kind, phase, look: hash(i, 17 + visit) });
+      });
+    }
     found.sort((a, b) => a.distance - b.distance);
     return found.length > most ? found.slice(0, most) : found;
   }

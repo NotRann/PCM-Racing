@@ -40,6 +40,11 @@ const PARAMETERS = {
   backdrop: 'ASM-038',
   newDeckLevel: 'ASM-042',
   newLayerStep: 'ASM-043',
+  newLaneScale: 'ASM-044',
+  newMainLanes: 'ASM-045',
+  streetPace: 'ASM-046',
+  streetTraffic: 'ASM-048',
+  extraLane: 'ASM-049',
 } as const;
 
 export type WorldParameterName = keyof typeof PARAMETERS;

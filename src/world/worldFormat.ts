@@ -1,5 +1,7 @@
+import type { LifeData } from '../life/lifeData';
 import type { TimedCourse } from '../gameplay/timedRun';
 import type { BarrierRange, CrossSection, RoadStructure, RoadSurface } from '../roads/model';
+import type { TrafficLane } from '../traffic/network';
 import { parseSectorId, sectorId, type SectorId } from './sectorGrid';
 
 /** Bump when the compiled tile layout changes; the loader rejects other versions. */
@@ -35,6 +37,8 @@ export interface WorldManifest {
   life?: string;
   /** Blocks on the horizon. */
   backdrop?: string;
+  /** The road network for the map and for finding a way; loaded when it is needed. */
+  map?: string;
   /** Lines of text on the sign boards; a gantry names its board by number. */
   signs?: string[][];
   /** Drives against the clock that the region offers. */
@@ -67,8 +71,22 @@ export interface RoadPiece {
   endSeam: boolean;
 }
 
+/** Short form of the evidence for a road of the wider network. */
+export interface RoadNote {
+  name: string;
+  kind: string;
+  /** Mapped ways the road was built from. */
+  ways: number[];
+  lanes: number;
+  /** False where the map gives no number of lanes. */
+  lanesTagged: boolean;
+  /** Metres that the line was moved to fit its neighbours. */
+  moved: number;
+}
+
 export type RoadUse = 'drivable' | 'closed' | 'scenery';
-export type LineStyle = 'solid-white' | 'solid-yellow' | 'dashed-white' | 'wide-white';
+export type LineStyle =
+  'solid-white' | 'solid-yellow' | 'dashed-white' | 'dashed-yellow' | 'wide-white';
 
 export interface JunctionPatch {
   nodeId: string;
@@ -145,6 +163,8 @@ export type PropKind =
   | 'stall'
   | 'shrine'
   | 'planter'
+  | 'signal'
+  | 'signal-arm'
   | 'bin'
   | 'footbridge';
 /** Numbers per prop: x, y, z, heading, size, variant. */
@@ -180,6 +200,14 @@ export interface SectorTile {
   junctions: JunctionPatch[];
   piers: Pier[];
   scenery?: Scenery;
+  /** Paint that crosses the lanes: four corners as x, y, z each, counter-clockwise from above. */
+  marks?: number[];
+  /** Lanes for traffic that begin in this sector, in world coordinates. */
+  lanes?: TrafficLane[];
+  /** What is known about the roads of this sector, by road. */
+  about?: Record<string, RoadNote>;
+  /** People of this sector, in world coordinates. */
+  life?: Pick<LifeData, 'walks' | 'spots'>;
 }
 
 export class WorldFormatError extends Error {

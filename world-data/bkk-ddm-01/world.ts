@@ -28,7 +28,9 @@ import {
 import { LEFT_OUT, MAIN_ROADS, PLAZA, corridorSpec, longId, shortId, COURSES } from './roads';
 import { backdrop } from './infill';
 import type { LifeData } from './life';
-import { addScenery } from './scenery';
+import type { RoadMap } from '../../src/navigation/roadMap';
+import { coreUse, expand, finish, roadMap, widerSpawns, type Expansion } from './expansion';
+import { addScenery, type SceneryCount } from './scenery';
 import { loadSources, readJson, type SourceData } from './sources';
 
 export const WORLD_ID = 'bkk-ddm-01';
@@ -47,7 +49,15 @@ export interface BangkokWorld {
   crossings: Conflict[];
   /** Metres added to or taken from the estimate to keep decks apart, by road. */
   heightChanges: Map<string, number>;
+  /** The wider network, unless the build left it out. */
+  expansion: Expansion | null;
+  map: RoadMap | null;
+  scenery: SceneryCount;
 }
+
+/** Middle and reach of the blocks on the horizon, metres. */
+const WIDE_HORIZON: [[number, number], number] = [[1900, -830], 11500];
+const NARROW_HORIZON: [[number, number], number] = [[0, 0], 6400];
 
 const structural = (id: string, role: string) => role === 'expressway' || role === 'ramp' || shortId(id) in MAIN_ROADS; // prettier-ignore
 
@@ -70,7 +80,11 @@ function meetsLanes(path: number[], { lanes }: TrafficNetwork): boolean {
   return false;
 } // prettier-ignore
 
-export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): BangkokWorld {
+/** `wide`: with the network of the streets around the researched core. */
+export function buildBangkokWorld(
+  overrides: Partial<WorldParameters> = {},
+  { wide = true }: { wide?: boolean } = {},
+): BangkokWorld {
   const p = worldParameters(overrides);
   const data = loadSources();
   const specs = [...data.roads.values()]
@@ -78,7 +92,8 @@ export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): Ban
     .map((r) => corridorSpec(r, data.roads, p));
   const { corridors, found, changes } = separate(specs, p);
 
-  const uses = [...corridors.values()].map((corridor, i): CorridorUse => {
+  const expansion = wide ? expand(data, corridors, (open) => trafficNetwork(corridors, p, open).lanes, p) : null; // prettier-ignore
+  const coreUses = [...corridors.values()].map((corridor, i): CorridorUse => {
     const { role } = data.records.get(corridor.id)!;
     const isStructure = structural(corridor.id, role);
     return {
@@ -90,6 +105,9 @@ export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): Ban
       markings: true,
     };
   });
+  const uses = expansion
+    ? [...coreUses.flatMap((u) => coreUse(u, expansion) ?? []), ...expansion.uses]
+    : coreUses;
   const tiles = new TileSet(p.groundLevel);
   compileCorridors(uses, tiles, {
     groundElevation: p.groundLevel,
@@ -99,30 +117,33 @@ export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): Ban
     lampSpacing: p.lampSpacing,
     wallBelow: 4,
   });
-  addClosures(corridors, tiles, p);
+  addClosures(corridors, tiles, p, expansion?.open ?? new Set());
   addPlaza(corridors.get(PLAZA.road)!, tiles, p);
-  const { signs, life } = addScenery({ corridors, uses, tiles, data, p });
+  const { signs, life, count, closed } = addScenery({ corridors, uses, tiles, data, p, wider: expansion?.wider }); // prettier-ignore
+  if (expansion) finish(expansion, tiles, closed, life);
   padTiles(tiles);
 
   const sorted = [...tiles.tiles.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
-  const traffic = trafficNetwork(corridors, p);
+  // The lanes of the wider world lie in the tiles.
+  const traffic = expansion ? { worldId: WORLD_ID, lanes: expansion.coreLanes } : trafficNetwork(corridors, p); // prettier-ignore
   life.rides = life.rides.filter((r) => !meetsLanes(r.path, traffic));
   const manifest: WorldManifest = {
     formatVersion: WORLD_FORMAT_VERSION,
     worldId: WORLD_ID,
-    title: 'Bangkok Prototype 01: Din Daeng to Makkasan',
+    title: expansion ? 'Bangkok: inner districts around Makkasan' : 'Bangkok Prototype 01: Din Daeng to Makkasan', // prettier-ignore
     geographicStatus: 'unverified',
     notice:
       'Road lines from OpenStreetMap, lanes read from videos, heights estimated. Widths, columns, buildings and street furniture are assumptions. Not a survey, not for navigation.',
     attribution: ['© OpenStreetMap contributors, ODbL 1.0'],
     sectorSize: SECTOR_SIZE,
     sectors: sorted.map((t) => ({ id: t.id, bytes: JSON.stringify(t).length })),
-    spawns: spawns(corridors),
+    spawns: [...spawns(corridors), ...(expansion ? widerSpawns(expansion) : [])],
     courses: COURSES,
     evidence: 'evidence.json',
     traffic: 'traffic.json',
     life: 'life.json',
     backdrop: 'backdrop.json',
+    ...(expansion && { map: 'network.json' }),
     signs,
   };
   return {
@@ -130,11 +151,17 @@ export function buildBangkokWorld(overrides: Partial<WorldParameters> = {}): Ban
     tiles: new Map(sorted.map((t) => [t.id, t])),
     traffic,
     life,
-    backdrop: p.backdrop > 0 ? backdrop(recordedTowers(tiles)) : [],
-    evidence: evidence(data, uses, found, changes, p),
+    backdrop:
+      p.backdrop > 0
+        ? backdrop(recordedTowers(tiles), ...(expansion ? WIDE_HORIZON : NARROW_HORIZON))
+        : [],
+    evidence: evidence(data, coreUses, found, changes, p),
     corridors,
     crossings: found,
     heightChanges: changes,
+    expansion,
+    map: expansion && roadMap(expansion, corridors),
+    scenery: count,
   };
 }
 
@@ -249,11 +276,18 @@ function addWall(
 const round = (v: number) => Math.round(v * 1000) / 1000;
 
 /** Barriers across every end of the drivable area (ASM-032). None is a real closure. */
-function addClosures(corridors: Map<string, Corridor>, tiles: TileSet, p: WorldParameters): void {
+function addClosures(
+  corridors: Map<string, Corridor>,
+  tiles: TileSet,
+  p: WorldParameters,
+  open: ReadonlySet<string>,
+): void {
+  // prettier-ignore
   for (const [short, row] of Object.entries(MAIN_ROADS)) {
     const c = corridors.get(longId(short));
     if (!c || row.use !== 'drivable' || !row.range) continue;
-    for (const u of row.range) {
+    for (const [k, u] of row.range.entries()) {
+      if (open.has(`${short}${k ? '>' : '<'}`)) continue;
       const s = c.fromSource(u);
       const [l, r] = c.paved(s);
       addWall(tiles, 'closure', [beside(c, s, l), beside(c, s, r)], 1, 0.5);
@@ -339,14 +373,21 @@ function spawns(corridors: Map<string, Corridor>): SpawnPoint[] {
   ];
 }
 
-function trafficNetwork(corridors: Map<string, Corridor>, p: WorldParameters): TrafficNetwork {
+/** `open`: ends of core roads, `0001<` and `0001>`, where the wider network carries on. */
+export function trafficNetwork(
+  corridors: Map<string, Corridor>,
+  p: WorldParameters,
+  open: ReadonlySet<string> = new Set(),
+): TrafficNetwork {
+  // prettier-ignore
   const lanes: TrafficLane[] = [];
   const kph = 1 / 3.6;
   for (const [short, row] of Object.entries(MAIN_ROADS)) {
     if (row.use !== 'drivable') continue;
     const c = corridors.get(longId(short))!;
-    const from = row.range ? c.fromSource(row.range[0]) + 8 : 0;
-    const to = row.range ? c.fromSource(row.range[1]) - 8 : c.curve.length;
+    const from = row.range && !open.has(`${short}<`) ? c.fromSource(row.range[0]) + 8 : 0;
+    const to =
+      row.range && !open.has(`${short}>`) ? c.fromSource(row.range[1]) - 8 : c.curve.length;
     const steps = Math.ceil(to - from);
     const speed = (row.ramp ? p.rampSpeedKph : p.mainSpeedKph) * kph;
     for (let i = 1; i <= c.laneCount; i++) {

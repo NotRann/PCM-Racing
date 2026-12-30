@@ -49,7 +49,7 @@ export function addInfill({ streets, corridors, share, free, put }: Input): void
             s += 6;
             continue;
           }
-          const { ring, at } = plot(c, s + w / 2, side, street.width / 2 + back + hash(seed, 9) * 0.8, w, d); // prettier-ignore
+          const { ring, at } = plot(c, s + w / 2, side, reach(c, s + w / 2, side) + back + hash(seed, 9) * 0.8, w, d); // prettier-ignore
           let open = true;
           for (let a = -w / 2 - 1; open && a <= w / 2 + 1; a += 1.7) {
             for (let b = -d / 2 - 0.8; open && b <= d / 2 + 0.8; b += 1.7) open = free(...at(a, b));
@@ -67,6 +67,12 @@ export function addInfill({ streets, corridors, share, free, put }: Input): void
   });
 }
 
+/** From the line of a street to its edge. */
+const reach = (c: Corridor, s: number, side: number) => {
+  const [l, r] = c.paved(s);
+  return side < 0 ? -l : r;
+};
+
 /** Numbers per block: x, z, width, depth, height, heading, style, seed. */
 export const BACKDROP_STRIDE = 8;
 
@@ -83,18 +89,19 @@ const mixed = (e: number, n: number): number => {
  * that the records know stand at their place; everything else is spread by rule and says nothing
  * about the real skyline.
  */
-export function backdrop(towers: { e: number; n: number; width: number; height: number; seed: number }[]): number[] {
+export function backdrop(towers: { e: number; n: number; width: number; height: number; seed: number }[], middle: Plan = [0, 0], reach = 6400): number[] {
   const out: number[] = [];
   const add = (e: number, n: number, w: number, d: number, h: number, turn: number, style: number, seed: number) =>
     out.push(Math.round(e), Math.round(-n), Math.round(w), Math.round(d), Math.round(h), Math.round(turn * 100) / 100, style, Math.round(seed * 1000) / 1000);
   for (const t of towers) add(t.e, t.n, t.width, t.width, t.height, 0.3, t.seed > 0.5 ? 1 : 3, t.seed);
-  const reach = 6400;
-  for (let i = -46; i <= 46; i++) {
-    for (let k = -46; k <= 46; k++) {
+  const most = Math.ceil(reach / 140);
+  const [mi, mk] = middle.map((v) => Math.round(v / 140));
+  for (let i = mi - most; i <= mi + most; i++) {
+    for (let k = mk - most; k <= mk + most; k++) {
       const seed = hash(i, k, 71);
       const e = (i + hash(i, k, 72) * 0.9) * 140;
       const n = (k + hash(i, k, 73) * 0.9) * 140;
-      const from = Math.hypot(e, n);
+      const from = Math.hypot(e - middle[0], n - middle[1]);
       if (from > reach) continue;
       const busy = mixed(e / 1100, n / 1100) * 0.7 + mixed(e / 420, n / 420) * 0.3;
       const tower = busy > 0.55 && seed > 0.45;

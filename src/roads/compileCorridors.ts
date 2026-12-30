@@ -13,7 +13,7 @@ import {
   type Scenery,
   type SectorTile,
 } from '../world/worldFormat';
-import { round6, sampleFrames, sectorCrossings } from './compileNetwork';
+import { round6, sampleFrames, sectorCrossings, type Frame } from './compileNetwork';
 import { Corridor } from './corridor';
 import type { BarrierRange } from './model';
 
@@ -22,10 +22,22 @@ export interface CorridorUse {
   use: RoadUse;
   /** Roads of the expressway system have parapets, lamps and columns. */
   structure: boolean;
+  /** City streets have their own markings, and parapets and columns only where they rise. */
+  street?: StreetStyle;
   surface: 'asphalt' | 'concrete';
   /** Lifts surface streets by a few millimetres each, so that crossings do not flicker. */
-  lift: number;
+  lift: number | ((s: number) => number);
   markings: boolean;
+  /** Only these stretches are built, where given. */
+  keep?: [number, number][];
+}
+
+export interface StreetStyle {
+  centre: 'solid-yellow' | 'dashed-yellow' | null;
+  edges: boolean;
+  dividers: boolean;
+  /** Stretches without paint, such as the mouths of side streets. */
+  gaps: [number, number][];
 }
 
 export interface CorridorOptions {
@@ -36,6 +48,8 @@ export interface CorridorOptions {
   lampSpacing: number;
   /** Decks lower than this above ground stand on walls instead of columns. */
   wallBelow: number;
+  /** Roads built elsewhere that columns have to keep off. */
+  around?: readonly Corridor[];
 }
 
 export const emptyScenery = (): Scenery => ({
@@ -173,6 +187,64 @@ function corridorLines(c: Corridor, stations: number[]): Line[] {
   return lines.filter((l) => l.points.length >= 4);
 }
 
+/** Paint of a street: a centre line between the directions, dividers, and edges on larger ones. */
+function streetLines(c: Corridor, stations: number[], style: StreetStyle): Line[] {
+  const n = c.laneCount;
+  const against = c.spec.against ?? 0;
+  const width = c.spec.laneWidth;
+  const lines: Line[] = [];
+  const rows = stations.map((s) => ({ s, b: c.boundaries(s) }));
+  const hidden = (s: number) => style.gaps.some(([a, b]) => s > a + 0.05 && s < b - 0.05);
+  const run = (
+    kind: LineStyle,
+    offset: (b: number[]) => number,
+    shown: (b: number[]) => boolean,
+  ) => {
+    let current: Line | null = null;
+    for (const { s, b } of rows) {
+      const inGap = hidden(s) || !shown(b);
+      if (inGap) current = null;
+      else {
+        if (!current) lines.push((current = { style: kind, points: [] }));
+        current.points.push(round6(s), quantize(offset(b)));
+      }
+    }
+  };
+  if (style.edges) {
+    run(against > 0 ? 'solid-white' : 'solid-yellow', (b) => b[0] - 0.05, () => true); // prettier-ignore
+    run(
+      'solid-white',
+      (b) => b[n] + 0.05,
+      () => true,
+    );
+  }
+  for (let i = 1; i < n; i++) {
+    const wide = (b: number[]) => b[i] - b[i + 1] > width * 0.45 && b[i - 1] - b[i] > width * 0.45;
+    if (i === against) {
+      if (!style.centre) continue;
+      if (style.centre === 'solid-yellow') {
+        for (const k of [-0.13, 0.13]) run('solid-yellow', (b) => b[i] + k, wide);
+      } else run('dashed-yellow', (b) => b[i], wide);
+    } else if (style.dividers) run('dashed-white', (b) => b[i], wide);
+  }
+  return lines.filter((l) => l.points.length >= 4);
+}
+
+/** Stretches of a street that stand on something, a little longer than where it is off the ground. */
+function risenRanges(c: Corridor, ground: number): [number, number][] {
+  const out: [number, number][] = [];
+  const { length } = c.curve;
+  for (let s = 0; s <= length; s += 3) {
+    if (c.curve.sample(s).position.y - ground < 0.55) continue;
+    const last = out[out.length - 1];
+    if (last && s - last[1] < 12) last[1] = s;
+    else out.push([s, s]);
+  }
+  return out
+    .filter(([a, b]) => b - a > 5)
+    .map(([a, b]) => [a < 6 ? 0 : a - 2, b > length - 6 ? length : b + 2]);
+}
+
 const sliceLine = (points: number[], from: number, to: number): number[] | null => {
   const out: number[] = [];
   const add = (s: number, o: number) => {
@@ -196,29 +268,46 @@ const sliceLine = (points: number[], from: number, to: number): number[] | null 
 
 /** Adds the road pieces and columns of all corridors to the tiles. */
 export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: CorridorOptions): void {
-  for (const { corridor: c, use, structure, surface, lift, markings } of list) {
+  for (const { corridor: c, use, structure, street, surface, lift, markings, keep } of list) {
     const { curve } = c;
+    const risen = street ? risenRanges(c, o.groundElevation) : [];
+    const high = (s: number) => structure || risen.some(([a, b]) => s >= a && s <= b);
     const joints = [
       ...c.openings.flatMap((x) => [x.from, x.to]),
       ...c.spec.lanes.flatMap((l) => [
         ...(l.taperIn === 0 ? [c.fromSource(l.from) - 0.06, c.fromSource(l.from) + 0.06] : []),
         ...(l.taperOut === 0 ? [c.fromSource(l.to) - 0.06, c.fromSource(l.to) + 0.06] : []),
       ]),
+      ...(street?.gaps.flat() ?? []),
     ].filter((s) => s > 0.2 && s < curve.length - 0.2);
-    const frames = sampleFrames(curve, joints, structure ? 5 : 12);
-    const lines = markings
-      ? corridorLines(
-          c,
-          frames.map((f) => f.s),
-        )
-      : [];
-    const barriers = structure ? corridorBarriers(c, use) : [];
-    const cuts = [0, ...sectorCrossings(curve), curve.length];
+    const steps = [...risen.flat(), ...(keep?.flat() ?? [])].filter(
+      (s) => s > 0.5 && s < curve.length - 0.5,
+    );
+    const crossed = sectorCrossings(curve);
+    const frames = street
+      ? thin(sampleFrames(curve, [...joints, ...steps], 4), c, [...joints, ...steps, ...crossed])
+      : sampleFrames(curve, [...joints, ...steps], structure ? 5 : 12);
+    const stations = frames.map((f) => f.s);
+    const lines = !markings ? [] : street ? streetLines(c, stations, street) : corridorLines(c, stations); // prettier-ignore
+    const barriers = structure
+      ? corridorBarriers(c, use)
+      : risen.length > 0
+        ? corridorBarriers(c, use).flatMap((b) =>
+            risen.flatMap(([a, z]) => {
+              const [fromS, toS] = [Math.max(a, b.fromS), Math.min(z, b.toS ?? curve.length)];
+              return toS - fromS > 1 ? [{ ...b, fromS, toS }] : [];
+            }),
+          )
+        : [];
+    const cuts = [0, ...crossed, ...steps, curve.length].sort((a, b) => a - b).filter((v, i, l) => i === 0 || v - l[i - 1] > 0.02); // prettier-ignore
     for (let i = 1; i < cuts.length; i++) {
       const middle = curve.sample((cuts[i - 1] + cuts[i]) / 2).position;
       const { tile, origin } = tiles.at(middle.x, middle.z);
-      const own = frames.filter((f) => f.s >= cuts[i - 1] && f.s <= cuts[i]);
+      const own = frames.filter((f) => f.s >= cuts[i - 1] - 1e-6 && f.s <= cuts[i] + 1e-6);
       if (own.length < 2) continue;
+      const half = (cuts[i - 1] + cuts[i]) / 2;
+      if (keep && !keep.some(([a, b]) => half > a && half < b)) continue;
+      const onDeck = high(half);
       const elevated = own.some((f) => f.position.y - o.groundElevation > 0.6);
       const pieceLines = lines.flatMap((l) => {
         const points = sliceLine(l.points, own[0].s, own[own.length - 1].s);
@@ -235,7 +324,7 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
         frames: own.flatMap(({ s, position: p, tangent: t }) => [
           round6(s),
           p.x - origin.x,
-          quantize(p.y + lift),
+          quantize(p.y + (typeof lift === 'number' ? lift : lift(s))),
           p.z - origin.z,
           t.x,
           t.y,
@@ -243,7 +332,8 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
         ]),
         edges: own.flatMap((f) => c.paved(f.s).map(quantize)),
         ...(pieceLines.length > 0 && { lines: pieceLines }),
-        ...(structure && { deck: o.deck, lampSpacing: o.lampSpacing }),
+        ...(onDeck && { deck: o.deck }),
+        ...((structure || street?.edges) && { lampSpacing: o.lampSpacing }),
         use,
         startSeam: i > 1,
         endSeam: i < cuts.length - 1,
@@ -253,44 +343,99 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
   addColumns(list, tiles, o);
 }
 
+/** Drops frames that a straight line between their neighbours would replace. */
+function thin(frames: Frame[], c: Corridor, keep: readonly number[]): Frame[] {
+  const out = [frames[0]];
+  let last = 0;
+  for (let i = 1; i < frames.length - 1; i++) {
+    const [a, b] = [frames[last], frames[i + 1]];
+    const span = b.s - a.s || 1;
+    const [al, ar] = c.paved(a.s);
+    const [bl, br] = c.paved(b.s);
+    let far = keep.some((s) => Math.abs(s - frames[i].s) < 0.051) || span > 24;
+    for (let k = last + 1; k <= i && !far; k++) {
+      const f = frames[k];
+      const t = (f.s - a.s) / span;
+      const off = Math.hypot(
+        f.position.x - a.position.x - (b.position.x - a.position.x) * t,
+        f.position.z - a.position.z - (b.position.z - a.position.z) * t,
+      );
+      const rise = Math.abs(f.position.y - a.position.y - (b.position.y - a.position.y) * t);
+      const [l, r] = c.paved(f.s);
+      far = off > 0.05 || rise > 0.02 || Math.abs(l - al - (bl - al) * t) > 0.06 || Math.abs(r - ar - (br - ar) * t) > 0.06; // prettier-ignore
+    }
+    if (!far) continue;
+    out.push(frames[i]);
+    last = i;
+  }
+  out.push(frames[frames.length - 1]);
+  return out;
+}
+
+interface Footprint {
+  c: Corridor;
+  x: number;
+  y: number;
+  z: number;
+  rx: number;
+  rz: number;
+  l: number;
+  r: number;
+  room: number;
+}
+
 function addColumns(list: CorridorUse[], tiles: TileSet, o: CorridorOptions): void {
-  const footprint = list.map(({ corridor: c, structure }) => {
-    const rows: { x: number; y: number; z: number; rx: number; rz: number; l: number; r: number }[] = []; // prettier-ignore
-    for (let s = 0; s <= c.curve.length; s += 4) {
+  const cell = 24;
+  const grid = new Map<string, Footprint[]>();
+  const pitch = 4;
+  const all = [...list, ...(o.around ?? []).map((corridor) => ({ corridor, structure: false }))];
+  for (const { corridor: c, structure } of all) {
+    const room = o.columnWidth / 2 + (structure ? 1 : 0.4);
+    for (let s = 0; s <= c.curve.length; s += pitch) {
       const { position: p, tangent: t } = c.curve.sample(s);
       const h = Math.hypot(t.x, t.z) || 1;
       const [l, r] = c.paved(s);
-      rows.push({ x: p.x, y: p.y, z: p.z, rx: -t.z / h, rz: t.x / h, l, r });
+      const q = { c, x: p.x, y: p.y, z: p.z, rx: -t.z / h, rz: t.x / h, l, r, room };
+      const key = `${Math.floor(p.x / cell)},${Math.floor(p.z / cell)}`;
+      const here = grid.get(key);
+      if (here) here.push(q);
+      else grid.set(key, [q]);
     }
-    return { c, rows, structure };
-  });
-  const blocked = (self: Corridor, x: number, z: number, top: number) =>
-    footprint.some(
-      ({ c, rows, structure }) =>
-        c !== self &&
-        rows.some((q) => {
-          if (q.y > top - 3) return false;
-          const dx = x - q.x;
-          const dz = z - q.z;
-          if (Math.abs(dx) > 40 || Math.abs(dz) > 40) return false;
-          const side = dx * q.rx + dz * q.rz;
-          const along = Math.abs(dx * q.rz - dz * q.rx);
-          const room = o.columnWidth / 2 + (structure ? 1 : 0.4);
-          return along < 3 && side > q.l - room && side < q.r + room;
-        }),
-    );
-  for (const { corridor: c, structure } of list) {
-    if (!structure) continue;
+  }
+  const covers = (q: Footprint, x: number, z: number) => {
+    const dx = x - q.x;
+    const dz = z - q.z;
+    if (Math.abs(dx) > 40 || Math.abs(dz) > 40) return false;
+    const side = dx * q.rx + dz * q.rz;
+    const along = Math.abs(dx * q.rz - dz * q.rx);
+    return along < 3 && side > q.l - q.room && side < q.r + q.room;
+  };
+  const blocked = (self: Corridor, x: number, z: number, top: number) => {
+    const [i, j] = [Math.floor(x / cell), Math.floor(z / cell)];
+    for (let a = i - 2; a <= i + 2; a++) {
+      for (let b = j - 2; b <= j + 2; b++) {
+        for (const q of grid.get(`${a},${b}`) ?? []) {
+          if (q.c !== self && q.y <= top - 3 && covers(q, x, z)) return true;
+        }
+      }
+    }
+    return false;
+  };
+  for (const { corridor: c, structure, street, keep } of list) {
+    if (!structure && !street) continue;
     for (let s = o.columnSpacing / 2; s < c.curve.length; s += o.columnSpacing) {
-      place: for (const shift of [0, 5, -5, 10, -10]) {
+      place: for (const shift of [0, 5, -5, 10, -10, 15, -15]) {
         for (const move of [0, -3, 3, -5.5, 5.5]) {
           const at = s + shift;
           if (at < 1 || at > c.curve.length - 1) continue;
+          if (keep && !keep.some(([a, b]) => at > a && at < b)) continue;
           const { position: p, tangent: t } = c.curve.sample(at);
           if (p.y - o.groundElevation < o.wallBelow) break place;
           const h = Math.hypot(t.x, t.z) || 1;
           const [l, r] = c.paved(at);
           const mid = (l + r) / 2 + move;
+          // Under the deck, not beside it.
+          if (mid < l || mid > r) continue;
           const x = p.x - (t.z / h) * mid;
           const z = p.z + (t.x / h) * mid;
           if (blocked(c, x, z, p.y)) continue;

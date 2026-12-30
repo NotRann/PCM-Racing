@@ -39,10 +39,13 @@ import { NO_LIFE, type LifeData } from './life/lifeData';
 import { StreetLife, busyness, type Person } from './life/streetLife';
 import { StreetTraffic } from './life/streetTraffic';
 import type { TrafficNetwork } from './traffic/network';
-import { DEFAULT_TRAFFIC, LaneTrack, TrafficSimulation } from './traffic/simulation';
+import { DEFAULT_TRAFFIC, TrafficSimulation, type LaneTrack } from './traffic/simulation';
+import { RoadGuide } from './navigation/roadGuide';
+import type { Place } from './navigation/roadMap';
 import { DebugPanel, type EvidenceHere } from './ui/debugPanel';
 import { GameUi } from './ui/gameUi';
 import { Hud } from './ui/hud';
+import { RoadMapView } from './ui/roadMapView';
 import { TouchControls } from './ui/touchControls';
 import { DOUBLE_CAB_PICKUP, VEHICLE_CATALOG } from './vehicles/catalog';
 import type { VehicleSpec } from './vehicles/spec';
@@ -52,6 +55,7 @@ import type { SectorCoord } from './world/sectorGrid';
 import { HttpSectorSource } from './world/sectorSource';
 import {
   SectorStreamer,
+  type SectorConsumer,
   type SectorState,
   type StreamingFocus,
   type StreamingStats,
@@ -155,10 +159,9 @@ export class App {
   private readonly panel: DebugPanel;
   private readonly ui: GameUi;
   private readonly hud: Hud;
+  private readonly roadMap: RoadMapView;
   private readonly weather: Weather;
-  private readonly lanes: LaneTrack[];
   private readonly cleanup = new AbortController();
-  private readonly people: StreetLife;
   private readonly streets: StreetTraffic;
   /** Seconds that people and streets have been going on. */
   private lifeTime = 1000;
@@ -204,7 +207,8 @@ export class App {
     private readonly surface: RoadSurfaceIndex,
     private readonly physics: PhysicsSystem,
     private readonly traffic: TrafficSimulation,
-    network: TrafficNetwork,
+    private readonly people: StreetLife,
+    private readonly guide: RoadGuide,
     private readonly evidence: WorldEvidence | null,
     life: LifeData,
     settings: GameSettings,
@@ -213,9 +217,7 @@ export class App {
     this.settings = settings;
     this.profiler = new FrameProfiler(options.gpuTiming);
     const { share, range } = engine.life;
-    this.people = new StreetLife(life, share * assumption('ASM-039').value, range);
     this.streets = new StreetTraffic(life, share * assumption('ASM-040').value, range + 60);
-    this.lanes = network.lanes.map((l) => new LaneTrack(l));
     this.chaseCamera = new ChaseCamera(surface);
     this.weather = new Weather(settings.weather);
     this.hours = settings.hours;
@@ -268,6 +270,10 @@ export class App {
         reload: () => location.reload(),
       },
     );
+    this.roadMap = new RoadMapView(ui, {
+      goal: (place) => this.setGoal(place),
+      close: () => this.closeMap(),
+    });
     this.touch = new TouchControls(ui, (action) => {
       if (action === 'camera') this.nextCamera();
       else if (action === 'reset') this.backOntoRoad();
@@ -308,11 +314,29 @@ export class App {
       obstacles: (x, z, y, reach) => traffic.obstacles(x, z, y, reach),
       push: (id, x, z) => traffic.push(id, x, z),
     };
+    const { share, range } = engine.life;
+    const people = new StreetLife(life, share * assumption('ASM-039').value, range);
+    const guide = new RoadGuide(
+      manifest.map ? () => fetchJson(`${options.worldUrl}/${manifest.map}`) : null,
+    );
+    /** Traffic, people and road names come and go with their sector. */
+    const living: SectorConsumer = {
+      activateSector(tile) {
+        if (tile.lanes) traffic.addLanes(tile.id, tile.lanes);
+        if (tile.life) people.add(tile.id, tile.life);
+        if (tile.about) guide.add(tile.id, tile.about);
+      },
+      deactivateSector(id) {
+        traffic.removeLanes(id);
+        people.remove(id);
+        guide.remove(id);
+      },
+    };
     // Physics first: a sector must be drivable by the time it is visible.
-    const streamer = new SectorStreamer(source, [surface, walls, engine.sectors]);
+    const streamer = new SectorStreamer(source, [surface, walls, living, engine.sectors]);
     const physics = new WheelPhysics(surface, collisions);
     const app = new App(
-      canvas, ui, source, engine, streamer, surface, physics, traffic, network, evidence, life, settings, options,
+      canvas, ui, source, engine, streamer, surface, physics, traffic, people, guide, evidence, life, settings, options,
     ); // prettier-ignore
     await engine.setVehicle(app.spec);
     return app;
@@ -340,7 +364,7 @@ export class App {
   /** Places the vehicle on the course and begins the countdown. Also restarts a run. */
   startRun(id: string): void {
     const course = this.source.manifest.courses?.find((c) => c.id === id);
-    const lane = course && this.lanes.find((l) => l.data.id === course.laneId);
+    const lane = course && this.traffic.lane(course.laneId);
     if (!course || !lane) throw new Error(`Unknown course "${id}"`);
     const p = lane.place(lane.fromStation(course.start) ?? 0);
     this.teleport({ position: { x: p.x, y: p.y + 0.02, z: p.z }, heading: p.heading });
@@ -403,7 +427,7 @@ export class App {
 
   private benchmarkLane(c: BenchmarkCase): { lane: LaneTrack; from: number } {
     const course = this.source.manifest.courses?.[0];
-    const lane = this.lanes.find((l) => l.data.id === course?.laneId) ?? this.lanes[0];
+    const lane = this.traffic.lane(course?.laneId ?? '') ?? this.traffic.lanesNear(this.focus.x, this.focus.z, 500)[0]; // prettier-ignore
     const from = c.camera === 'flight' ? 0 : (course?.checkpoints[2] ?? 0);
     return { lane, from: lane.fromStation(from) ?? 5 };
   }
@@ -456,7 +480,7 @@ export class App {
   /** Stands in the finished stretch, by day, and measures. */
   private startSpeedTest(): void {
     const course = this.source.manifest.courses?.[0];
-    const lane = course && this.lanes.find((l) => l.data.id === course.laneId);
+    const lane = course && this.traffic.lane(course.laneId);
     this.endRun();
     if (lane) {
       const p = lane.place(lane.fromStation(course.checkpoints[1] ?? course.start) ?? 0);
@@ -508,10 +532,11 @@ export class App {
   /** Gates reach over all lanes that exist at their station. */
   private gatesOf(course: TimedCourse) {
     return [...course.checkpoints, course.finish].map((s) => {
-      const here = this.lanes
-        .filter((l) => l.data.roadId === course.roadId && l.fromStation(s) !== null)
+      const here = this.traffic
+        .lanesOf(course.roadId)
+        .filter((l) => l.fromStation(s) !== null)
         .map((l) => l.place(l.fromStation(s)!));
-      const main = this.lanes.find((l) => l.data.id === course.laneId)!;
+      const main = this.traffic.lane(course.laneId)!;
       const p = main.place(main.fromStation(s) ?? 0);
       const across = here.map(
         (q) => (q.x - p.x) * Math.cos(p.heading) + (q.z - p.z) * Math.sin(p.heading),
@@ -573,6 +598,57 @@ export class App {
     this.audio?.setRunning(driving);
   }
 
+  private mapState() {
+    const { x, z } = this.vehicle.position;
+    return { x, z, heading: this.vehicle.heading, goal: this.guide.goal, route: this.guide.route };
+  }
+
+  /** Stops the game behind the map, as the pause menu does. */
+  openMap(): void {
+    if (!this.guide.available || this.phase === 'menu') return;
+    this.guide
+      .open()
+      .then((nav) => {
+        this.setPhase('paused');
+        this.ui.show(null);
+        this.roadMap.show(nav, this.mapState());
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+        this.hud.say('The map could not be loaded');
+      });
+  }
+
+  private closeMap(): void {
+    this.roadMap.hide();
+    this.setPhase('driving');
+  }
+
+  setGoal(place: Place | null): void {
+    this.guide.clear();
+    if (place) {
+      this.guide.goal = place;
+      const { position: p, heading } = this.vehicle;
+      this.guide.plan(p.x, p.z, heading);
+    }
+    if (this.roadMap.open) this.roadMap.update(this.mapState());
+  }
+
+  /** Little map, next change of road, and a new way after a wrong turn. */
+  private followRoute(): void {
+    const { navigator: nav } = this.guide;
+    if (!nav) {
+      if (this.guide.available && this.phase === 'driving' && !this.benchmark) void this.guide.open().catch(() => undefined); // prettier-ignore
+      return;
+    }
+    if (this.phase !== 'driving') return;
+    const { x, z } = this.vehicle.position;
+    this.hud.miniMap.draw(nav, this.mapState());
+    const next = this.guide.follow(x, z, this.vehicle.heading);
+    this.hud.showGuide(next);
+    if (next === 'You have arrived') this.guide.clear();
+  }
+
   private togglePause(): void {
     if (this.phase === 'driving') this.setPhase('paused');
     else if (this.phase === 'paused' && this.ui.open === 'pause') this.setPhase('driving');
@@ -625,8 +701,8 @@ export class App {
   backOntoRoad(): void {
     const { x, y, z } = this.vehicle.position;
     let best: { d: number; pose: VehiclePose } | null = null;
-    for (const lane of this.lanes) {
-      const spot = lane.locate(x, y, z);
+    for (const lane of this.traffic.lanesNear(x, z, 40)) {
+      const spot = lane.length > 14 && lane.locate(x, y, z);
       if (!spot) continue;
       const p = lane.place(clamp(spot.s, 5, Math.max(5, lane.length - 12)));
       const d = Math.hypot(p.x - x, p.z - z) + Math.abs(p.y - y) * 3;
@@ -647,9 +723,25 @@ export class App {
   }
 
   private turnAround(): void {
+    const { position: p, heading } = this.vehicle;
+    // The nearest lane that leads the other way, on this road or on the one beside it.
+    let best: { d: number; pose: VehiclePose } | null = null;
+    for (const lane of this.traffic.lanesNear(p.x, p.z, 90)) {
+      const spot = lane.length > 40 && lane.locate(p.x, p.y, p.z);
+      if (!spot || Math.abs(spot.dy) > 3) continue;
+      const q = lane.place(clamp(spot.s, 8, lane.length - 20));
+      if (Math.cos(q.heading - heading) > -0.7) continue;
+      const d = Math.hypot(q.x - p.x, q.z - p.z);
+      if (!best || d < best.d) best = { d, pose: { position: { x: q.x, y: q.y + 0.02, z: q.z }, heading: q.heading } }; // prettier-ignore
+    }
+    if (best) {
+      this.teleport(best.pose);
+      this.hud.say('Turned round. A jump in the game, not a turn that the road allows', 5);
+      return;
+    }
     const name = TURN_AROUND[this.vehicle.roadId?.slice(-4) ?? ''];
     if (!name || !this.source.manifest.spawns.some((s) => s.name === name)) {
-      this.hud.say('Changing direction works on the main roads only');
+      this.hud.say('No lane leads the other way near here');
       return;
     }
     this.teleport(this.spawnPose(name));
@@ -762,21 +854,33 @@ export class App {
     this.station = null;
     this.located = performance.now();
     let best = Infinity;
-    for (const lane of this.lanes) {
-      if (lane.data.roadId !== roadId) continue;
+    const lanes = [...this.traffic.lanesOf(roadId ?? ''), ...this.traffic.lanesOf(`${roadId}<`)];
+    for (const lane of lanes) {
+      if (lane.away(p.x, p.z) > 20) continue;
       const spot = lane.locate(p.x, p.y, p.z);
       if (!spot || Math.abs(spot.offset) >= best) continue;
       best = Math.abs(spot.offset);
       const s = lane.stationAt(spot.s);
       const turned = Math.cos(this.vehicle.heading - lane.place(spot.s).heading) < 0;
       const rising = lane.stationAt(spot.s + 2) >= lane.stationAt(spot.s - 2);
-      this.station = { road: lane.data.roadId, s, sense: turned === rising ? -1 : 1 };
+      this.station = { road: roadId!, s: Math.abs(s), sense: turned === rising ? -1 : 1 };
     }
   }
 
   private evidenceHere(): EvidenceHere | null {
     const road = this.evidence?.roads.find((r) => r.id === this.vehicle.roadId);
     if (!this.evidence) return null;
+    const note = this.guide.about(this.vehicle.roadId);
+    if (note) {
+      return {
+        road: `${note.name} (${this.vehicle.roadId})`,
+        station: this.station ? `${this.station.s.toFixed(0)} m` : 'unknown',
+        lanes: `${note.lanes}, ${note.lanesTagged ? 'ESTIMATED' : 'PLACEHOLDER'}`,
+        height: 'ASSUMED',
+        line: `ESTIMATED, moved up to ${note.moved} m, from way ${note.ways.slice(0, 3).join(', ')}`,
+        assumptions: 'ASM-042 to ASM-049',
+      };
+    }
     if (!road) {
       const none = 'none';
       return {
@@ -858,6 +962,7 @@ export class App {
         wetness: weather.wetness,
         visibility: weather.visibility,
         covered: this.covered,
+        signalTime: this.traffic.time,
         dt,
       }),
     );
@@ -907,11 +1012,14 @@ export class App {
       this.locate();
       this.covered = this.isCovered();
       this.warnAtEnd();
+      this.followRoute();
       if (this.panel.visible) this.panel.update(this.snapshot());
     }
   }
 
   private roadName(): string {
+    const note = this.guide.about(this.vehicle.roadId);
+    if (note) return note.name;
     const road = this.evidence?.roads.find((r) => r.id === this.vehicle.roadId);
     if (!road) return '';
     return road.name === 'Ramp' ? 'Expressway ramp' : road.name;
@@ -925,11 +1033,12 @@ export class App {
 
   private warnAtEnd(): void {
     if (this.phase !== 'driving' || !this.station) return;
-    const last = this.lanes
-      .filter((l) => l.data.roadId === this.station!.road && l.data.leavesArea)
+    const last = this.traffic
+      .lanesOf(this.station.road)
+      .filter((l) => l.data.leavesArea)
       .reduce((m, l) => Math.max(m, l.data.stations[l.data.stations.length - 1]), 0);
-    if (last > 0 && last - this.station.s < 130) {
-      this.hud.say('End of the game area. T: change direction, Esc: menu', 1);
+    if (last > 0 && this.station.sense > 0 && Math.abs(last - this.station.s) < 130) {
+      this.hud.say('End of the map. T: turn round, Esc: menu', 1);
     }
   }
 
@@ -1053,6 +1162,10 @@ export class App {
   }
 
   private onKey(code: string): void {
+    if (this.roadMap.open) {
+      if (code === 'Escape' || code === 'KeyN') this.closeMap();
+      return;
+    }
     if (code === 'Escape' && this.phase !== 'driving') {
       if (this.ui.open === 'pause') this.setPhase('driving');
       else if (this.ui.open !== 'main') this.ui.show(this.phase === 'menu' ? 'main' : 'pause');
@@ -1068,7 +1181,8 @@ export class App {
     else if (code === 'KeyM') {
       this.applySettings({ muted: !this.settings.muted });
       this.hud.say(this.settings.muted ? 'Sound off' : 'Sound on', 2);
-    } else if (code === 'KeyR') this.backOntoRoad();
+    } else if (code === 'KeyN') this.openMap();
+    else if (code === 'KeyR') this.backOntoRoad();
     else if (code === 'KeyT') this.turnAround();
     else if (code === 'KeyH') {
       this.applySettings({ developer: !this.panel.visible });
@@ -1089,6 +1203,7 @@ export class App {
 
   private listen(): void {
     const { signal } = this.cleanup;
+    window.addEventListener('resize', () => this.roadMap.open && (this.roadMap.resize(), this.roadMap.update(this.mapState())), { signal }); // prettier-ignore
     const resize = () =>
       !this.benchmark &&
       this.engine.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);

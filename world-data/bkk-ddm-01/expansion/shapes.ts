@@ -1,9 +1,10 @@
 import type { CorridorSpec, LaneSpan } from '../../../src/roads/corridor';
+import type { WorldParameters } from '../../../src/world/data/assumptions/world-parameters';
 import type { Chain, ChainPart, Layout } from './chains';
 import type { Link, RoadClass } from './graph';
 import type { Plan } from './source';
 
-/** Widths of the new roads by kind, metres. All of them are assumptions (ASM-043, ASM-044). */
+/** Widths of the new roads by kind, metres. All of them are assumptions (ASM-044). */
 export interface Shape {
   lane: number;
   /** Paved beside the outer lanes: [left, right]. */
@@ -11,7 +12,7 @@ export interface Shape {
   smoothing: number;
 }
 const FAST: Shape = { lane: 3.25, shoulders: [0.6, 0.4], smoothing: 11 };
-export const SHAPES: Record<RoadClass, Shape> = {
+const USUAL: Record<RoadClass, Shape> = {
   expressway: FAST,
   ramp: { lane: 3.4, shoulders: [0.6, 0.4], smoothing: 8 },
   trunk: { lane: 3.25, shoulders: [0.35, 0.35], smoothing: 6 },
@@ -21,8 +22,16 @@ export const SHAPES: Record<RoadClass, Shape> = {
   link: { lane: 3.5, shoulders: [0.4, 0.4], smoothing: 3 },
   local: { lane: 2.75, shoulders: [0.15, 0.15], smoothing: 2.5 },
 };
-/** Length over which lanes are added before a road leaves and kept after one joins. */
-const AUX = 130;
+export const SHAPES: Record<RoadClass, Shape> = structuredClone(USUAL);
+/** Length over which lanes are added before a road leaves and kept after one joins (ASM-049). */
+let AUX = 130;
+
+/** Puts the engineering values in force before a network is built. */
+export function applyParameters(p: WorldParameters): void {
+  for (const k of Object.keys(USUAL) as RoadClass[])
+    SHAPES[k].lane = USUAL[k].lane * p.newLaneScale;
+  AUX = p.extraLane;
+}
 const TAPER = 45;
 
 /** Kind of a chain: the one most of its length has. */
@@ -88,7 +97,7 @@ export function cut(line: readonly Plan[], from: number, to: number): Plan[] {
 /**
  * Cross-section of a one-way chain. Lanes are counted from the right. Where a road leaves or joins
  * on the left, its lanes are handed over at full width, and lanes that the map does not show run
- * alongside for a while, so that nobody has to turn off from a lane that is not there (ASM-044).
+ * alongside for a while, so that nobody has to turn off from a lane that is not there (ASM-049).
  */
 export function oneWayLanes(
   chain: Chain,

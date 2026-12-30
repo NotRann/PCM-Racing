@@ -15,24 +15,42 @@ export function hash(...v: number[]): number {
   return ((h ^ (h >>> 13)) >>> 0) / 2 ** 32;
 }
 
+const CHUNK = 128;
+const EMPTY = 1e9;
+
 /** Which ground is covered by a road, and how low its deck hangs there. */
 export class Occupancy {
-  private readonly cells = new Map<number, number>();
+  private readonly chunks = new Map<number, Float32Array>();
   /** Undersides of every deck over a cell, for tall things that stand below. */
   private readonly decks = new Map<number, Set<number>>();
   private key(e: number, n: number): number {
     return (Math.floor(e / CELL) + 32768) * 65536 + Math.floor(n / CELL) + 32768;
   }
-  add(c: Corridor, margin: number, deck: number): void {
+  private slot(e: number, n: number, make: boolean): [Float32Array, number] | null {
+    const i = Math.floor(e / CELL) + 32768;
+    const j = Math.floor(n / CELL) + 32768;
+    const k = Math.floor(i / CHUNK) * 1024 + Math.floor(j / CHUNK);
+    let chunk = this.chunks.get(k);
+    if (!chunk) {
+      if (!make) return null;
+      this.chunks.set(k, (chunk = new Float32Array(CHUNK * CHUNK).fill(EMPTY)));
+    }
+    return [chunk, (i % CHUNK) * CHUNK + (j % CHUNK)];
+  }
+  /** Marks the ground below a road; only what lies higher than `above`, where that is given. */
+  add(c: Corridor, margin: number, deck: number, above = -Infinity): void {
     for (let s = 0; s <= c.curve.length; s += CELL * 0.8) {
       const { position: q, tangent: t } = c.curve.sample(s);
+      if (q.y < above) continue;
       const h = Math.hypot(t.x, t.z) || 1;
       const [l, r] = c.paved(s);
       const under = q.y < 4 ? 0 : q.y - deck;
       for (let o = l - margin; o <= r + margin; o += CELL * 0.8) {
-        const k = this.key(q.x - (t.z / h) * o, -(q.z + (t.x / h) * o));
-        this.cells.set(k, Math.min(this.cells.get(k) ?? Infinity, under));
+        const [e, n] = [q.x - (t.z / h) * o, -(q.z + (t.x / h) * o)];
+        const [chunk, i] = this.slot(e, n, true)!;
+        chunk[i] = Math.min(chunk[i], under);
         if (under <= 0) continue;
+        const k = this.key(e, n);
         const set = this.decks.get(k);
         if (set) set.add(Math.round(under * 2) / 2);
         else this.decks.set(k, new Set([Math.round(under * 2) / 2]));
@@ -41,11 +59,12 @@ export class Occupancy {
   }
   /** Covers the ground at a point, as a building does. */
   fill(e: number, n: number): void {
-    this.cells.set(this.key(e, n), 0);
+    const [chunk, i] = this.slot(e, n, true)!;
+    chunk[i] = 0;
   }
   /** Nothing at all above or on the ground here. */
   open(e: number, n: number): boolean {
-    return !this.cells.has(this.key(e, n));
+    return this.at(e, n) === Infinity;
   }
   /** True when a post from `from` to `to` metres would run into a deck. */
   pierces(e: number, n: number, from: number, to: number): boolean {
@@ -53,6 +72,9 @@ export class Occupancy {
   }
   /** Underside of the lowest road at a point; Infinity in the open. */
   at(e: number, n: number): number {
-    return this.cells.get(this.key(e, n)) ?? Infinity;
+    const slot = this.slot(e, n, false);
+    if (!slot) return Infinity;
+    const v = slot[0][slot[1]];
+    return v >= EMPTY ? Infinity : v;
   }
 }

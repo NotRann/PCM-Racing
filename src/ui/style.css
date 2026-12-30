@@ -540,6 +540,131 @@ body {
   font-weight: 600;
 }
 
+.mini-map {
+  position: fixed;
+  right: 18px;
+  top: 18px;
+  width: 172px;
+  height: 172px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 8px;
+  opacity: 0.88;
+}
+
+.mini-map[hidden],
+.hud-guide[hidden],
+.road-map[hidden] {
+  display: none;
+}
+
+.hud-guide {
+  position: fixed;
+  right: 18px;
+  top: 198px;
+  max-width: 260px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgb(8 11 14 / 78%);
+  font-size: 15px;
+  text-align: right;
+}
+
+.road-map {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  color: #f4f1ea;
+}
+
+.road-map canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.road-map-bar {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.road-map-bar input,
+.road-map-bar button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 6px;
+  background: rgb(16 20 24 / 92%);
+  color: inherit;
+  font: inherit;
+}
+
+.road-map-bar input {
+  flex: 0 1 240px;
+}
+
+.road-map-info,
+.road-map-legend,
+.road-map-credit {
+  position: absolute;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: rgb(16 20 24 / 86%);
+}
+
+.road-map-info {
+  left: 14px;
+  bottom: 14px;
+  max-width: min(560px, calc(100vw - 52px));
+}
+
+.road-map-legend {
+  right: 14px;
+  bottom: 52px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.road-map-legend i {
+  display: inline-block;
+  width: 20px;
+  height: 4px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.road-map-credit {
+  right: 14px;
+  bottom: 14px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .mini-map {
+    width: 112px;
+    height: 112px;
+  }
+
+  .hud-guide {
+    top: 138px;
+  }
+
+  .road-map-legend {
+    display: none;
+  }
+
+  .road-map-info {
+    bottom: 48px;
+  }
+}
+
 .hud-run {
   position: fixed;
   left: 22px;
