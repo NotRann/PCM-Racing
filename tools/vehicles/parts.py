@@ -15,10 +15,10 @@ def interior(s, r):
     m = FLIP(solid(room, (-.85, .45, -1.3), (.85, 1.85, 1.1), .03, 'cabin', half=True))
     for poly in s.glass:
         g = smoothed(poly, .022)
-        m = cut(m, lambda v: g(v[:, 2], v[:, 1]) + .028, 'glass', lambda p, n: np.abs(p[:, 0]) > .42)
+        m = cut(m, lambda v: g(v[:, 2], v[:, 1]) - .012, 'glass', lambda p, n: np.abs(p[:, 0]) > .42)
     for (bot, top, y0, y1), sgn in ((s.screen, 1), (s.backlight, -1)):
         # The lining is narrower than the shell, so the pillars take their width from the opening.
-        g = smoothed([(-bot + .078, y0 + .032), (bot - .078, y0 + .032), (top - .068, y1 - .065), (-top + .068, y1 - .065)], .05)
+        g = smoothed([(-bot - .02, y0 + .032), (bot + .02, y0 + .032), (top + .02, y1 - .065), (-top - .02, y1 - .065)], .05)
         m = cut(m, lambda v: g(v[:, 0], v[:, 1]), 'glass', lambda p, n: (n[:, 2] * sgn > .02) & (p[:, 1] > 1.1) & (p[:, 2] * sgn < .15))
     m = m.without('glass')
     m = cut(m, lambda v: 1.255 - v[:, 1], 'roofliner')
@@ -43,6 +43,8 @@ def interior(s, r):
         return np.maximum(f, shell(p) + .02)
     d = solid(dash, (-.82, .66, -1.28), (.82, 1.28, -.74), .0135, 'cabin')
     P.append(d)
+    lip = np.array([find(dash, (x, 1.7, -.905), (0, -1, 0)) for x in np.linspace(-.70, .12, 40)])
+    P.append(seam(lip, gradient(dash, lip)))
     # Trim strip, vents, controls.
     P.append(slab((-.40, 1.068, -.838), (.24, .011, .006), 'metal', 1, .004))
     for x, w in ((-.70, .055), (.68, .05), (-.085, .05), (.085, .05)):
@@ -96,7 +98,14 @@ def interior(s, r):
         m = solid(f, (x - .30, .66, z - .52), (x + .30, 1.66, z + .42), .017, 'fabric')
         posts = [rod((x + k, 1.36, z + .20), (x + k, 1.45, z + .235), .006, 'chrome', 6) for k in (-.05, .05)]
         belt = slab((x + (-.19 if x > 0 else .19), .80, z + .02), (.012, .055, .018), 'trim')
-        return join(m, *posts, belt, slab((x, .64, z - .18), (.20, .08, .20), 'gap', .3))
+        seams = []
+        for k in (-.165, -.10, .10, .165):
+            low = [find(f, (x + k, 1.15, z + w), (0, -1, 0)) for w in np.linspace(-.38, -.02, 12)]
+            up = [find(f, (x + k, y, z - .5), (0, 0, 1)) for y in np.linspace(.98, 1.36, 12)]
+            for pts in (low, up):
+                pts = np.array(pts)
+                seams.append(seam(pts, gradient(f, pts)))
+        return join(m, *posts, belt, *seams, slab((x, .64, z - .18), (.20, .08, .20), 'gap', .3))
     P += [seat(D, .12), seat(-D, .12)]
     bench = lambda p: smin(box(p, (0, .77, .62), (.66, .075, .235), .05), box(rot(p, 'x', -12, (0, .85, .82)), (0, 1.10, .84), (.66, .29, .055), .045), .05) + .004 * np.exp(-((np.abs(np.abs(p[..., 0]) - .22)) / .006) ** 2)
     P.append(solid(bench, (-.72, .66, .34), (.72, 1.48, 1.06), .022, 'fabric'))
@@ -111,6 +120,25 @@ def interior(s, r):
             P.append(slab((w - side * .035, 1.012, z - l * .45), (.024, .005, .045), 'trim', 1, .003))
             P.append(rod((w - side * .018, 1.085, z - l * .35), (w - side * .022, 1.085, z - l * .02), .009, 'chrome', 8))
             P.append(rod((w - side * .004, .67, z - l * .5), (w - side * .012, .67, z - l * .5), .075, 'trim', 24, .7))
+    # The windscreen pillars, as one clean moulding from the dashboard to the roof.
+    bot, top, y0, y1 = s.screen
+    line = []
+    for t in np.linspace(-.10, 1.12, 9):
+        x, y = bot + (top - bot) * t + .010, y0 + (y1 - y0) * t
+        q = find(shell, (x, y, -2.4), (0, 0, 1)) if t < 1 else line[-1] + (line[-1] - line[-2])
+        line.append(q + (np.array([-.050, -.012, .062]) if t < 1 else 0))
+    line = np.array(line)
+    t = np.linspace(0, 1, len(line))
+    # One even curve, whatever the bumps of the shell behind it.
+    line = np.stack([np.polyval(np.polyfit(t, line[:, k], 2), np.linspace(0, 1, 25)) for k in range(3)], 1)
+
+    def pillar(p):
+        q = p.copy(); q[..., 0] = np.abs(q[..., 0])
+        d = np.full(p.shape[:-1], 9.0)
+        for a, b in zip(line, line[1:]):
+            d = np.minimum(d, capsule(q, a, b, .027))
+        return d
+    P.append(solid(pillar, (-.86, 1.05, -1.30), (.86, 1.80, -.10), .014, 'roofliner', half=True))
     # Roof: visors, handles, lamp, mirror with its foot.
     for x in (D, -D):
         c = find(lambda p: -room(p), (x, 1.5, -.30), (0, 1, 0))
@@ -158,6 +186,9 @@ def interior(s, r):
     sw = cut(sw, lambda v: np.hypot(v[:, 0], v[:, 1]) - .062, 'cabin')
     for x in (-.11, .11):
         sw = join(sw, slab((x, .012, -.001), (.020, .010, .003), 'metal', 1, .002))
+    ring = [(np.cos(a), np.sin(a), 0) for a in np.linspace(0, 2 * np.pi, 90)]
+    # Along the inner side of the rim, where the leather is sewn together.
+    sw = join(sw, seam([np.array(q) * .1675 + [0, 0, .0055] for q in ring], [np.array(q) * -.86 + [0, 0, .5] for q in ring]))
     return dict(interior=join(*P), inner=inner, display=display, centre=centre_display, steering=sw,
                 column=dict(at=[D, 1.105, -.715], tilt=23), eye=[D, 1.50, -.10])
 

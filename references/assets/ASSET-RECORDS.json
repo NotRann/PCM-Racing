@@ -27,7 +27,7 @@
       "files": [
         {
           "path": "public/assets/vehicles/pickup-hero.glb",
-          "sha256": "316b82fb706435d97da1fc1523666ba1d3321640b24bb0ff5329f158b8ce80b0"
+          "sha256": "2cad8d12abe53a5ff0b6e432803732dcd547f5c4cf0169f676c348a59fec7579"
         }
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
@@ -228,6 +228,78 @@
         {
           "path": "public/assets/textures/streaks.webp",
           "sha256": "99910ea3d625a7cd901706620a1d8f7d3000f804fe45b6e50d17af99eaafe3c6"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/textures/make.py; computed from random numbers, no photograph used",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0012",
+      "name": "Broad, round, slim and young trees, palm, shrub, leaves and grass",
+      "files": [
+        {
+          "path": "public/assets/plants/tree-broad.glb",
+          "sha256": "196227bcf1b73107d120a7af8c09da52c9dec7a830943ba39ec6ee60983f0e2a"
+        },
+        {
+          "path": "public/assets/plants/tree-round.glb",
+          "sha256": "add4a70693a0b2b6a72e9e3d745ee2234c9d851163ac1b334dbcd879983a66a3"
+        },
+        {
+          "path": "public/assets/plants/tree-slim.glb",
+          "sha256": "505a54d9ec3cbc7cdd98593ac6f219bb7e812c0ac56caaa5f0b266e9c5d132be"
+        },
+        {
+          "path": "public/assets/plants/tree-young.glb",
+          "sha256": "f6060f403f74a8d9efab9df9f2ee6b9a4833e46f60c21d9fbac3a270e1c5b6ef"
+        },
+        {
+          "path": "public/assets/plants/palm.glb",
+          "sha256": "91b859c1afa7de504f8900631688fc8d29fe3b3fc15a5b8ba343585713c5278d"
+        },
+        {
+          "path": "public/assets/plants/shrub.glb",
+          "sha256": "7b8308aabc8d74e2921405a48ea7530d3d28a8e0fb415584aeb7dbe786922bea"
+        },
+        {
+          "path": "public/assets/plants/leaves.webp",
+          "sha256": "5c8b3f2326c16f651faba703366c91d72d237a45e2ac18c03bcbc45f5d38db2d"
+        },
+        {
+          "path": "public/assets/plants/grass.webp",
+          "sha256": "2bdd36133daf24502b83b088af23c562fa272aa36bb35a1878e4a33b841473d0"
+        }
+      ],
+      "creator": "PCM Racing project; written and run by Claude (AI) for the owner",
+      "source": "tools/plants/make.py; branches and leaves grown by rule from random numbers, no scan, photograph or model used; no species is claimed",
+      "licence": "Original work of the project, all rights with the project owner; no third-party material",
+      "commercialUse": "yes",
+      "modificationAllowed": "yes",
+      "redistributionAllowed": "yes",
+      "attribution": "None required",
+      "obtained": "2026-12-30",
+      "modifications": "None: made for the game",
+      "regions": ["all"]
+    },
+    {
+      "id": "AST-0013",
+      "name": "Grain and cloth for the cabin",
+      "files": [
+        {
+          "path": "public/assets/textures/grain-normal.webp",
+          "sha256": "00699560471f9b3fa52030e5069a021cf15b2f7d824c527fbc526bac3f26bb86"
+        },
+        {
+          "path": "public/assets/textures/weave-normal.webp",
+          "sha256": "6e068b611859369535a1223ce4fc24e42df06dfe2414a82011b058d5fdd555da"
         }
       ],
       "creator": "PCM Racing project; written and run by Claude (AI) for the owner",

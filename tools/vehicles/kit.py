@@ -12,7 +12,7 @@ from skimage.draw import polygon2mask
 from skimage.measure import marching_cubes
 
 PARTS = ['paint', 'glass', 'trim', 'head', 'tail', 'rim', 'plate', 'tint', 'gap', 'chrome', 'lens',
-         'rubber', 'cabin', 'fabric', 'roofliner', 'display', 'mirror', 'metal', 'signal', 'lower']
+         'rubber', 'cabin', 'fabric', 'roofliner', 'display', 'mirror', 'metal', 'signal', 'lower', 'stitch']
 PART = {n: i for i, n in enumerate(PARTS)}
 
 
@@ -385,6 +385,24 @@ def rod(a, b, r, part, sides=12, ao=1.0):
             ff = ff[:, ::-1]
         caps.append(Mesh(vv, np.tile(d * s, (len(vv), 1)), ff, np.full(len(vv), PART[part]), np.full(len(vv), ao)))
     return join(m, *caps)
+
+
+def seam(points, normals, part='stitch', width=.0045):
+    """Thin ribbon along a line on a surface; u counts metres, for the threads."""
+    p, n = np.array(points, float), np.array(normals, float)
+    t = np.gradient(p, axis=0)
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    s = np.cross(n, t)
+    s /= np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-9)
+    u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    q = p + n * .0012
+    v = np.vstack([q - s * width / 2, q + s * width / 2])
+    k, m = np.arange(len(p) - 1), len(p)
+    f = np.vstack([np.stack([k, k + 1, k + m + 1], 1), np.stack([k, k + m + 1, k + m], 1)])
+    c = np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]])
+    if c @ n[0] < 0:
+        f = f[:, ::-1]
+    return Mesh(v, np.vstack([n, n]), f, np.full(2 * m, PART[part]), np.ones(2 * m), np.vstack([np.stack([u, u * 0], 1), np.stack([u, u * 0 + 1], 1)]))
 
 
 def quad(corners, part, uv=((0, 0), (1, 0), (1, 1), (0, 1))):

@@ -155,5 +155,19 @@ def streaks():
     save('streaks', np.stack([np.clip(grey, 0, 1), np.clip(rust, 0, 1), np.clip(growth, 0, 1)], -1), 86)
 
 
+def cabin():
+    # 10 cm of grained plastic and leather, and 4 cm of woven cloth, as normals.
+    d1, d2, _ = cells(2600, .01)
+    grain = np.clip((d2 - d1) * 2.4, 0, 1) ** .5 * .8 + noise(90, 2) * .2
+    save('grain-normal', normal(gaussian_filter(grain, 1.0, mode='wrap'), 3.2), 88)
+    n = 44
+    u, v = xx * n, yy * n
+    over = (np.floor(u) + np.floor(v)) % 2
+    a = np.abs(np.sin(np.pi * u)) ** .6 * (.75 + .25 * np.sin(2 * np.pi * v * 5))
+    b = np.abs(np.sin(np.pi * v)) ** .6 * (.75 + .25 * np.sin(2 * np.pi * u * 5))
+    weave = np.where(over > 0, a, b) * (.85 + .3 * noise(60, 2))
+    save('weave-normal', normal(gaussian_filter(weave, 1.2, mode='wrap'), 4.0), 88)
+
+
 OUT.mkdir(parents=True, exist_ok=True)
-asphalt(); wear(); concrete(); streaks()
+asphalt(); wear(); concrete(); streaks(); cabin()
