@@ -233,15 +233,10 @@ export function addScenery({ corridors, uses, tiles, data, p, wider }: Input): {
     if (!free(e, n) || built.at(e, n) !== Infinity) return;
     const a = hash(e, n);
     const kind = a < 0.12 ? 'palm' : a < 0.24 ? 'bush' : 'tree';
-    prop(
-      kind,
-      e,
-      n,
-      0,
-      a * 40,
-      0.7 + hash(n, e) * 0.65,
-      [0, 0, 1, 4, 5, 2, 2, 5, 1, 3, 4, 0][Math.floor(hash(e, 7) * 12)],
-    );
+    const shape = [0, 0, 1, 4, 5, 2, 2, 5, 1, 3, 4, 0][Math.floor(hash(e, 7) * 12)];
+    // Beside a road only trees whose crown begins above a car: the wide one hangs to the ground.
+    const low = kind === 'tree' && shape >= 4 && wider && wider.drive.distance(e, n, 8) < 7;
+    prop(kind, e, n, 0, a * 40, 0.7 + hash(n, e) * 0.65, low ? 0 : shape);
   };
   context.trees.map(plan).forEach(([e, n]) => tree(e, n));
   for (const a of context.areas.filter((x) => x.kind === 'green')) {

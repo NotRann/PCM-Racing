@@ -131,6 +131,6 @@ Sirat Expressway (47.8); Chaloem Mahanakhon Expressway (29.9); Chalong Rat Expre
 
 ## Surroundings
 
-102,112 mapped buildings stand in the world. 23,059 outlines were moved back a little because the assumed width of
-a road reached into them, and 3,195 were left out because they stand on one. 106,874 buildings are invented to
+102,098 mapped buildings stand in the world. 23,051 outlines were moved back a little because the assumed width of
+a road reached into them, and 3,210 were left out because they stand on one. 106,863 buildings are invented to
 fill plots that the map leaves empty (ASM-037). 1,481 raised medians and 608 signal posts are placed by rule.

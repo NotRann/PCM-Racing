@@ -330,13 +330,19 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
         )
       : solid;
     const cuts = [0, ...crossed, ...steps, curve.length].sort((a, b) => a - b).filter((v, i, l) => i === 0 || v - l[i - 1] > 0.02); // prettier-ignore
+    /** Whether the stretch before a cut is built: a closed road may have gaps. */
+    const built = (i: number) => {
+      if (i < 1 || i >= cuts.length) return false;
+      const half = (cuts[i - 1] + cuts[i]) / 2;
+      return !keep || keep.some(([a, b]) => half > a && half < b);
+    };
     for (let i = 1; i < cuts.length; i++) {
+      if (!built(i)) continue;
       const middle = curve.sample((cuts[i - 1] + cuts[i]) / 2).position;
       const { tile, origin } = tiles.at(middle.x, middle.z);
       const own = frames.filter((f) => f.s >= cuts[i - 1] - 1e-6 && f.s <= cuts[i] + 1e-6);
       if (own.length < 2) continue;
       const half = (cuts[i - 1] + cuts[i]) / 2;
-      if (keep && !keep.some(([a, b]) => half > a && half < b)) continue;
       const onDeck = high(half);
       const elevated = own.some((f) => f.position.y - o.groundElevation > 0.6);
       const pieceLines = lines.flatMap((l) => {
@@ -377,8 +383,8 @@ export function compileCorridors(list: CorridorUse[], tiles: TileSet, o: Corrido
         ...(onDeck && { deck: o.deck }),
         ...((structure || street?.edges) && { lampSpacing: o.lampSpacing }),
         use,
-        startSeam: i > 1,
-        endSeam: i < cuts.length - 1,
+        startSeam: built(i - 1),
+        endSeam: built(i + 1),
       });
     }
   }
