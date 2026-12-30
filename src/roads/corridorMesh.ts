@@ -31,6 +31,8 @@ export interface CorridorMeshes {
   markings: MeshBuilder;
   metal: MeshBuilder;
   paint: MeshBuilder;
+  /** Darkening of the ground below decks. */
+  shade?: MeshBuilder;
 }
 
 type P = readonly [lateral: number, height: number];
@@ -166,11 +168,48 @@ export function addCorridorPiece(
   );
   if (piece.deck === undefined) return;
   addDeck(out.concrete, rows, piece.deck, ground);
+  if (out.shade && full) addShade(out.shade, rows, ground);
   for (const b of piece.barriers) {
     const part = sliceRows(rows, b.fromS, b.toS ?? Infinity);
     if (part.length > 1) addParapet(out, part, b.side, b.style === 'works', full);
   }
   if (full) addLines(out.markings, piece, all);
+}
+
+/** Strip on the ground below a deck: darkest in the middle, gone some metres beside it. */
+function addShade(out: MeshBuilder, rows: readonly Row[], ground: number): void {
+  const level = (r: Row): number => {
+    const clear = r.y - ground;
+    // High decks let more light in from the sides; ramps near the ground have no underside.
+    return clear < 2.5 ? 0 : Math.min(0.62, 0.72 * Math.min(1, 7 / clear));
+  };
+  const reach = (r: Row) => Math.min(5, (r.y - ground) * 0.6);
+  const down = (r: Row) => ground - r.y + 0.055;
+  const across: [(r: Row) => number, number][] = [
+    [(r) => r.left - reach(r), 0],
+    [(r) => r.left + 0.6, 0.75],
+    [(r) => (r.left + r.right) / 2, 1],
+    [(r) => r.right - 0.6, 0.75],
+    [(r) => r.right + reach(r), 0],
+  ];
+  for (let i = 1; i < across.length; i++) {
+    const [a, b] = [across[i - 1], across[i]];
+    let first = true;
+    strip(
+      out,
+      rows,
+      (r) => [a[0](r), down(r)],
+      (r) => [b[0](r), down(r)],
+      {
+        // Called for the left and then the right end of each row.
+        color: (r) => {
+          const share = first ? a[1] : b[1];
+          first = !first;
+          return [level(r) * share, 0, 0];
+        },
+      },
+    );
+  }
 }
 
 function addDeck(out: MeshBuilder, rows: readonly Row[], deck: number, ground: number): void {

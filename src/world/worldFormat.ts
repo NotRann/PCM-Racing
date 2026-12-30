@@ -121,6 +121,7 @@ export type PropKind =
   | 'tree'
   | 'palm'
   | 'bush'
+  | 'grass'
   | 'lamp'
   | 'pole'
   | 'gantry'

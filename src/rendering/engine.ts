@@ -8,12 +8,14 @@ import {
   Scene,
   Vector3,
   WebGPURenderer,
+  type Texture,
 } from 'three/webgpu';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { float, mix, pass, vec4 } from 'three/tsl';
 import type { CameraView } from '../camera/rigs';
 import type { Vec3 } from '../core/math';
+import { RollingStat } from '../core/performance';
 import type { VehicleState } from '../physics/types';
 import { TRAFFIC_CLASSES, type TrafficVehicle } from '../traffic/simulation';
 import type { VehicleSpec } from '../vehicles/spec';
@@ -25,10 +27,13 @@ import { SectorRenderer } from './sectorRenderer';
 import { PropLibrary } from './props';
 import { QUALITY, type QualityLevel, type QualitySettings } from './quality';
 import { Rain } from './rain';
-import { FINE, SkyLighting } from './skyLighting';
+import { FINE, FLAT, SkyLighting } from './skyLighting';
+import { loadPlants, type Plants } from './plants';
+import { RoadReflection, reflectionStrength } from './roadReflection';
 import { RouteMarkers, type RouteGate } from './routeMarkers';
 import { Spray, type SprayingVehicle } from './spray';
 import { StreetLights } from './streetLights';
+import { Surroundings } from './surroundings';
 import { TrafficRenderer, loadTrafficModels, type TrafficModels } from './trafficRenderer';
 import { loadSurfaceMaps, type SurfaceMaps } from './textures';
 import { loadVehicleModel, type VehicleModel } from './vehicleModels';
@@ -37,7 +42,11 @@ import { createVehicleVisual, type VehicleSignals, type VehicleVisual } from './
 export interface RenderStats {
   backend: 'WebGPU' | 'WebGL 2';
   reversedDepth: boolean;
+  /** Mean of the last frames, since shadows, mirrors and reflections take turns. */
   drawCalls: number;
+  drawCallsMost: number;
+  /** The last picture alone. */
+  last: { drawCalls: number; triangles: number };
   triangles: number;
   geometries: number;
   textures: number;
@@ -59,6 +68,9 @@ export interface RenderStats {
     shadowMaps: number;
     /** Sector meshes are computed on a second thread. */
     threaded: boolean;
+    /** Pictures of the surroundings, and of the wet road's reflection, since the start. */
+    surroundings: number;
+    reflections: number;
   };
 }
 
@@ -107,12 +119,20 @@ export class RenderEngine {
   private readonly spray: Spray;
   private readonly markers: RouteMarkers;
   private readonly streetLights: StreetLights;
+  private readonly reflection: RoadReflection | null;
+  private readonly surroundings: Surroundings | null;
+  /** The view has moved further than between two ordinary frames. */
+  private jumped = true;
+  private readonly lastEye = new Vector3();
+  private readonly lastAhead = new Vector3();
+  private readonly load = { calls: new RollingStat(16), triangles: new RollingStat(16) };
   private nextGate = 0;
   private wheelbase = 2.8;
   private carWidth = 1.8;
   private readonly pipeline: RenderPipeline | null;
   private readonly quality: QualitySettings;
   private readonly baseUrl: string;
+  private readonly cabin: { grain: Texture; weave: Texture };
   private vehicle: VehicleVisual | null = null;
   private vehicleRequest = 0;
   private exposure = 1;
@@ -124,6 +144,8 @@ export class RenderEngine {
   private readonly ahead = new Vector3();
   private frames = 0;
   private mirrorPictures = 0;
+  /** Off only in benchmarks, to find out what the mirrors cost. */
+  mirrorsOn = true;
 
   private constructor(
     private readonly renderer: WebGPURenderer,
@@ -132,11 +154,15 @@ export class RenderEngine {
     traffic: TrafficModels,
     motorcycle: VehicleModel,
     maps: SurfaceMaps,
+    plants: Plants,
   ) {
     this.quality = QUALITY[options.quality];
     this.level = options.quality;
     this.baseUrl = options.baseUrl;
+    this.cabin = maps;
+    this.reflection = this.quality.roadReflection > 0 ? new RoadReflection(this.quality.roadReflection) : null; // prettier-ignore
     this.materials = createWorldMaterials({
+      reflection: this.reflection,
       anisotropy: Math.min(this.quality.anisotropy, renderer.getMaxAnisotropy()),
       testGround: manifest.geographicStatus === 'synthetic',
       wallTextureSize: this.quality.wallTexture,
@@ -146,16 +172,23 @@ export class RenderEngine {
       maps,
     });
     const { uniforms } = this.materials;
+    this.camera.layers.enable(FINE);
+    this.camera.layers.enable(FLAT);
+    this.lighting = new SkyLighting(this.scene, renderer, this.camera, this.quality);
+    this.surroundings = this.quality.surroundings
+      ? new Surroundings(renderer, this.scene, this.lighting.blurrer, this.lighting.skyOnly)
+      : null;
+    const around = this.surroundings?.texture;
+    if (around) this.materials.facade.envMap = around;
     this.library = new PropLibrary(
       this.scene, uniforms, manifest.signs ?? [], { car: traffic.get('hatchback')!, motorcycle },
+      plants, maps.concrete, around,
       this.quality.detail,
     ); // prettier-ignore
     this.sectors = new SectorRenderer(
       this.scene, this.materials, this.origin, this.library, this.quality.detail,
     ); // prettier-ignore
-    this.camera.layers.enable(FINE);
-    this.lighting = new SkyLighting(this.scene, renderer, this.camera, this.quality);
-    this.traffic = new TrafficRenderer(this.scene, uniforms, traffic, this.quality.detail);
+    this.traffic = new TrafficRenderer(this.scene, uniforms, traffic, this.quality.detail, around);
     this.spray = new Spray(this.scene, this.quality.spray);
     this.markers = new RouteMarkers(this.scene);
     this.streetLights = new StreetLights(this.scene, this.quality.streetLights);
@@ -194,12 +227,13 @@ export class RenderEngine {
     renderer.info.autoReset = false;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
-    const [traffic, motorcycle, maps] = await Promise.all([
+    const [traffic, motorcycle, maps, plants] = await Promise.all([
       loadTrafficModels(options.baseUrl),
       loadVehicleModel(options.baseUrl, 'motorcycle'),
       loadSurfaceMaps(options.baseUrl),
+      loadPlants(options.baseUrl),
     ]);
-    return new RenderEngine(renderer, options, manifest, traffic, motorcycle, maps);
+    return new RenderEngine(renderer, options, manifest, traffic, motorcycle, maps, plants);
   }
 
   private createPipeline(): RenderPipeline {
@@ -225,6 +259,8 @@ export class RenderEngine {
     const visual = await createVehicleVisual(spec, this.materials.uniforms, this.baseUrl, {
       mirrorHeight: this.quality.mirrorHeight,
       refraction: this.quality.refraction,
+      surroundings: this.surroundings?.texture,
+      cabin: this.cabin,
     });
     if (request !== this.vehicleRequest) {
       visual.dispose();
@@ -284,12 +320,20 @@ export class RenderEngine {
 
   render(input: FrameInput): void {
     const { view, vehicle } = input;
-    if (this.origin.follow(view.position)) this.sectors.reposition();
+    const { x: ox, z: oz } = this.origin;
+    if (this.origin.follow(view.position)) {
+      this.sectors.reposition();
+      this.surroundings?.shift(this.origin.x - ox, this.origin.z - oz);
+      this.reflection?.shift(this.origin.x - ox, this.origin.z - oz);
+      this.jumped = true;
+    }
     this.lighting.setSky(input.sun, input.cloud, input.visibility);
     const { uniforms } = this.materials;
     const dark = Math.max(this.lighting.darkness, input.rain > 0.3 ? 0.25 : 0);
     uniforms.night.value = dark;
     uniforms.wetness.value = input.wetness;
+    this.lighting.describe(uniforms);
+    if (!this.surroundings) uniforms.skyShare.value = 1;
     uniforms.originX.value = this.origin.x;
     uniforms.originZ.value = this.origin.z;
     this.sectors.buildSome(view.position.x, view.position.z, BUILD_BUDGET_MS);
@@ -344,20 +388,47 @@ export class RenderEngine {
     this.renderer.info.reset();
     const timer = this.timerBusy ? null : this.timer;
     timer?.begin();
+    const moved = this.lastEye.distanceTo(this.eye) > 6 || this.lastAhead.dot(ahead) < 0.996;
+    this.jumped ||= moved || this.frames < 4;
+    this.lastEye.copy(this.eye);
+    this.lastAhead.copy(ahead);
     // From the second frame on, when the shadows for the main view exist.
-    if (mirrors && this.frames > 1) {
-      this.lighting.shadowsLive = false;
+    if (this.frames > 1) {
+      this.lighting.freezeShadows();
       this.rain.hidden = true;
-      this.mirrorPictures++;
-      mirrors.render(this.renderer, this.scene, this.vehicle!.root);
+      const strength = this.reflection?.uniforms.strength;
+      const shine = strength?.value ?? 0;
+      if (strength) strength.value = 0;
+      // Besides the main picture there is one more per frame, so that no frame has to wait for all.
+      const wet = !!this.reflection && !!vehicle && reflectionStrength(input.wetness) > 0;
+      const turn = this.frames % 2 === 0;
+      if (this.surroundings && this.sectors.pending === 0 && (!wet || turn)) {
+        this.surroundings.update(this.camera.position, dark, this.lighting.takeChange());
+      }
+      if (mirrors && this.mirrorsOn && !this.surroundings?.busy && (!wet || turn)) {
+        this.mirrorPictures++;
+        mirrors.render(this.renderer, this.scene, this.vehicle!.root);
+      }
+      if (this.reflection && vehicle && (!turn || this.jumped || !wet)) {
+        const { position, pitch, heading } = vehicle.state;
+        const rise = Math.tan(pitch);
+        this.focus.set(...this.origin.toRender(position));
+        const slope = { x: Math.sin(heading) * rise, z: -Math.cos(heading) * rise };
+        this.reflection.render(this.renderer, this.scene, this.camera, this.focus, slope, input.wetness); // prettier-ignore
+      } else if (strength) {
+        strength.value = wet ? shine : 0;
+      }
       this.rain.hidden = false;
-      this.lighting.shadowsLive = true;
     }
+    this.lighting.liveShadows(this.frames, this.jumped);
+    this.jumped = false;
     this.frames++;
     // Only the first picture tells the camera how this device stores depth.
     if (this.frames === 2) this.lighting.viewChanged();
     if (this.pipeline) this.pipeline.render();
     else this.renderer.render(this.scene, this.camera);
+    this.load.calls.push(this.renderer.info.render.drawCalls);
+    this.load.triangles.push(this.renderer.info.render.triangles);
     if (timer) {
       this.timerBusy = true;
       timer
@@ -405,13 +476,15 @@ export class RenderEngine {
   }
 
   stats(): RenderStats {
-    const { render, memory } = this.renderer.info;
+    const { memory } = this.renderer.info;
     const backend = this.renderer.backend as { isWebGPUBackend?: boolean };
     return {
       backend: backend.isWebGPUBackend ? 'WebGPU' : 'WebGL 2',
       reversedDepth: this.renderer.reversedDepthBuffer,
-      drawCalls: render.drawCalls,
-      triangles: render.triangles,
+      drawCalls: Math.round(this.load.calls.mean),
+      drawCallsMost: this.load.calls.percentile(1),
+      last: { drawCalls: this.load.calls.last, triangles: this.load.triangles.last },
+      triangles: Math.round(this.load.triangles.mean),
       geometries: memory.geometries,
       textures: memory.textures,
       gpuMemoryBytes: memory.total,
@@ -426,6 +499,8 @@ export class RenderEngine {
         trafficLevels: this.traffic.levels,
         shadowMaps: this.quality.cascades,
         threaded: this.sectors.threaded,
+        surroundings: this.surroundings?.taken ?? 0,
+        reflections: this.reflection?.drawn ?? 0,
       },
     };
   }
@@ -439,6 +514,8 @@ export class RenderEngine {
     this.spray.dispose();
     this.markers.dispose();
     this.streetLights.dispose();
+    this.reflection?.dispose();
+    this.surroundings?.dispose();
     this.sectors.dispose();
     this.library.dispose();
     this.lighting.dispose();

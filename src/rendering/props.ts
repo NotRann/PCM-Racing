@@ -9,30 +9,19 @@ import {
   Mesh,
   MeshStandardNodeMaterial,
   Object3D,
-  Quaternion,
-  Vector3,
   type Group,
   type Material,
   type Scene,
+  type Texture,
 } from 'three/webgpu';
-import {
-  attribute,
-  float,
-  instanceIndex,
-  mix,
-  positionLocal,
-  sin,
-  texture,
-  time,
-  uv,
-  vec3,
-} from 'three/tsl';
+import { attribute, float, mix, texture, uv } from 'three/tsl';
 import { PROP_STRIDE, type PropKind, type Scenery } from '../world/worldFormat';
 import { createBoardTexture, sectorBoards } from './boards';
 import { carMaterial } from './carMaterial';
 import type { WorldUniforms } from './materials';
-import { box, merged, plane, post } from './shapes';
-import { createLeafTexture, randomSource } from './textures';
+import { box, merged, post } from './shapes';
+import { always, bandMask } from './detailFade';
+import { grassTuft, plantMaterial, wholePlant, type PlantName, type Plants } from './plants';
 import { FINE } from './skyLighting';
 import { PropField, type PropPart } from './propField';
 import { wholeVehicle, type VehicleModel } from './vehicleModels';
@@ -53,6 +42,7 @@ interface Template {
   /** Simpler shape beyond a distance. */
   far?: { from: number; parts: PropPart[] };
   fine?: boolean;
+  variants?: Omit<Template, 'variants'>[];
 }
 
 /** Shapes and materials of street furniture and trees, shared by all sectors. */
@@ -70,6 +60,9 @@ export class PropLibrary {
     uniforms: WorldUniforms,
     signs: readonly (readonly string[])[],
     parked: { car: VehicleModel; motorcycle: VehicleModel },
+    plants: Plants,
+    barkMap: Texture,
+    surroundings: Texture | undefined,
     detail: number,
   ) {
     const night = uniforms.night as unknown as ReturnType<typeof float>;
@@ -87,69 +80,66 @@ export class PropLibrary {
     this.boards.colorNode = texture(picture, uv()).rgb.mul(0.85);
     this.boards.emissiveNode = texture(picture, uv()).rgb.mul(glow).mul(night);
 
-    const foliage = (kind: 'leaf' | 'frond') => {
-      const map = createLeafTexture(kind);
-      this.owned.push(map);
-      const m = new MeshStandardNodeMaterial({ side: DoubleSide, alphaTest: 0.42, roughness: 0.8 });
-      const t = texture(map, uv());
-      const vary = sin(float(instanceIndex).mul(12.9)).mul(0.17).add(0.95);
-      m.colorNode = t.rgb.mul(vary).mul(tint);
-      m.opacityNode = t.a;
-      // Light that comes through the leaves.
-      m.emissiveNode = t.rgb.mul(tint).mul(mix(float(0.1), float(0.018), night));
-      const sway = sin(time.mul(1.3).add(float(instanceIndex)).add(positionLocal.y)).mul(0.03);
-      m.positionNode = positionLocal.add(
-        vec3(sway.mul(positionLocal.y), 0, sway.mul(positionLocal.y).mul(0.6)),
-      );
-      return m;
-    };
-    const leaves = foliage('leaf');
-    const fronds = foliage('frond');
-    this.cars = carMaterial(uniforms, { parked: true });
-    this.owned.push(picture, leaves, fronds, this.cars, this.solid, this.boards, this.cable);
-
-    const part = (geometry: BufferGeometry, material: Material = this.solid, shadow = true) => ({
+    const part = (geometry: BufferGeometry, material: Material = repeated, shadow = true) => ({
       geometry,
       material,
       shadow,
     });
+    // The same look with the pattern that blends levels of detail; only instances carry its data.
+    const repeated = this.solid.clone();
+    repeated.colorNode = this.solid.colorNode;
+    repeated.roughnessNode = this.solid.roughnessNode;
+    repeated.emissiveNode = this.solid.emissiveNode;
+    repeated.maskNode = bandMask();
+    repeated.maskShadowNode = always();
+    const leaves = plantMaterial(plants.leaves, barkMap, uniforms);
+    const blades = plantMaterial(plants.grass, barkMap, uniforms, 0.7);
+    /** Near and far shape of a plant. */
+    const plant = (name: PlantName, range: number, from: number) => {
+      const model = plants.models[name];
+      return {
+        parts: [part(wholePlant(model, 0), leaves)],
+        range,
+        far: { from, parts: [part(wholePlant(model, 1), leaves, name !== 'shrub')] },
+      };
+    };
+    this.cars = carMaterial(uniforms, { parked: true, surroundings });
+    this.owned.push(
+      picture,
+      leaves,
+      blades,
+      repeated,
+      plants.leaves,
+      plants.grass,
+      this.cars,
+      this.solid,
+      this.boards,
+      this.cable,
+    );
+
     const solid = (range: number, geometry: BufferGeometry, shadow = true): Template => ({
-      parts: [part(geometry, this.solid, shadow)],
+      parts: [part(geometry, repeated, shadow)],
       range,
     });
     this.templates = {
       tree: {
-        parts: [
-          { geometry: trunk(0.17, 3.4), material: this.solid, shadow: true },
-          { geometry: crown(2.6, 5.1, 34, 2.6), material: leaves, shadow: true },
-        ],
+        parts: [],
         range: 760,
-        far: {
-          from: 95,
-          parts: [part(post(0.17, 3.4, [0, 0, 0], [0.13, 0.1, 0.07], 0.1, 3)), part(crown(2.5, 5.1, 7, 4.3), leaves)], // prettier-ignore
-        },
+        // By size on screen: the broad tree keeps its fine shape longest.
+        variants: [plant('tree-round', 760, 52), plant('tree-broad', 760, 60), plant('tree-young', 520, 40), plant('tree-slim', 700, 50)], // prettier-ignore
       },
-      bush: {
-        parts: [{ geometry: crown(0.9, 0.7, 9, 1.3), material: leaves, shadow: false }],
-        range: 380,
-      },
-      palm: {
-        parts: [
-          { geometry: trunk(0.13, 7), material: this.solid, shadow: true },
-          { geometry: palmCrown(), material: fronds, shadow: true },
-        ],
-        range: 700,
-        far: { from: 110, parts: [part(post(0.13, 7, [0, 0, 0], [0.13, 0.1, 0.07], 0.08, 3)), part(palmCrown(6), fronds)] }, // prettier-ignore
-      },
+      bush: plant('shrub', 380, 45),
+      palm: plant('palm', 700, 75),
+      grass: { parts: [part(grassTuft(), blades, false)], range: 80 },
       lamp: {
         ...solid(900, lamp()),
-        far: { from: 160, parts: [part(lamp(true), this.solid, false)] },
+        far: { from: 160, parts: [part(lamp(true), repeated, false)] },
       },
       pole: {
         ...solid(620, pole(), false),
         far: {
           from: 110,
-          parts: [part(post(0.16, 9, [0, 0, 0], CONCRETE, 0.12, 3), this.solid, false)],
+          parts: [part(post(0.16, 9, [0, 0, 0], CONCRETE, 0.12, 3), repeated, false)],
         },
       },
       booth: solid(700, booth()),
@@ -178,7 +168,7 @@ export class PropLibrary {
         far: { from: 40, parts: [part(wholeVehicle(parked.motorcycle, 2), this.cars, false)] },
       },
     };
-    for (const kind of ['bush', 'pole', 'cone', 'cushion', 'tank', 'motorcycle', 'stall', 'shrine', 'planter', 'bin'] as const) {
+    for (const kind of ['bush', 'grass', 'pole', 'cone', 'cushion', 'tank', 'motorcycle', 'stall', 'shrine', 'planter', 'bin'] as const) {
       this.templates[kind].fine = true;
     } // prettier-ignore
     this.field = new PropField(scene, this.templates, detail);
@@ -219,7 +209,9 @@ export class PropLibrary {
   dispose(): void {
     this.field.dispose();
     for (const t of Object.values(this.templates)) {
-      [...t.parts, ...(t.far?.parts ?? [])].forEach((p) => p.geometry.dispose());
+      [t, ...(t.variants ?? [])]
+        .flatMap((v) => [...v.parts, ...(v.far?.parts ?? [])])
+        .forEach((p) => p.geometry.dispose());
     }
     this.owned.forEach((o) => o.dispose());
   }
@@ -228,60 +220,6 @@ export class PropLibrary {
 export interface PropMeshes {
   meshes: { mesh: Object3D; range: number }[];
   geometries: BufferGeometry[];
-}
-
-function trunk(radius: number, height: number): BufferGeometry {
-  return merged([
-    post(radius, height, [0, 0, 0], [0.13, 0.1, 0.07], radius * 0.6, 7),
-    box([radius, height * 0.5, radius], [0.35, height * 0.98, 0.1], [0.13, 0.1, 0.07], {
-      rotation: new Euler(0.2, 0, -0.6),
-    }),
-    box([radius, height * 0.5, radius], [-0.3, height * 0.98, -0.15], [0.13, 0.1, 0.07], {
-      rotation: new Euler(-0.3, 0, 0.55),
-    }),
-  ]);
-}
-
-/** Leaf cards on a flattened ball, with normals that point outwards for soft shading. */
-function crown(radius: number, height: number, count: number, size: number): BufferGeometry {
-  const random = randomSource(count);
-  const parts: BufferGeometry[] = [];
-  for (let i = 0; i < count; i++) {
-    const a = random() * Math.PI * 2;
-    const v = random() * 2 - 1;
-    const r = radius * (0.45 + 0.55 * random());
-    const at = new Vector3(Math.cos(a) * Math.sqrt(1 - v * v) * r, height + v * r * 0.72, Math.sin(a) * Math.sqrt(1 - v * v) * r); // prettier-ignore
-    const m = new Matrix4().compose(
-      at,
-      new Quaternion().setFromEuler(new Euler(random() * 6, random() * 6, random() * 6)),
-      new Vector3(1, 1, 1),
-    );
-    const depth = 0.55 + 0.45 * ((v + 1) / 2) + (r / radius) * 0.12;
-    const g = plane(size * (0.8 + random() * 0.4), size, m, [depth, depth, depth]);
-    const n = g.getAttribute('normal');
-    const p = g.getAttribute('position');
-    const d = new Vector3();
-    for (let k = 0; k < n.count; k++) {
-      d.set(p.getX(k), (p.getY(k) - height) * 1.3 + radius * 0.35, p.getZ(k)).normalize();
-      n.setXYZ(k, d.x, d.y, d.z);
-    }
-    parts.push(g);
-  }
-  return merged(parts);
-}
-
-function palmCrown(count = 13): BufferGeometry {
-  const parts: BufferGeometry[] = [];
-  for (let i = 0; i < count; i++) {
-    const m = new Matrix4()
-      .makeRotationY((i / count) * Math.PI * 2 + (i % 2) * 0.2)
-      .multiply(new Matrix4().makeTranslation(0, 7, 0))
-      .multiply(new Matrix4().makeRotationX(0.75 + (i % 3) * 0.36))
-      .multiply(new Matrix4().makeTranslation(0, 1.45, 0));
-    const shade = 0.8 + (i % 3) * 0.12;
-    parts.push(plane(count < 13 ? 2.1 : 1.25, 2.9, m, [shade, shade, shade]));
-  }
-  return merged(parts);
 }
 
 /** Ten metres high before scaling, arm towards +x. */

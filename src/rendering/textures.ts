@@ -1,5 +1,4 @@
 import {
-  CanvasTexture,
   DataArrayTexture,
   DataTexture,
   LinearFilter,
@@ -412,49 +411,6 @@ function drawWall(name: (typeof WALL_LAYERS)[number], c: Ctx, m: Ctx, size: numb
   }
 }
 
-/** Leaves on a transparent ground, for crossed cards. */
-export function createLeafTexture(kind: 'leaf' | 'frond'): CanvasTexture {
-  const size = 256;
-  const { c, ctx } = canvas(size, size);
-  const random = randomSource(kind === 'leaf' ? 5 : 6);
-  ctx.clearRect(0, 0, size, size);
-  if (kind === 'leaf') {
-    for (let i = 0; i < 420; i++) {
-      const a = random() * Math.PI * 2;
-      const r = Math.sqrt(random()) * size * 0.44;
-      const x = size / 2 + Math.cos(a) * r;
-      const y = size / 2 + Math.sin(a) * r;
-      const light = 16 + random() * 20 + (1 - y / size) * 10;
-      ctx.fillStyle = `hsl(${88 + random() * 30},${34 + random() * 22}%,${light}%)`;
-      ctx.beginPath();
-      ctx.ellipse(x, y, 4 + random() * 7, 2 + random() * 3.4, random() * Math.PI, 0, 7);
-      ctx.fill();
-    }
-  } else {
-    ctx.strokeStyle = '#5c6a2c';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(size / 2, size);
-    ctx.lineTo(size / 2, 4);
-    ctx.stroke();
-    for (let y = 12; y < size - 26; y += 5) {
-      const w = size * 0.46 * Math.sin(((y + 26) / size) * 2.7);
-      for (const side of [-1, 1]) {
-        ctx.strokeStyle = `hsl(${82 + random() * 22},${36 + random() * 16}%,${18 + random() * 14}%)`;
-        ctx.lineWidth = 3.4;
-        ctx.beginPath();
-        ctx.moveTo(size / 2, y);
-        ctx.quadraticCurveTo(size / 2 + side * w * 0.6, y - 4, size / 2 + side * w, y + 26);
-        ctx.stroke();
-      }
-    }
-  }
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
 /** Fine surface pictures made by tools/textures/make.py. */
 export interface SurfaceMaps {
   asphalt: Texture;
@@ -463,11 +419,13 @@ export interface SurfaceMaps {
   concrete: Texture;
   concreteNormal: Texture;
   streaks: Texture;
+  grain: Texture;
+  weave: Texture;
 }
 
 export async function loadSurfaceMaps(baseUrl: string): Promise<SurfaceMaps> {
   const loader = new TextureLoader();
-  const names = { asphalt: 'asphalt', asphaltNormal: 'asphalt-normal', roadWear: 'road-wear', concrete: 'concrete', concreteNormal: 'concrete-normal', streaks: 'streaks' }; // prettier-ignore
+  const names = { asphalt: 'asphalt', asphaltNormal: 'asphalt-normal', roadWear: 'road-wear', concrete: 'concrete', concreteNormal: 'concrete-normal', streaks: 'streaks', grain: 'grain-normal', weave: 'weave-normal' }; // prettier-ignore
   const list = await Promise.all(
     Object.entries(names).map(async ([key, file]) => {
       const t = await loader.loadAsync(`${baseUrl}assets/textures/${file}.webp`);

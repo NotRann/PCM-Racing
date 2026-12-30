@@ -14,6 +14,8 @@ import {
 } from 'three/webgpu';
 import { positionLocal, texture, uniform, vec2, vec4 } from 'three/tsl';
 
+import { FLAT } from './skyLighting';
+
 /** One mirror as the driver has set it. All values are in the vehicle's own frame. */
 export interface MirrorAim {
   geometry: BufferGeometry;
@@ -82,6 +84,7 @@ export class Mirrors {
         near,
         260,
       );
+      camera.layers.enable(FLAT);
       camera.matrixAutoUpdate = false;
       const target = new RenderTarget(Math.round(height * Math.min(aspect, 3.4)), height, {
         type: HalfFloatType,

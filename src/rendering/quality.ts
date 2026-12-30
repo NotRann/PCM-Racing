@@ -23,6 +23,10 @@ export interface QualitySettings {
   refraction: boolean;
   /** Clouds of spray behind vehicles on wet roads. */
   spray: number;
+  /** Size of the reflection in wet roads, as a share of the picture; 0 for none. */
+  roadReflection: number;
+  /** Glass and paint show the buildings around, not only the sky. */
+  surroundings: boolean;
   /** Street lamps near the driver that are real lights. */
   streetLights: number;
 }
@@ -42,6 +46,8 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     mirrorHeight: 0,
     refraction: false,
     spray: 0,
+    roadReflection: 0,
+    surroundings: false,
     streetLights: 0,
   },
   medium: {
@@ -58,6 +64,8 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     mirrorHeight: 128,
     refraction: true,
     spray: 160,
+    roadReflection: 0.25,
+    surroundings: true,
     streetLights: 2,
   },
   high: {
@@ -74,6 +82,8 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     mirrorHeight: 224,
     refraction: true,
     spray: 320,
+    roadReflection: 0.5,
+    surroundings: true,
     streetLights: 4,
   },
 };

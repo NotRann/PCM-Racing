@@ -540,6 +540,22 @@ export const ASSUMPTIONS: readonly Assumption[] = [
     independent: true,
     replaceWith: 'Inspection records or a visit',
   },
+  {
+    id: 'ASM-036',
+    topic: 'surroundings',
+    name: 'Shape of trees, shrubs and grass',
+    value: 1,
+    unit: 'flag',
+    range: [0, 1],
+    status: 'PLACEHOLDER',
+    method:
+      'Four grown tree types (broad, round, slim, young), a palm, a shrub and grass, chosen by rule. Tufts stand within 62 m of the finished stretch',
+    uncertainty: 'No species is known at any place, and none is claimed',
+    references: ['REF-BKK-DDM-0022'],
+    reviewed: '2026-12-30',
+    independent: true,
+    replaceWith: 'A survey of the trees beside the road',
+  },
 ];
 
 const problems = validateAssumptions(ASSUMPTIONS);

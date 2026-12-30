@@ -191,7 +191,15 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): string[]
     if (!free(e, n) || built.at(e, n) !== Infinity) return;
     const a = hash(e, n);
     const kind = a < 0.12 ? 'palm' : a < 0.24 ? 'bush' : 'tree';
-    prop(kind, e, n, 0, a * 40, 0.7 + hash(n, e) * 0.65, Math.floor(hash(e, 7) * 3));
+    prop(
+      kind,
+      e,
+      n,
+      0,
+      a * 40,
+      0.7 + hash(n, e) * 0.65,
+      [0, 0, 0, 1, 1, 2, 2, 2, 1, 3][Math.floor(hash(e, 7) * 10)],
+    );
   };
   context.trees.map(toPlan).forEach(([e, n]) => tree(e, n));
   for (const a of context.areas.filter((x) => x.kind === 'green')) {
@@ -219,6 +227,33 @@ export function addScenery({ corridors, uses, tiles, data, p }: Input): string[]
   if (density > 0 && p.streetDetail > 0) {
     addStreetLife({ minor, corridors: minorCorridors, tiles, roads, streets, built, distanceToShowcase, prop }); // prettier-ignore
   }
+  // Tufts and weeds close to the finished stretch, thick in green areas and thin elsewhere.
+  if (density > 0 && p.plantDetail > 0) {
+    const greens = context.areas
+      .filter((x) => x.kind === 'green')
+      .map((x) => x.line.map(toPlan))
+      .filter((ring) => ring.some((q) => distanceToShowcase(...q) < 160));
+    const done = new Set<string>();
+    for (const [ce, cn] of finished) {
+      for (let de = -62; de <= 62; de += 2.1) {
+        for (let dn = -62; dn <= 62; dn += 2.1) {
+          const [ie, in_] = [Math.round((ce + de) / 2.1), Math.round((cn + dn) / 2.1)];
+          if (done.has(`${ie} ${in_}`)) continue;
+          done.add(`${ie} ${in_}`);
+          const e = ie * 2.1 + hash(ie, in_, 1) * 2.1;
+          const n = in_ * 2.1 + hash(ie, in_, 2) * 2.1;
+          const lush = greens.some((ring) => distanceOutside(ring, [e, n]) === 0);
+          if (hash(ie, in_, 3) > (lush ? 0.6 : 0.07)) continue;
+          if (streets.at(e, n) !== Infinity || built.at(e, n) !== Infinity) continue;
+          // Nothing grows on a road, and little in the dark below a deck.
+          const under = roads.at(e, n);
+          if (under < 5 || (under < Infinity && hash(ie, in_, 4) > 0.2)) continue;
+          prop('grass', e, n, 0, hash(ie, in_, 5) * 6.3, 0.55 + hash(ie, in_, 6) * 0.8, 0);
+        }
+      }
+    }
+  }
+
   addLamps(uses, structures, p, prop);
   if (density > 0) {
     addPoles(

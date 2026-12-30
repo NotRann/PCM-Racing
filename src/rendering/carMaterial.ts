@@ -1,26 +1,34 @@
-import { Color, MeshPhysicalNodeMaterial, Vector3, Vector4 } from 'three/webgpu';
+import { Color, MeshPhysicalNodeMaterial, Vector3, Vector4, type Texture } from 'three/webgpu';
 import {
+  abs,
+  atan,
   attribute,
+  cos,
   float,
   fract,
   int,
   mix,
+  normalLocal,
   normalWorld,
   positionLocal,
   sin,
   smoothstep,
   step,
+  texture,
+  transformNormalToView,
   uniform,
   uniformArray,
+  uv,
   varying,
   vec3,
 } from 'three/tsl';
+import { always, bandMask } from './detailFade';
 import type { WorldUniforms } from './materials';
 
 /** Kinds of surface, in the order of PARTS in tools/vehicles/kit.py. */
 export const PARTS = [
   'paint', 'glass', 'trim', 'head', 'tail', 'rim', 'plate', 'tint', 'gap', 'chrome', 'lens',
-  'rubber', 'cabin', 'fabric', 'roofliner', 'display', 'mirror', 'metal', 'signal', 'lower',
+  'rubber', 'cabin', 'fabric', 'roofliner', 'display', 'mirror', 'metal', 'signal', 'lower', 'stitch',
 ] as const; // prettier-ignore
 export type Part = (typeof PARTS)[number];
 export const partIndex = (name: Part): number => PARTS.indexOf(name);
@@ -47,6 +55,7 @@ const LOOK: Record<Part, [r: number, g: number, b: number, rough: number, metal:
   metal: [0.22, 0.22, 0.23, 0.42, 0.85],
   signal: [0.7, 0.2, 0.01, 0.25, 0],
   lower: [1, 1, 1, 0.45, 0.1],
+  stitch: [0.3, 0.28, 0.25, 0.9, 0],
 };
 
 /** Shares of paint colours by eye: white, silver, grey and black make up most of the traffic. */
@@ -81,7 +90,12 @@ export const carState = (): CarState => ({
  */
 export function carMaterial(
   uniforms: WorldUniforms,
-  options: { parked?: boolean; own?: CarState; cabin?: boolean } = {},
+  options: {
+    parked?: boolean;
+    own?: CarState;
+    cabin?: { grain: Texture; weave: Texture };
+    surroundings?: Texture;
+  } = {},
 ): MeshPhysicalNodeMaterial {
   const m = new MeshPhysicalNodeMaterial();
   const night = uniforms.night as unknown as ReturnType<typeof float>;
@@ -124,11 +138,49 @@ export function carMaterial(
     .mul(painted.add(second).oneMinus())
     .add(body.mul(painted))
     .add(lower.mul(second));
-  m.colorNode = mix(base, vec3(0.16, 0.142, 0.118), dust).mul(mix(float(0.42), float(1), open));
+  const threads = options.cabin ? step(0.3, fract(uv().x.mul(105))) : float(1);
+  // Ribs moulded into the rear lens, and blocks cut into the tyre.
+  const ribs = smoothstep(0.1, 0.45, abs(fract(positionLocal.y.div(0.021)).sub(0.5))).mul(0.55).add(0.45); // prettier-ignore
+  const around = atan(positionLocal.y, positionLocal.z);
+  const outwards = normalLocal.y.mul(sin(around)).add(normalLocal.z.mul(cos(around)));
+  const blocks = step(0.16, fract(around.mul(11.14).add(positionLocal.x.abs().mul(5))));
+  const tread = options.own && !options.cabin ? is('rubber').mul(step(0.7, outwards)) : float(0);
+  const cut = mix(float(1), mix(float(0.3), float(1.25), blocks), tread).mul(mix(float(1), mix(float(0.12), float(1), threads), is('stitch'))).mul(mix(float(1), ribs, is('tail'))); // prettier-ignore
+  if (options.cabin) {
+    const { grain, weave } = options.cabin;
+    // The grain is laid on from the side that a surface faces most; seams hide the borders.
+    const n = normalLocal;
+    const a = n.abs();
+    const top = step(a.x, a.y).mul(step(a.z, a.y));
+    const sideways = step(a.y, a.x).mul(step(a.z, a.x)).mul(top.oneMinus());
+    const p = positionLocal;
+    const at = mix(mix(p.xy, p.zy, sideways), p.xz, top);
+    const cloth = is('fabric');
+    const relief = mix(texture(grain, at.div(0.1)).xy, texture(weave, at.div(0.055)).xy, cloth).sub(
+      0.5,
+    );
+    const amount = is('cabin').mul(0.75).add(cloth.mul(1.1)).add(is('trim').mul(0.22)).add(is('roofliner').mul(0.3)); // prettier-ignore
+    const bent = mix(mix(vec3(relief.x, relief.y, 0), vec3(0, relief.y, relief.x), sideways), vec3(relief.x, 0, relief.y), top); // prettier-ignore
+    m.normalNode = transformNormalToView(n.add(bent.mul(amount)).normalize());
+  }
+  if (!options.own) {
+    m.maskNode = bandMask();
+    m.maskShadowNode = always();
+  }
+  m.colorNode = mix(base.mul(cut), vec3(0.16, 0.142, 0.118), dust).mul(
+    mix(float(0.42), float(1), open),
+  );
   m.roughnessNode = mix(look.w, float(0.9), dust.mul(0.8));
   m.metalnessNode = metal.mul(dust.oneMinus());
   // Under the roof only what comes through the windows is left of the sky.
-  m.aoNode = options.cabin ? open.mul(open).mul(0.3) : open;
+  const share = uniforms.skyShare as unknown as ReturnType<typeof float>;
+  const glossy = painted.mul(0.5).add(second.mul(0.35)).add(is('glass')).add(is('chrome')).add(is('lens')).add(is('rim').mul(0.8)); // prettier-ignore
+  m.aoNode = options.cabin
+    ? open.mul(open).mul(0.3)
+    : options.surroundings
+      ? open.mul(mix(share, float(1), glossy.clamp(0, 1)))
+      : open;
+  if (options.surroundings) m.envMap = options.surroundings;
   // Paint seen at a flat angle would otherwise mirror the haze like chrome.
   m.specularIntensityNode = mix(float(1), float(0.45), painted);
   if (!options.cabin) {
@@ -147,7 +199,7 @@ export function carMaterial(
     .mul(lights.z.mul(night.mul(9).add(1.2)))
     .add(
       vec3(1, 0.02, 0.012)
-        .mul(tail)
+        .mul(tail.mul(ribs))
         .mul(lights.x.mul(5).add(lights.z.mul(night).mul(1.1))),
     )
     .add(

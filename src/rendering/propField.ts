@@ -12,6 +12,7 @@ import {
 import type { Vec3 } from '../core/math';
 import { PROP_STRIDE, type PropKind } from '../world/worldFormat';
 import { paintFor } from './carMaterial';
+import { levelsAt, setBand } from './detailFade';
 import type { FloatingOrigin } from './floatingOrigin';
 import { FINE, LARGE_CASTER } from './skyLighting';
 
@@ -27,6 +28,8 @@ export interface PropTemplate {
   far?: { from: number; parts: PropPart[] };
   /** Too small to matter in a mirror. */
   fine?: boolean;
+  /** Other shapes of the same kind; the thing's own number picks one. */
+  variants?: Omit<PropTemplate, 'variants'>[];
 }
 
 interface Level {
@@ -47,6 +50,16 @@ export function propLevel(
   return template.far && distance > template.far.from * detail ? 1 : 0;
 }
 
+/** Both levels near the change, where they are blended. */
+export function propLevels(
+  distance: number,
+  template: { range: number; far?: { from: number } },
+  detail: number,
+): number[] {
+  if (distance > template.range * detail) return [];
+  return template.far ? levelsAt(distance, [template.far.from * detail], MOVED) : [0];
+}
+
 /** Metres the camera may move, and cosine it may turn, before the choice is made again. */
 const MOVED = 5;
 const TURNED = Math.cos(0.12);
@@ -62,7 +75,7 @@ export class PropField {
     string,
     { origin: { x: number; z: number }; props: Partial<Record<PropKind, number[]>> }
   >();
-  private readonly levels = new Map<PropKind, Level[]>();
+  private readonly levels = new Map<string, Level[]>();
   private dirty = true;
   private readonly at = new Vector3(1e9, 0, 0);
   private readonly facing = new Vector3();
@@ -103,7 +116,11 @@ export class PropField {
     this.at.copy(eye);
     this.facing.copy(ahead);
     this.origin = { x: origin.x, z: origin.z };
-    for (const kind of Object.keys(this.templates) as PropKind[]) this.sort(kind, eye, ahead, all);
+    for (const kind of Object.keys(this.templates) as PropKind[]) {
+      const t = this.templates[kind]!;
+      const shapes = t.variants ?? [t];
+      shapes.forEach((shape, i) => this.sort(kind, shape, i, shapes.length, eye, ahead, all));
+    }
   }
 
   /** Lamp heads closest to a point, nearest first. */
@@ -127,12 +144,23 @@ export class PropField {
     return found.sort((a, b) => a.distance - b.distance).slice(0, count);
   }
 
-  private sort(kind: PropKind, eye: Vector3, ahead: Vector3, all: boolean): void {
-    const template = this.templates[kind]!;
+  private sort(
+    kind: PropKind,
+    template: PropTemplate,
+    shape: number,
+    shapes: number,
+    eye: Vector3,
+    ahead: Vector3,
+    all: boolean,
+  ): void {
+    const mine = (list: readonly number[], i: number) =>
+      shapes === 1 || Math.floor(list[i + 5]) % shapes === shape;
     let total = 0;
-    for (const { props } of this.sectors.values())
-      total += (props[kind]?.length ?? 0) / PROP_STRIDE;
-    const levels = this.reserve(kind, template, total);
+    for (const { props } of this.sectors.values()) {
+      const list = props[kind] ?? [];
+      for (let i = 0; i < list.length; i += PROP_STRIDE) if (mine(list, i)) total++;
+    }
+    const levels = this.reserve(kind, `${kind}/${shape}`, template, total);
     levels.forEach((l) => (l.count = 0));
     const matrix = new Matrix4();
     const turn = new Quaternion();
@@ -146,11 +174,10 @@ export class PropField {
         const dx = list[i] + origin.x - eye.x;
         const dy = list[i + 1] - eye.y;
         const dz = list[i + 2] + origin.z - eye.z;
-        const which = propLevel(Math.hypot(dx, dy, dz), template, this.detail);
-        if (which === null) continue;
+        if (!mine(list, i)) continue;
+        const which = propLevels(Math.hypot(dx, dy, dz), template, this.detail);
+        if (which.length === 0) continue;
         if (!all && dx * ahead.x + dy * ahead.y + dz * ahead.z < -BEHIND) continue;
-        const level = levels[which];
-        const n = level.count++;
         turn.setFromAxisAngle(up, -list[i + 3]);
         place.set(
           list[i] + origin.x - this.origin.x,
@@ -158,8 +185,12 @@ export class PropField {
           list[i + 2] + origin.z - this.origin.z,
         );
         matrix.compose(place, turn, size.setScalar(list[i + 4]));
-        matrix.toArray(level.matrices, n * 16);
-        if (level.paint) paintFor(list[i + 5] / 16 + 0.03).toArray(level.paint, n * 3);
+        for (const w of which) {
+          const level = levels[w];
+          const n = level.count++;
+          matrix.toArray(level.matrices, n * 16);
+          if (level.paint) paintFor(list[i + 5] / 16 + 0.03).toArray(level.paint, n * 3);
+        }
       }
     }
     for (const level of levels) {
@@ -179,8 +210,8 @@ export class PropField {
   }
 
   /** Meshes with room for `total` things of a kind; made anew only when they are too small. */
-  private reserve(kind: PropKind, template: PropTemplate, total: number): Level[] {
-    const present = this.levels.get(kind);
+  private reserve(kind: PropKind, key: string, template: PropTemplate, total: number): Level[] {
+    const present = this.levels.get(key);
     if (present && present[0].matrices.length >= total * 16) return present;
     present?.forEach(release);
     const room = Math.max(16, Math.ceil(total * 1.4));
@@ -190,6 +221,8 @@ export class PropField {
       const paint = painted ? new Float32Array(room * 3) : null;
       const meshes = parts.map(({ geometry, material, shadow }) => {
         const g = geometry.clone();
+        const edge = template.far ? template.far.from * this.detail : 0;
+        setBand(g, room, distant ? edge : 0, distant ? 0 : edge);
         if (paint) {
           for (const name of ['paint', 'lower']) {
             const a = new InstancedBufferAttribute(paint, 3);
@@ -216,7 +249,7 @@ export class PropField {
       make(template.parts),
       ...(template.far ? [make(template.far.parts, true)] : []),
     ];
-    this.levels.set(kind, levels);
+    this.levels.set(key, levels);
     return levels;
   }
 

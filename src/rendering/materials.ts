@@ -2,14 +2,21 @@ import {
   CanvasTexture,
   Color,
   DoubleSide,
+  MeshBasicNodeMaterial,
+  MeshPhysicalNodeMaterial,
   MeshStandardNodeMaterial,
+  Vector3,
+  type Node,
   type Texture,
 } from 'three/webgpu';
+import type { RoadReflection } from './roadReflection';
 import {
   abs,
   attribute,
+  cameraPosition,
   clamp,
   color,
+  distance,
   dot,
   exp,
   float,
@@ -31,6 +38,7 @@ import {
   uv,
   vec2,
   vec3,
+  vec4,
 } from 'three/tsl';
 import {
   canvas,
@@ -40,6 +48,7 @@ import {
   type SurfaceMaps,
 } from './textures';
 import { WALL_TILE } from './wallLayers';
+import { always, goneAt } from './detailFade';
 import { FACADE } from './facadeMesh';
 
 /** Values that change while driving, shared by all materials. */
@@ -51,6 +60,11 @@ export interface WorldUniforms {
   /** Floating origin, so that patterns stay where they are when it moves. */
   originX: { value: number };
   originZ: { value: number };
+  /** Direction to the sun and its light, for what shines through leaves. */
+  sunWay: { value: Vector3 };
+  sunLight: { value: Color };
+  /** Share of the sky's light on dull surfaces that also use `surroundings`. */
+  skyShare: { value: number };
 }
 
 /** Physically based materials shared by all sectors. Texture coordinates are in metres. */
@@ -61,6 +75,7 @@ export interface WorldMaterials {
   concrete: MeshStandardNodeMaterial;
   markings: MeshStandardNodeMaterial;
   metal: MeshStandardNodeMaterial;
+  shade: MeshBasicNodeMaterial;
   paint: MeshStandardNodeMaterial;
   ground: MeshStandardNodeMaterial;
   green: MeshStandardNodeMaterial;
@@ -68,7 +83,9 @@ export interface WorldMaterials {
   bare: MeshStandardNodeMaterial;
   track: MeshStandardNodeMaterial;
   wall: MeshStandardNodeMaterial;
-  facade: MeshStandardNodeMaterial;
+  facade: MeshPhysicalNodeMaterial;
+  /** The same for what sticks out of the fronts and is only drawn nearby. */
+  fittings: MeshPhysicalNodeMaterial;
   dispose(): void;
 }
 
@@ -81,6 +98,8 @@ export interface MaterialOptions {
   jointSpacing: number;
   drainSpacing: number;
   maps: SurfaceMaps;
+  /** Picture of the surroundings in the water on the road, on the higher settings. */
+  reflection: RoadReflection | null;
 }
 
 const LAMP = new Color(1, 0.86, 0.68);
@@ -99,6 +118,9 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
   const night = uniform(0);
   const originX = uniform(0);
   const originZ = uniform(0);
+  const sunWay = uniform(new Vector3(0, 1, 0));
+  const sunLight = uniform(new Color());
+  const skyShare = uniform(0.3);
   const plan = positionWorld.xz.add(vec2(originX, originZ));
 
   // --- Asphalt -----------------------------------------------------------------------------
@@ -207,6 +229,32 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     const bump = mix(float(1.05), float(0.1), flat);
     const lying = mix(texture(maps.asphaltNormal, p.div(1.4)), texture(maps.asphaltNormal, turned.div(1.27)), pickTile); // prettier-ignore
     pavement.normalNode = normalMap(lying, vec2(bump, bump));
+    // What stands on and beside the road shows in the water on it.
+    const mirror = o.reflection;
+    let shine: Node<'vec3'> = vec3(0) as unknown as Node<'vec3'>;
+    if (mirror) {
+      const { strength, plane, lookup } = mirror.uniforms;
+      const spot = lookup.mul(vec4(positionWorld, 1));
+      const seen = vec2(spot.x.div(spot.w).mul(0.5).add(0.5), spot.y.div(spot.w).mul(-0.5).add(0.5)); // prettier-ignore
+      const off = positionWorld.y.sub(positionWorld.x.mul(plane.x).add(positionWorld.z.mul(plane.y)).add(plane.z)); // prettier-ignore
+      const far = distance(positionWorld, cameraPosition);
+      const valid = smoothstep(0.7, 0.15, abs(off)).mul(smoothstep(190, 90, far));
+      const tilt = lying.xy.sub(0.5);
+      // Rough water draws a reflection out towards the viewer more than sideways.
+      const spread = mix(float(0.05), float(0.012), puddle);
+      const at = vec2(seen.x.add(tilt.x.mul(spread).mul(0.35)), seen.y.add(tilt.y.mul(spread)).add(broad.a.sub(0.5).mul(0.01))); // prettier-ignore
+      const blur = mix(float(3.2), float(0.6), puddle);
+      const picture = texture(mirror.target.texture, at).level(blur).rgb;
+      const longer = texture(mirror.target.texture, at.sub(vec2(0, 0.035))).level(
+        blur.add(1.2),
+      ).rgb;
+      const facing = cameraPosition.sub(positionWorld).normalize().y.clamp(0, 1);
+      const fresnel = facing.oneMinus().pow(5).mul(0.95).add(0.04);
+      const water = max(puddle, film.mul(0.5).mul(stones.g.mul(-0.6).add(1.1)));
+      shine = min(picture.mul(0.62).add(longer.mul(0.24)), vec3(6)).mul(fresnel).mul(water).mul(valid).mul(strength).mul(joint.oneMinus()) as unknown as Node<'vec3'>; // prettier-ignore
+      // The sky in the environment map would otherwise be reflected a second time.
+      pavement.aoNode = float(1).sub(strength.mul(valid).mul(max(water, 0.5)).mul(0.85));
+    }
     // Lamps stand every `lampSpacing` metres; their light is worked out here, not cast by lights.
     const reach = mod(p.y, o.lampSpacing).sub(o.lampSpacing / 2);
     const pool = exp(reach.div(11.5).pow(2).negate()).mul(0.95).add(0.05);
@@ -214,7 +262,8 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     pavement.emissiveNode = dry
       .mul(color(LAMP))
       .mul(glow)
-      .mul(mix(float(0.8), float(0.95), puddle));
+      .mul(mix(float(0.8), float(0.95), puddle))
+      .add(shine);
   }
 
   // --- Concrete ----------------------------------------------------------------------------
@@ -258,6 +307,15 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
   const slab = new MeshStandardNodeMaterial();
   concreteLook(slab, [0.27, 0.26, 0.238], 0.1);
 
+  // --- Shade below decks ------------------------------------------------------------------
+  // A deck hides most of the sky from the ground under it; the colour holds how much.
+  const shade = new MeshBasicNodeMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  }); // prettier-ignore
+  shade.colorNode = vec3(0.006, 0.006, 0.008);
+  shade.opacityNode = attribute<'vec3'>('color', 'vec3').x;
+
   // --- Paint, metal ------------------------------------------------------------------------
   const wear = texture(surface.asphalt, plan.div(2.1));
   const vertexTint = attribute<'vec3'>('color', 'vec3');
@@ -290,27 +348,47 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     extra.push(grid);
     ground.map = grid;
   } else {
-    // Yards, paving and dust between the buildings: no survey says which is where.
-    const a = texture(surface.concrete, plan.div(47));
-    const b = texture(surface.asphalt, plan.div(5.3));
-    const c = texture(surface.concrete, plan.div(171));
-    const paving = vec3(0.235, 0.222, 0.2);
-    const dust = vec3(0.215, 0.185, 0.14);
-    const weeds = vec3(0.085, 0.105, 0.045);
-    // Cast slabs with joints where it is paved, grit where it is not, grass along cracks and edges.
-    const grit = texture(maps.asphalt, plan.div(1.9));
-    const cast = texture(maps.concrete, plan.div(3.6));
-    const patchy = texture(surface.asphalt, plan.div(19));
-    const joints = plan.div(3.2).fract().sub(0.5).abs();
-    const line = smoothstep(0.488, 0.496, max(joints.x, joints.y));
-    const bareness = smoothstep(0.42, 0.62, a.g.add(patchy.a.sub(0.5).mul(0.25)));
-    const paved = paving.mul(cast.r.mul(0.5).add(0.6)).mul(line.mul(-0.6).add(1)).mul(patchy.g.sub(0.5).mul(0.5).add(1)); // prettier-ignore
-    const loose = dust.mul(grit.r.mul(1.1).add(0.55));
-    const growing = smoothstep(0.55, 0.7, c.g.mul(0.6).add(a.g.mul(0.42)).add(patchy.a.sub(0.5).mul(0.3)).add(line.mul(0.05))); // prettier-ignore
-    const mixed = mix(mix(paved, loose, bareness), weeds.mul(grit.g.mul(1.2).add(0.4)), growing); // prettier-ignore
-    ground.normalNode = normalMap(mix(texture(maps.concreteNormal, plan.div(3.6)), texture(maps.asphaltNormal, plan.div(1.9)), bareness), vec2(0.9, 0.9)); // prettier-ignore
-    ground.colorNode = mixed.mul(b.a.mul(0.5).add(0.72)).mul(mix(float(1), float(0.6), wetness));
-    ground.roughnessNode = mix(float(0.96), float(0.5), wetness);
+    // Yards, paving, dust and weeds between the buildings: no survey says which is where. Slow
+    // patterns bend and break the borders, so that none of them runs straight or comes twice.
+    const slow = texture(surface.concrete, plan.div(171));
+    const wide = texture(surface.asphalt, plan.div(67));
+    const mid = texture(surface.concrete, plan.div(23).add(slow.rg.mul(0.35)));
+    const near = texture(surface.asphalt, plan.div(6.7).add(mid.rg.mul(0.12)));
+    const grit = texture(maps.asphalt, plan.div(1.9).add(near.r.mul(0.03)));
+    const grit2 = texture(maps.asphalt, vec2(plan.y, plan.x).div(3.1));
+    const cast = texture(maps.concrete, plan.div(3.7).add(mid.r.mul(0.05)));
+    const rough = near.a.sub(0.5).mul(0.22).add(grit.g.sub(0.4).mul(0.12));
+    // Cast yards in bays of uneven size, cracked and mended.
+    const shifted = plan.add(vec2(floor(plan.y.div(5.3)).mul(1.9), 0));
+    const bay = abs(fract(shifted.div(vec2(4.1, 5.3))).sub(0.5));
+    const line = smoothstep(0.4925, 0.4975, max(bay.x, bay.y)).mul(smoothstep(0.35, 0.6, wide.a));
+    const wornYard = texture(maps.roadWear, plan.div(9.3).add(slow.g));
+    const paved = vec3(0.2, 0.19, 0.172)
+      .mul(cast.r.mul(0.45).add(0.62))
+      .mul(mid.g.sub(0.5).mul(0.7).add(1))
+      .mul(line.mul(-0.5).add(1))
+      .mul(wornYard.r.mul(-0.45).add(1))
+      .mul(wornYard.b.mul(-0.35).add(1));
+    const tar = vec3(0.075, 0.073, 0.07).mul(grit.r.mul(1.4).add(0.55)).mul(mid.g.mul(0.5).add(0.75)); // prettier-ignore
+    const soil = mix(vec3(0.15, 0.118, 0.082), vec3(0.2, 0.17, 0.13), mid.r)
+      .mul(grit.r.mul(0.75).add(grit2.g.mul(0.5)).add(0.35))
+      .mul(near.g.mul(0.5).add(0.75));
+    const weeds = mix(vec3(0.052, 0.07, 0.026), vec3(0.115, 0.105, 0.048), near.a).mul(
+      grit2.g.mul(1.1).add(0.45),
+    );
+    const isTar = smoothstep(0.6, 0.66, wide.g.add(rough.mul(0.6)));
+    const isSoil = smoothstep(0.47, 0.55, mid.g.mul(0.55).add(slow.g.mul(0.5)).add(rough));
+    const isGreen = smoothstep(0.52, 0.62, slow.a.mul(0.35).add(mid.a.mul(0.25)).add(near.g.mul(0.3)).add(isSoil.mul(0.16)).add(line.mul(0.1)).add(rough)); // prettier-ignore
+    const mixed = mix(mix(mix(paved, tar, isTar), soil, isSoil), weeds, isGreen);
+    // Water stands in the hollows of hard ground and soaks into the rest.
+    const hollow = smoothstep(0.6, 0.4, mid.g.mul(0.6).add(near.g.mul(0.35)).add(grit.g.mul(0.08)));
+    const pool = smoothstep(0.35, 0.95, wetness).mul(hollow).mul(isGreen.oneMinus());
+    ground.colorNode = mixed.mul(mix(float(1), float(0.52), max(wetness.mul(0.8), pool)));
+    ground.roughnessNode = mix(mix(float(0.96), float(0.6), wetness), float(0.07), pool);
+    const loose = max(isSoil, max(isTar, isGreen));
+    const relief = mix(texture(maps.concreteNormal, plan.div(3.7)), texture(maps.asphaltNormal, plan.div(1.9)), loose); // prettier-ignore
+    const depth = mix(mix(float(0.7), float(1.35), loose), float(0.05), pool);
+    ground.normalNode = normalMap(relief, vec2(depth, depth));
     ground.emissiveNode = mixed.mul(color(LAMP)).mul(night).mul(0.07);
   }
   const flat = (tint: readonly number[], scale: number, contrast: number) => {
@@ -334,7 +412,20 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     m.roughnessNode = mix(float(0.97), float(0.6), wetness);
     return m;
   };
-  const green = flat([0.075, 0.112, 0.034], 2.7, 1.1);
+  const green = flat([0.062, 0.085, 0.03], 2.7, 1.1);
+  {
+    // Lawn that nobody waters evenly: lush, dry and bare places, with blades up close.
+    const far = texture(surface.concrete, plan.div(41));
+    const mid = texture(surface.asphalt, plan.div(8.3).add(far.rg.mul(0.2)));
+    const fine = texture(maps.asphalt, plan.div(1.3));
+    const fine2 = texture(maps.asphalt, vec2(plan.y, plan.x).div(0.47));
+    const dry = smoothstep(0.42, 0.7, far.g.mul(0.6).add(mid.a.mul(0.45)));
+    const bald = smoothstep(0.66, 0.78, far.r.mul(0.35).add(mid.g.mul(0.5)).add(fine.g.mul(0.15)));
+    const blade = fine2.g.mul(0.8).add(fine.g.mul(0.5)).add(0.25);
+    const turf = mix(vec3(0.05, 0.078, 0.024), vec3(0.125, 0.115, 0.05), dry).mul(blade);
+    green.colorNode = mix(turf, vec3(0.13, 0.102, 0.07).mul(fine.r.add(0.45)), bald).mul(mix(float(1), float(0.62), wetness)); // prettier-ignore
+    green.normalNode = normalMap(texture(maps.asphaltNormal, plan.div(1.3)), vec2(1.5, 1.5));
+  }
   const bare = flat([0.24, 0.19, 0.13], 6, 0.7);
   const track = flat([0.15, 0.135, 0.12], 1.4, 1.2);
   const water = new MeshStandardNodeMaterial({ metalness: 0 });
@@ -385,7 +476,7 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
   }
 
   // --- Fronts with depth: see facadeMesh.ts ------------------------------------------------
-  const facade = new MeshStandardNodeMaterial({ alphaTest: 0.5 });
+  const facade = new MeshPhysicalNodeMaterial({ alphaTest: 0.5 });
   {
     const p = uv();
     const info = attribute<'vec3'>('info', 'vec3');
@@ -409,15 +500,31 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     const slats = tint.mul(ribs.mul(0.22).add(0.78)).mul(blot.g.mul(0.5).add(0.72)).mul(run.g.mul(-0.5).add(1)); // prettier-ignore
     const sheet = tint.mul(waves.mul(0.2).add(0.8)).mul(run.r.mul(-0.35).add(1)).mul(blot.g.mul(0.4).add(0.75)); // prettier-ignore
     const metalPaint = tint.mul(blot.g.mul(0.4).add(0.78));
-    // Behind the glass: curtains, blinds or a dark room, one choice for each window.
+    // Behind the glass: curtains, blinds or a dark room that recedes, one choice for each window.
     const choice = fract(info.y.mul(371.3));
-    const cloth = vec3(0.32, 0.29, 0.24).mul(sin(p.x.mul(38).add(info.y.mul(50))).mul(0.16).add(0.84)); // prettier-ignore
-    const blind = vec3(0.34, 0.34, 0.32).mul(
+    const inwards = positionWorld.sub(cameraPosition).normalize();
+    const along = inwards.x.mul(normalWorldGeometry.z).sub(inwards.z.mul(normalWorldGeometry.x));
+    const steepness = max(abs(inwards.dot(normalWorldGeometry)), 0.25);
+    // What stands 1.2 m behind the pane moves against its frame as one drives past.
+    const seen = p.add(vec2(along, inwards.y).div(steepness).mul(1.2));
+    const cloth = vec3(0.3, 0.27, 0.22).mul(sin(p.x.mul(38).add(info.y.mul(50))).mul(0.16).add(0.84)); // prettier-ignore
+    const blind = vec3(0.3, 0.3, 0.28).mul(
       step(0.35, fract(p.y.div(0.05)))
         .mul(0.45)
         .add(0.5),
     );
-    const room = mix(vec3(0.018, 0.02, 0.022), mix(cloth, blind, step(0.75, choice)), step(0.52, choice).mul(0.42)); // prettier-ignore
+    const shapes = step(0.55, fract(sin(floor(seen.x.div(0.85)).mul(17.3).add(floor(seen.y.div(1.1)).mul(41.9)).add(info.y.mul(77))).mul(437.5))); // prettier-ignore
+    const depthTone = vec3(0.03, 0.028, 0.026).add(vec3(0.05, 0.042, 0.034).mul(shapes)).mul(smoothstep(0.2, 2.6, fract(seen.y.div(3.2)).mul(3.2)).mul(0.6).add(0.4)); // prettier-ignore
+    const drawn = step(0.55, choice);
+    // Three kinds of glazing: clear, brown or green tint, and mirror film; whole buildings share one.
+    const pane = floor(fract(info.y.mul(23.17)).mul(3));
+    const film = step(1.5, pane);
+    const tinted = step(0.5, pane).mul(film.oneMinus());
+    const tintColour = mix(vec3(0.62, 0.52, 0.4), vec3(0.4, 0.55, 0.5), step(0.5, fract(info.y.mul(91.3)))); // prettier-ignore
+    const through = mix(mix(vec3(0.82), tintColour.mul(0.55), tinted), vec3(0.16), film);
+    const room = mix(depthTone, mix(cloth, blind, step(0.78, choice)).mul(0.55), drawn).mul(
+      through,
+    );
     const solid = is('plaster').add(is('concrete')).add(is('tile'));
     const plainKinds = is('frame').add(is('awning')).add(is('dark')).add(is('grille'));
     const albedo = old
@@ -434,11 +541,16 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
     facade.colorNode = albedo
       .mul(info.z.mul(0.55).add(0.45))
       .mul(mix(float(1), float(0.72), wetness.mul(glass.oneMinus())));
-    facade.roughnessNode = mix(mix(float(0.9), float(0.55), is('frame').add(is('shutter')).add(is('sheet'))), float(0.05), glass); // prettier-ignore
-    // A stronger mirror than a single pane, as with film and two layers.
-    facade.metalnessNode = is('shutter').add(is('sheet')).mul(0.25).add(glass.mul(0.72));
-    facade.aoNode = info.z;
-    facade.normalNode = normalMap(texture(maps.concreteNormal, p.div(2.7)), vec2(solid.mul(0.7), solid.mul(0.7))); // prettier-ignore
+    facade.roughnessNode = mix(mix(float(0.9), float(0.55), is('frame').add(is('shutter')).add(is('sheet'))), mix(float(0.09), float(0.16), fract(info.y.mul(7.7))), glass); // prettier-ignore
+    facade.metalnessNode = is('shutter').add(is('sheet')).mul(0.25);
+    // Panes reflect far more than paint, and film more than clear glass; never a perfect mirror,
+    // because old panes are not quite flat.
+    facade.specularIntensityNode = mix(float(0.35), float(1), glass);
+    facade.iorNode = mix(float(1.45), mix(float(1.75), float(3.1), film), glass);
+    const waves2 = texture(surface.concreteNormal, p.div(2.9).add(info.y.mul(13))).xy.sub(0.5);
+    // Dull surfaces take their share of sky light through this factor, glass the whole picture.
+    facade.aoNode = mix(info.z.mul(skyShare), info.z.mul(0.35).add(0.65), glass);
+    facade.normalNode = normalMap(texture(maps.concreteNormal, p.div(2.7)), vec2(solid.mul(0.7), solid.mul(0.7))).add(vec3(waves2.x, waves2.y, 0).mul(glass).mul(0.045)); // prettier-ignore
     // Bars of steel in front of windows and balconies.
     const bar = step(fract(p.x.div(0.125)), 0.15).add(step(fract(p.y.div(0.62)), 0.045));
     facade.opacityNode = mix(float(1), clamp(bar, 0, 1), is('grille'));
@@ -456,12 +568,21 @@ export function createWorldMaterials(o: MaterialOptions): WorldMaterials {
       );
   }
 
+  const fittings = facade.clone();
+  fittings.maskNode = goneAt(136);
+  fittings.maskShadowNode = always();
+
   const materials = {
-    pavement, slab, concrete, markings, metal, paint, ground, green, water, bare, track, wall, facade,
+    pavement, slab, concrete, markings, metal, paint, ground, green, water, bare, track, wall, facade, fittings, shade,
   }; // prettier-ignore
   return {
     ...materials,
-    uniforms: { wetness, night, originX, originZ },
+    uniforms: {
+      wetness, night, originX, originZ, skyShare,
+      sunWay: sunWay as unknown as { value: Vector3 },
+      sunLight: sunLight as unknown as { value: Color },
+    }, // prettier-ignore
+
     dispose() {
       Object.values(materials).forEach((m) => m.dispose());
       Object.values(surface).forEach((t) => t.dispose());

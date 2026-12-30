@@ -39,7 +39,11 @@ const cache = new Map<string, Promise<VehicleModel>>();
  * ambient shadow; here they become the attribute `surface`.
  */
 export function loadVehicleModel(baseUrl: string, name: string): Promise<VehicleModel> {
-  const url = `${baseUrl}assets/vehicles/${name}.glb`;
+  return loadModel(`${baseUrl}assets/vehicles/${name}.glb`);
+}
+
+/** Any model written by the project's own tools. */
+export function loadModel(url: string): Promise<VehicleModel> {
   let model = cache.get(url);
   if (!model) {
     model = read(url);

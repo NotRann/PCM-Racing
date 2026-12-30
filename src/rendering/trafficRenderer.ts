@@ -14,12 +14,15 @@ import {
   type BufferGeometry,
   type Material,
   type Scene,
+  type Texture,
 } from 'three/webgpu';
 import { exp, float, smoothstep, uv, vec3 } from 'three/tsl';
 import { TRAFFIC_CLASSES, type TrafficKind, type TrafficVehicle } from '../traffic/simulation';
 import { carMaterial, paintFor, partIndex } from './carMaterial';
 import type { FloatingOrigin } from './floatingOrigin';
 import type { WorldUniforms } from './materials';
+import { contactMatrix, createContact } from './contactShadow';
+import { levelsAt, setBand } from './detailFade';
 import { box, merged } from './shapes';
 import { SHADOW_ONLY } from './skyLighting';
 import {
@@ -39,16 +42,13 @@ const TAXIS: [number, number][] = [
   [0xd8b400, 0x0d6b3a], [0xd9489a, 0xd9489a], [0xd86a10, 0xd86a10], [0x2a7fc2, 0xb9c4cc], [0xd8b400, 0x0d6b3a],
 ]; // prettier-ignore
 
-/** Which level a vehicle is drawn with; keeps the present one a little longer to avoid flicker. */
-export function trafficLevel(
-  distance: number,
-  present: number | undefined,
-  detail: number,
-): number {
-  const slack = (edge: number, inside: boolean) => edge * detail * (inside ? 1.08 : 1);
-  if (distance < slack(TRAFFIC_LEVELS[0], present === 0)) return 0;
-  return distance < slack(TRAFFIC_LEVELS[1], present !== undefined && present <= 1) ? 1 : 2;
-}
+/** Levels a vehicle is drawn with; two of them while one gives way to the other. */
+export const trafficLevels = (distance: number, detail: number): number[] =>
+  levelsAt(
+    distance,
+    TRAFFIC_LEVELS.map((d) => d * detail),
+    0.5,
+  );
 
 interface Batch {
   mesh: InstancedMesh;
@@ -83,8 +83,8 @@ export async function loadTrafficModels(baseUrl: string): Promise<TrafficModels>
 /** Draws all traffic with one call per class and level of detail. */
 export class TrafficRenderer {
   private readonly fleets = new Map<TrafficKind, Fleet>();
-  private readonly level = new Map<string, number>();
   private readonly glow: InstancedMesh;
+  private readonly contact: InstancedMesh;
   private readonly materials: Material[] = [];
   private readonly geometries: BufferGeometry[] = [];
 
@@ -93,10 +93,13 @@ export class TrafficRenderer {
     uniforms: WorldUniforms,
     models: TrafficModels,
     private readonly detail: number,
+    surroundings?: Texture,
   ) {
-    const material = carMaterial(uniforms);
+    const material = carMaterial(uniforms, { surroundings });
     this.materials.push(material);
-    const batch = (g: BufferGeometry, most: number, shadow: boolean): Batch => {
+    const batch = (g: BufferGeometry, most: number, shadow: boolean, level = -1): Batch => {
+      const edges = TRAFFIC_LEVELS.map((d) => d * detail);
+      setBand(g, most, edges[level - 1] ?? 0, level < 0 ? 0 : (edges[level] ?? 0));
       const data = ['paint', 'lower', 'lights'].map((name) => {
         const a = new InstancedBufferAttribute(new Float32Array(most * 3), 3);
         a.setUsage(DynamicDrawUsage);
@@ -130,16 +133,24 @@ export class TrafficRenderer {
         model,
         shadow,
         bodies: [
-          batch(kind === 'taxi' ? sign(plain) : shareGeometry(near), NEAR_MOST, false),
-          batch(middle, MOST, false),
-          batch(sign(wholeVehicle(model, 2)), MOST, false),
+          batch(kind === 'taxi' ? sign(plain) : shareGeometry(near), NEAR_MOST, false, 0),
+          batch(middle, MOST, false, 1),
+          batch(sign(wholeVehicle(model, 2)), MOST, false, 2),
         ],
         // The body's own shadow covers the wheels.
-        wheels: batch(shareGeometry(model.parts.get('wheel-0')!), NEAR_MOST * 4, false),
-        twins: twin ? batch(shareGeometry(twin), NEAR_MOST * 2, false) : null,
+        wheels: batch(shareGeometry(model.parts.get('wheel-0')!), NEAR_MOST * 4, false, 0),
+        twins: twin ? batch(shareGeometry(twin), NEAR_MOST * 2, false, 0) : null,
       });
     }
     this.glow = this.lampLight(uniforms);
+    const contact = createContact();
+    this.materials.push(contact.material);
+    this.geometries.push(contact.geometry);
+    this.contact = new InstancedMesh(contact.geometry, contact.material, MOST * 2);
+    this.contact.instanceMatrix.setUsage(DynamicDrawUsage);
+    this.contact.frustumCulled = false;
+    this.contact.visible = false;
+    scene.add(this.contact);
   }
 
   /** Light of the lamps on the road: a pool in front of each vehicle and a red one behind. */
@@ -202,7 +213,7 @@ export class TrafficRenderer {
     const right = new Vector3(1, 0, 0);
     const blink = performance.now() % 760 < 380;
     let pools = 0;
-    const seen = new Set<string>();
+    let shades = 0;
     for (const f of this.fleets.values()) {
       for (const b of [...f.bodies, f.shadow, f.wheels, f.twins]) if (b) b.count = 0;
     }
@@ -213,12 +224,7 @@ export class TrafficRenderer {
       // Shadows of vehicles just behind the camera still fall into view.
       if (!all && dx * ahead.x + dy * ahead.y + dz * ahead.z < -22) continue;
       const fleet = this.fleets.get(v.kind)!;
-      let level = trafficLevel(Math.hypot(dx, dy, dz), this.level.get(v.id), this.detail);
-      if (level === 0 && fleet.bodies[0].count >= NEAR_MOST) level = 1;
-      this.level.set(v.id, level);
-      seen.add(v.id);
-      const body = fleet.bodies[level];
-      if (body.count >= body.most) continue;
+      const levels = trafficLevels(Math.hypot(dx, dy, dz), this.detail);
       at.set(...origin.toRender(v.position));
       q.setFromEuler(e.set(v.pitch, -v.heading, 0));
       m.compose(at, q, one);
@@ -230,10 +236,12 @@ export class TrafficRenderer {
         b.data[1].setXYZ(i, lower.r, lower.g, lower.b);
         b.data[2].setXYZ(i, v.braking ? 1 : 0, blink ? v.indicator : 0, headlights ? 1 : 0);
       };
-      add(body, m);
-      if (level < 2) add(fleet.shadow, m);
-      if (headlights && level < 2) this.glow.setMatrixAt(pools++, m);
-      if (level > 0) continue;
+      for (const l of levels)
+        if (fleet.bodies[l].count < fleet.bodies[l].most) add(fleet.bodies[l], m);
+      if (levels[0] < 2) add(fleet.shadow, m);
+      if (headlights && levels[0] < 2) this.glow.setMatrixAt(pools++, m);
+      if (levels[0] < 2) this.contact.setMatrixAt(shades++, contactMatrix(m, fleet.model.facts));
+      if (levels[0] > 0) continue;
       const { wheelRadius } = fleet.model.facts;
       for (const { x, z, twin } of wheelSpots(fleet.model.facts)) {
         const b = twin ? fleet.twins! : fleet.wheels;
@@ -244,7 +252,6 @@ export class TrafficRenderer {
         add(b, local.compose(at, spin, one).premultiply(m));
       }
     }
-    for (const id of this.level.keys()) if (!seen.has(id)) this.level.delete(id);
     for (const f of this.fleets.values()) {
       for (const b of [...f.bodies, f.shadow, f.wheels, f.twins]) {
         if (!b) continue;
@@ -262,6 +269,9 @@ export class TrafficRenderer {
         }
       }
     }
+    this.contact.count = shades;
+    this.contact.visible = shades > 0;
+    this.contact.instanceMatrix.needsUpdate = true;
     this.glow.count = pools;
     this.glow.visible = pools > 0;
     this.glow.instanceMatrix.needsUpdate = true;
@@ -279,6 +289,7 @@ export class TrafficRenderer {
       for (const b of [...f.bodies, f.shadow, f.wheels, f.twins]) b?.mesh.removeFromParent();
     }
     this.glow.removeFromParent();
+    this.contact.removeFromParent();
     this.geometries.forEach((g) => g.dispose());
     this.materials.forEach((m) => m.dispose());
   }

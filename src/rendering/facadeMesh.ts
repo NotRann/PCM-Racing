@@ -24,6 +24,9 @@ const FRAME: Rgb[] = [[0.42, 0.42, 0.41], [0.16, 0.1, 0.06], [0.5, 0.5, 0.48], [
 const CLOTH: Rgb[] = [[0.05, 0.16, 0.4], [0.05, 0.27, 0.15], [0.46, 0.06, 0.04], [0.5, 0.36, 0.1], [0.36, 0.37, 0.38]]; // prettier-ignore
 const LAUNDRY: Rgb[] = [[0.6, 0.6, 0.58], [0.1, 0.17, 0.36], [0.5, 0.12, 0.13], [0.55, 0.5, 0.2], [0.1, 0.1, 0.11]]; // prettier-ignore
 
+/** Width of the concrete edge around a building, metres. */
+const APRON = 0.7;
+
 class Sheet {
   private readonly p: number[] = [];
   private readonly n: number[] = [];
@@ -212,6 +215,10 @@ function building(walls: Sheet, fit: Sheet, b: Building, ground: number): void {
       shopFront(walls, fit, w, h, paint, frame, pick);
       v = h;
     }
+    // Raised edge of concrete and a gutter, so that no wall grows straight out of the grass. It runs
+    // on past one end only, where it fills the corner with the next wall.
+    w.block(walls, 0, 0, l + APRON, 0.11, 0, APRON, [0.3, 0.29, 0.27], 'concrete');
+    w.side(walls, [0, 0.025], [l + APRON, 0.025], APRON, APRON + 0.26, [0.13, 0.125, 0.11], 'concrete', 0.6); // prettier-ignore
     const storeys = Math.max(1, Math.round((b.height - v) / 3.2));
     const high = (b.height - v) / storeys;
     if (b.style === 'industrial') {

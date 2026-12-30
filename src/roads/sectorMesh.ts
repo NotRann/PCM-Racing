@@ -23,6 +23,7 @@ export interface SectorMeshes {
   metal: MeshData | null;
   /** Small painted objects with their colour per vertex. */
   paint: MeshData | null;
+  shade: MeshData | null;
 }
 
 export type MeshDetail = 'full' | 'reduced';
@@ -170,7 +171,8 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
   const slab = new MeshBuilder();
   const metal = new MeshBuilder();
   const paint = new MeshBuilder();
-  const corridor = { pavement, concrete, markings, metal, paint };
+  const shade = new MeshBuilder();
+  const corridor = { pavement, concrete, markings, metal, paint, shade };
 
   for (const piece of tile.roads) {
     if (piece.edges) {
@@ -215,6 +217,7 @@ export function buildSectorMeshes(tile: SectorTile, detail: MeshDetail): SectorM
     markings: markings.build(),
     metal: metal.build(),
     paint: paint.build(),
+    shade: shade.build(),
   };
 }
 

@@ -20,7 +20,7 @@ import type { FloatingOrigin } from './floatingOrigin';
 import type { CityMesh } from './cityMeshData';
 import type { WorldMaterials } from './materials';
 import type { PropLibrary, PropMeshes } from './props';
-import { FINE, LARGE_CASTER } from './skyLighting';
+import { FINE, FLAT, LARGE_CASTER, SIGNS } from './skyLighting';
 import { AREA_KINDS, type SectorBuild } from './sectorBuild';
 import { SectorBuilder } from './sectorBuilder';
 
@@ -42,7 +42,7 @@ const REDUCED_DETAIL_DISTANCE = 480;
 const MOST_SECTORS = 256;
 const HYSTERESIS = 0.08;
 /** Things fixed to walls are drawn up to this distance from their sector, metres. */
-const FITTINGS_RANGE = 130;
+const FITTINGS_RANGE = 136;
 
 /**
  * Turns active sector tiles into GPU meshes. Geometry is merged per material and street
@@ -67,6 +67,7 @@ export class SectorRenderer implements SectorConsumer {
   ) {
     this.groundGeometry = createGroundGeometry();
     this.ground = new InstancedMesh(this.groundGeometry, materials.ground, MOST_SECTORS);
+    this.ground.layers.set(FLAT);
     this.ground.receiveShadow = true;
     this.ground.frustumCulled = false;
     this.ground.count = 0;
@@ -141,10 +142,14 @@ export class SectorRenderer implements SectorConsumer {
           add(meshes.pavement, m.pavement, false), add(meshes.slab, m.slab, false),
           add(meshes.metal, m.metal, false), add(meshes.paint, m.paint, false),
           add(meshes.concrete, m.concrete, true), add(meshes.markings, m.markings, false),
+          add(meshes.shade, m.shade, false),
         ]; // prettier-ignore
         for (const p of parts) if (p) group.add(p);
         parts[2]?.layers.set(FINE);
         parts[3]?.layers.set(FINE);
+        parts[3]?.layers.enable(SIGNS);
+        for (const i of [0, 5]) parts[i]?.layers.set(FLAT);
+        parts[6]?.layers.set(FINE);
         return group;
       };
       jobs.push(
@@ -158,15 +163,19 @@ export class SectorRenderer implements SectorConsumer {
     jobs.push(
       () => {
         put(add(build.buildings, this.materials.wall, true));
-        AREA_KINDS.forEach((k, i) => put(add(build.areas[i], this.materials[k], false)));
+        AREA_KINDS.forEach((k, i) => {
+          const area = add(build.areas[i], this.materials[k], false);
+          area?.layers.set(FINE);
+          put(area);
+        });
       },
       () => {
         put(add(build.walls, this.materials.facade, true));
-        const fittings = add(build.fittings, this.materials.facade, true);
+        const fittings = add(build.fittings, this.materials.fittings, true);
         if (!fittings) return;
         fittings.layers.set(FINE);
         root.add(fittings);
-        props.push({ mesh: fittings, range: FITTINGS_RANGE });
+        props.push({ mesh: fittings, range: FITTINGS_RANGE + 8 });
       },
       () => {
         this.library.field.add(tile.id, sector.origin, s.props);
