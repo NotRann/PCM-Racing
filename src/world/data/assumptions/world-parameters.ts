@@ -38,6 +38,8 @@ const PARAMETERS = {
   plantDetail: 'ASM-036',
   infill: 'ASM-037',
   backdrop: 'ASM-038',
+  newDeckLevel: 'ASM-042',
+  newLayerStep: 'ASM-043',
 } as const;
 
 export type WorldParameterName = keyof typeof PARAMETERS;

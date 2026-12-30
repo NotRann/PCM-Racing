@@ -25,7 +25,12 @@ export type CorridorEnd =
   /** The next corridor carries on from the same line and the same right edge. */
   | { kind: 'continues'; road: string }
   /** Leaves or joins on the left of another corridor. `step` lanes are handed over at full width. */
-  | { kind: 'beside'; road: string; closed: boolean };
+  | {
+      kind: 'beside';
+      road: string;
+      closed: boolean;
+      /** Station of the joint on the other road's line, where it passes the place more than once. */ at?: number;
+    };
 
 export interface CorridorSpec {
   id: string;
@@ -44,6 +49,20 @@ export interface CorridorSpec {
   leftOf?: string[];
   start: CorridorEnd;
   end: CorridorEnd;
+  /** Right edge of the first lane along the road, [station on `line`, metres]; replaces `rightLanes`. */
+  right?: [number, number][];
+  /** Lanes on the right that run against the line; 0 for a one-way road. */
+  against?: number;
+  /** Share of the full width that there is room for, [station on `line`, 0 to 1]. */
+  squeeze?: [number, number][];
+  /** Paved width beside the outer lanes, [left, right], where it differs from the settings. */
+  shoulders?: [number, number];
+  /** Where it differs from the settings. */
+  smoothing?: number;
+  /** Free ends carry on straight, so that smoothing does not draw them in. */
+  straightEnds?: boolean;
+  /** Exact places of the ends, where the road carries on in one that is already built. */
+  pin?: { start?: Vec3; end?: Vec3 };
 }
 
 export interface CorridorSettings {
@@ -173,6 +192,10 @@ export class Corridor {
     return this.spec.id;
   }
 
+  get shoulders(): readonly [left: number, right: number] {
+    return this.spec.shoulders ?? [this.settings.shoulderLeft, this.settings.shoulderRight];
+  }
+
   toSource(s: number): number {
     return this.interpolateSource(
       (i) => this.curve.station(i),
@@ -210,7 +233,8 @@ export class Corridor {
       const b = l.taperOut > 0 ? 1 - smoothstep(l.to - l.taperOut, l.to, u) : 1;
       w = Math.max(w, Math.min(a, b));
     }
-    return w * this.spec.laneWidth;
+    const { squeeze } = this.spec;
+    return w * this.spec.laneWidth * (squeeze ? table(squeeze, u) : 1);
   }
 
   get laneCount(): number {
@@ -234,8 +258,8 @@ export class Corridor {
     const b = this.boundaries(s);
     const [left, right] = this.apron(s);
     return [
-      b[b.length - 1] - this.settings.shoulderLeft - left,
-      b[0] + (this.gore.length > 0 ? table(this.gore, s) : this.settings.shoulderRight) + right,
+      b[b.length - 1] - this.shoulders[0] - left,
+      b[0] + (this.gore.length > 0 ? table(this.gore, s) : this.shoulders[1]) + right,
     ];
   }
 
@@ -322,17 +346,20 @@ function ease(points: Vec3[], atStart: boolean, reach: number): void {
 export function buildCorridors(
   specs: CorridorSpec[],
   settings: CorridorSettings,
+  /** Finished corridors that new ones may leave or join. */
+  existing: ReadonlyMap<string, Corridor> = new Map(),
 ): Map<string, Corridor> {
   const byId = new Map(specs.map((s) => [s.id, s]));
   const raw = new Map(specs.map((s) => [s.id, rawOf(s.line)]));
   const out = new Map<string, Corridor>();
   const busy = new Set<string>();
   const get = (id: string): Corridor => {
-    const done = out.get(id);
+    const done = out.get(id) ?? existing.get(id);
     if (done) return done;
     const spec = byId.get(id);
     if (!spec) throw new Error(`Unknown corridor ${id}`);
-    if (busy.has(id)) throw new Error(`Corridors depend on each other in a circle at ${id}`);
+    // Two roads that hang on each other at different ends: the place far from the joint is enough.
+    if (busy.has(id)) return build({ ...spec, start: { kind: 'free' }, end: { kind: 'free' } });
     busy.add(id);
     const corridor = build(spec);
     out.set(id, corridor);
@@ -353,6 +380,13 @@ export function buildCorridors(
       if (u > own.length && after) {
         const r = raw.get(after)!;
         return pointAt(r, Math.min(r.length, u - own.length));
+      }
+      if (spec.straightEnds && (u < 0 || u > own.length)) {
+        // The direction over the last ten metres, not that of a tiny last piece.
+        const reach = Math.min(10, own.length);
+        const [a, b] = u < 0 ? [pointAt(own, 0), pointAt(own, reach)] : [pointAt(own, own.length), pointAt(own, own.length - reach)]; // prettier-ignore
+        const d = (u < 0 ? -u : u - own.length) / reach;
+        return [a[0] + (a[0] - b[0]) * d, a[1] + (a[1] - b[1]) * d];
       }
       return pointAt(own, u);
     };
@@ -382,14 +416,28 @@ export function buildCorridors(
       }
       return sum / weight;
     };
+    const smoothing = spec.smoothing ?? settings.lineSmoothing;
     const points: Vec3[] = corridor.source.map((u) => ({
-      x: gauss((v) => plan(v)[0], u, settings.lineSmoothing),
+      x: gauss((v) => plan(v)[0], u, smoothing),
       y: gauss(height, u, settings.profileSmoothing),
-      z: -gauss((v) => plan(v)[1], u, settings.lineSmoothing),
+      z: -gauss((v) => plan(v)[1], u, smoothing),
     }));
+    for (const [end, at] of [
+      [spec.pin?.start, 0],
+      [spec.pin?.end, count],
+    ] as const) {
+      if (!end) continue;
+      const d = { x: end.x - points[at].x, y: end.y - points[at].y, z: end.z - points[at].z };
+      points.forEach((p, i) => {
+        const k = 1 - smoothstep(0, 90, Math.abs(corridor.source[i] - corridor.source[at]));
+        p.x += d.x * k;
+        p.y += d.y * k;
+        p.z += d.z * k;
+      });
+    }
 
     const base = spec.rightLanes * spec.laneWidth;
-    const right = corridor.source.map(() => base);
+    const right = corridor.source.map((u) => (spec.right ? table(spec.right, u) : base));
     const blendRight = (road: string, atStart: boolean) => {
       const other = byId.get(road)!;
       const wanted = other.rightLanes * other.laneWidth;
@@ -431,17 +479,22 @@ export function buildCorridors(
       const main = get(end.road);
       const order = corridor.source.map((_, i) => (atStart ? i : count - i));
       const first = points[order[0]];
-      let near = main.curve.project(first.x, first.z).s;
+      const hint = end.at === undefined ? undefined : main.fromSource(end.at);
+      let near = main.curve.project(first.x, first.z, hint, 90).s;
       const joint = near;
       let nose: number | null = null;
       let settled = 0;
       let reach = 0;
       const last = { mainStation: joint };
+      const before = points.map((q) => ({ ...q }));
+      let at = order[0];
       for (const i of order) {
         const u = corridor.source[i];
         const away = atStart ? u : own.length - u;
         const p = points[i];
         const hit = main.curve.project(p.x, p.z, near, 25);
+        // The other road stops before this one has turned away from it.
+        if (away > 1 && (atStart ? hit.s > main.curve.length + 1 : hit.s < -1)) break;
         near = hit.s;
         // Just beyond the joint, where the lanes that were handed over no longer belong to the main.
         const probe = atStart ? Math.max(hit.s, joint + 0.4) : Math.min(hit.s, joint - 0.4);
@@ -455,6 +508,7 @@ export function buildCorridors(
         const m = main.curve.sample(hit.s);
         const h = Math.hypot(m.tangent.x, m.tangent.z) || 1;
         const moved = placed - hit.left;
+        at = i;
         points[i] = {
           x: m.position.x + (m.tangent.z / h) * placed,
           y: p.y,
@@ -466,13 +520,23 @@ export function buildCorridors(
           nose = away;
           last.mainStation = hit.s;
         }
-        if (nose === null) gore[i] = Math.max(-0.4, between - settings.shoulderLeft + 0.02);
+        if (nose === null) gore[i] = Math.max(-0.4, between - main.shoulders[0] + 0.02);
         const start = nose ?? away;
         const weight = 1 - smoothstep(0, settings.settle, away - start);
         points[i].y = lerp(p.y, m.position.y, weight);
         reach = away;
         settled = hit.left > least + 4 && weight === 0 ? settled + STEP : 0;
         if (settled > 25) break;
+      }
+      // What is left of the sideways move fades out along the rest of the road.
+      const rest = { x: points[at].x - before[at].x, y: points[at].y - before[at].y, z: points[at].z - before[at].z }; // prettier-ignore
+      for (const i of order) {
+        const beyond = (i - at) * (atStart ? 1 : -1);
+        if (beyond <= 0) continue;
+        const k = 1 - smoothstep(0, 60, Math.abs(corridor.source[i] - corridor.source[at]));
+        points[i].x += rest.x * k;
+        points[i].y += rest.y * k;
+        points[i].z += rest.z * k;
       }
       ease(points, atStart, Math.min(count - 2, Math.round(110 / STEP)));
       const length = nose ?? reach;
@@ -514,7 +578,7 @@ export function buildCorridors(
     corridor.curve = new PolylineCurve(points);
     corridor.rightEdge = right.map((v, i) => [corridor.curve.station(i), v]);
     if (gore.some((g) => g !== null)) {
-      corridor.gore = gore.map((g, i) => [corridor.curve.station(i), g ?? settings.shoulderRight]);
+      corridor.gore = gore.map((g, i) => [corridor.curve.station(i), g ?? corridor.shoulders[1]]);
     }
     for (const o of [corridor.besideStart, corridor.besideEnd]) {
       if (!o) continue;

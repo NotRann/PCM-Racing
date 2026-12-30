@@ -253,7 +253,7 @@ function mouthCorners(road: RoadData, { position: p, tangent }: CurveSample) {
 }
 
 /** Convex hull (monotone chain) on the ground plane, counter-clockwise seen from above. */
-function convexHull<T extends { x: number; z: number }>(points: T[]): T[] {
+export function convexHull<T extends { x: number; z: number }>(points: T[]): T[] {
   const sorted = [...points].sort((a, b) => a.x - b.x || b.z - a.z);
   const turn = (o: T, a: T, b: T) => (a.x - o.x) * (o.z - b.z) - (o.z - a.z) * (b.x - o.x);
   const chain = (input: T[]) => {

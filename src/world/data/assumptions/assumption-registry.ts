@@ -639,6 +639,37 @@ export const ASSUMPTIONS: readonly Assumption[] = [
     independent: true,
     replaceWith: 'Photographs with permission, or aerial images with a licence',
   },
+  {
+    id: 'ASM-042',
+    topic: 'vertical',
+    name: 'Usual deck height of the new expressways',
+    value: 8.5,
+    unit: 'm',
+    range: [6, 14],
+    status: 'PLACEHOLDER',
+    method:
+      'The map gives only the order of roads above each other. A deck on the first layer prefers this height; crossings, clear height and steepest grade then shape the profile',
+    uncertainty: 'No height of any new road was measured or published here',
+    references: ['REF-BKK-DDM-0061'],
+    reviewed: '2026-12-30',
+    independent: true,
+    replaceWith: 'Heights with a stated level and a licence',
+  },
+  {
+    id: 'ASM-043',
+    topic: 'vertical',
+    name: 'Extra height for each further mapped layer',
+    value: 6.5,
+    unit: 'm',
+    range: [5, 9],
+    status: 'PLACEHOLDER',
+    method: 'Added to ASM-042 for expressways on layer 2 and above',
+    uncertainty: 'The mapped layer is an order, not a height',
+    references: ['REF-BKK-DDM-0061'],
+    reviewed: '2026-12-30',
+    independent: true,
+    replaceWith: 'Heights with a stated level and a licence',
+  },
 ];
 
 const problems = validateAssumptions(ASSUMPTIONS);
