@@ -2,7 +2,9 @@
 
 A repeatable measurement of the finished stretch. It runs in the game itself, needs nothing installed and sends nothing anywhere.
 
-**No physical graphics card has been measured yet: PENDING.** The build machine has none. Its numbers for work per frame (draw calls, triangles, memory) are valid anywhere; its frame rates are not, and the report marks them `SOFTWARE RENDERING`.
+**The owner reports having run the benchmark on their own computer** after package 13. The report itself is not in the repository, and it was not found in the issues or in the folder the owner shared, so its state is **owner-run, not imported**. Until the text or the file `pcm-racing-benchmark.json` is added, no frame rate is quoted here and nothing is claimed about that graphics card.
+
+The build machine has no graphics card. Its numbers for work per frame (draw calls, triangles, memory) are valid anywhere; its frame rates are not, and the report marks them `SOFTWARE RENDERING`.
 
 ## On your own computer
 
@@ -60,13 +62,13 @@ Software and physical results must never stand in the same table. `isSoftware` i
 
 ## Targets
 
-| Target                               | Value                         | State                                                                                      |
-| ------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------ |
-| Frame rate, medium, desktop graphics | 60 fps or more                | PENDING, needs a real computer                                                             |
-| Draw calls on the main road, high    | below 250                     | See the [handover](PCM_RACING_PACKAGE_13_MASTER_HANDOVER.md#13-comparison-with-package-12) |
-| Draw calls in the cockpit, high      | below package 12 (332 to 351) | See the same table                                                                         |
-| Graphics memory                      | documented                    | See the same table                                                                         |
+| Target                               | Value                         | State                                                                                          |
+| ------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| Frame rate, medium, desktop graphics | 60 fps or more                | Owner-run, not imported                                                                        |
+| Draw calls on the main road, high    | below 250                     | See the [handover](PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md#11-performance-against-package-13) |
+| Draw calls in the cockpit, high      | below package 12 (332 to 351) | See the same table                                                                             |
+| Graphics memory                      | documented                    | See the same table                                                                             |
 
 ## Results on physical hardware
 
-None yet. Add one section for each computer: graphics card, processor, browser, date, and the report as it was copied.
+No report has been imported yet; see the top of this page. Add one section for each computer: graphics card, processor, browser, date, and the report as it was copied.

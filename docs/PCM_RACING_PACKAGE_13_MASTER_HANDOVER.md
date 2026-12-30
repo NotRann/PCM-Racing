@@ -1,6 +1,6 @@
 # Package 13 handover: evening, reflections, plants and a benchmark
 
-30 December 2026. **Result:** the finished stretch (road 0002, stations 1,539 to 2,350) has a real evening, wet roads that reflect what stands around them, better glass, grown trees and a polished pickup. Draw calls stay below 250 on the main road. **The package is not fully complete:** no physical graphics card has been measured, and nobody but the author has reviewed the pictures. It is **not photorealistic**.
+30 December 2026. **Result:** the finished stretch (road 0002, stations 1,539 to 2,350) has a real evening, wet roads that reflect what stands around them, better glass, grown trees and a polished pickup. Draw calls stay below 250 on the main road. **The package is not fully complete:** no measurement on a physical graphics card had been imported, and nobody but the author has reviewed the pictures. It is **not photorealistic**.
 
 ## 1. Start
 
@@ -12,22 +12,22 @@
 
 ## 3. Summary
 
-| Exit criterion                          | State    | Remark                                                                |
-| --------------------------------------- | -------- | --------------------------------------------------------------------- |
-| 1. Evening lighting                     | COMPLETE | Late afternoon to night in one profile                                |
-| 2. Building glass and reflections       | COMPLETE | Only the 82 detailed buildings                                        |
-| 3. Vegetation is no leaf-card cloud     | COMPLETE | Still stiff close up                                                  |
-| 4. Ground is no flat repeated pattern   | PARTIAL  | Varied from the road; blurred and grainy at eye level                 |
-| 5. Wet-road reflections                 | COMPLETE | Medium and high                                                       |
-| 6. Pickup cockpit and exterior polished | PARTIAL  | Lamp reflectors, bonnet shape and door cards are still simple         |
-| 7. Changes of detail                    | COMPLETE | Road meshes still switch at 480 m                                     |
-| 8. Cockpit cost reduced or explained    | COMPLETE | 3 to 8% fewer draw calls by day and in rain, 7% more at night; see 13 |
-| 9. Repeatable benchmark                 | COMPLETE | [How it works](BENCHMARK.md)                                          |
-| 10. Real hardware                       | PENDING  | The build machine has no graphics card                                |
-| 11. Visual comparisons                  | COMPLETE | 19 pairs                                                              |
-| 12. Independent review                  | PENDING  | [Form is ready](INDEPENDENT_REVIEW_PACKAGE_13.md)                     |
-| 13. Asset rights                        | COMPLETE | 13 records, 26 files                                                  |
-| 14. Automated tests                     | COMPLETE | See 14                                                                |
+| Exit criterion                          | State     | Remark                                                                |
+| --------------------------------------- | --------- | --------------------------------------------------------------------- |
+| 1. Evening lighting                     | COMPLETE  | Late afternoon to night in one profile                                |
+| 2. Building glass and reflections       | COMPLETE  | Only the 82 detailed buildings                                        |
+| 3. Vegetation is no leaf-card cloud     | COMPLETE  | Still stiff close up                                                  |
+| 4. Ground is no flat repeated pattern   | PARTIAL   | Varied from the road; blurred and grainy at eye level                 |
+| 5. Wet-road reflections                 | COMPLETE  | Medium and high                                                       |
+| 6. Pickup cockpit and exterior polished | PARTIAL   | Lamp reflectors, bonnet shape and door cards are still simple         |
+| 7. Changes of detail                    | COMPLETE  | Road meshes still switch at 480 m                                     |
+| 8. Cockpit cost reduced or explained    | COMPLETE  | 3 to 8% fewer draw calls by day and in rain, 7% more at night; see 13 |
+| 9. Repeatable benchmark                 | COMPLETE  | [How it works](BENCHMARK.md)                                          |
+| 10. Real hardware                       | OWNER-RUN | Reported by the owner after this package; results not imported yet    |
+| 11. Visual comparisons                  | COMPLETE  | 19 pairs                                                              |
+| 12. Independent review                  | PENDING   | [Form is ready](INDEPENDENT_REVIEW_PACKAGE_13.md)                     |
+| 13. Asset rights                        | COMPLETE  | 13 records, 26 files                                                  |
+| 14. Automated tests                     | COMPLETE  | See 14                                                                |
 
 ## 4. Files
 
@@ -160,7 +160,9 @@ Trees, objects and traffic blend over 12 m by a fixed pattern of pixels. Fitting
 
 ## 11. Real hardware
 
-**PENDING.** No specifications and no results exist. The target of 60 fps is neither met nor missed; it is unknown.
+> Added with package 14: the owner reports having run the benchmark since. The report has not been imported yet; see [BENCHMARK.md](BENCHMARK.md).
+
+When this package was finished, no specifications and no results existed. Whether the target of 60 fps is met cannot be said from the repository.
 
 ## 12. WebGL 2 and WebGPU
 
@@ -223,7 +225,7 @@ The [visual review](VISUAL_REVIEW_PACKAGE_13.md#what-is-still-visibly-unrealisti
 
 | What                           | Who                 | How                                                                                                                      |
 | ------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Measurement on a graphics card | Owner               | Run the benchmark ([steps](BENCHMARK.md#on-your-own-computer))                                                           |
+| Measurement on a graphics card | Owner               | Done according to the owner; send the report ([steps](BENCHMARK.md#on-your-own-computer))                                |
 | Review by a second person      | Owner names someone | [Form](INDEPENDENT_REVIEW_PACKAGE_13.md)                                                                                 |
 | Playable page                  | Owner               | Settings, Pages, branch `gh-pages`, folder `/ (root)`. It shows `main`, so this package appears there only after a merge |
 | Licence of the repository      | Owner               | Not decided                                                                                                              |

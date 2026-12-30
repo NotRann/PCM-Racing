@@ -1,6 +1,8 @@
 # Roadmap
 
-**Now: the finished stretch in the evening** (work package 13). Package 12 gave one stretch of the expressway new surfaces, building fronts, roadside, vehicles, cockpit and light. Package 13 added evening light, wet-road and glass reflections, grown trees and a [benchmark](BENCHMARK.md). A measurement on a physical graphics card and a review by a second person are still open. Before that, package 11 took first versions of v0.2 to v0.6 together, on documented assumptions. The owner chose this order on 29 December 2026. A milestone below is finished only when its own exit test passes; none does yet.
+**Now: a living city** (work package 14). The whole city has roofs, recessed windows and a horizon; people walk and work on the streets, cars have drivers, trees move in the wind, and the sound was made anew ([handover](PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md)).
+
+Before that: Package 12 gave one stretch of the expressway new surfaces, building fronts, roadside, vehicles, cockpit and light. Package 13 added evening light, wet-road and glass reflections, grown trees and a [benchmark](BENCHMARK.md). The owner reports having run the benchmark; its results are not imported yet. A review by a second person is still open. Before that, package 11 took first versions of v0.2 to v0.6 together, on documented assumptions. The owner chose this order on 29 December 2026. A milestone below is finished only when its own exit test passes; none does yet.
 
 | Milestone               | What exists                                                                                                | What is still owed                                                                   |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -8,9 +10,9 @@
 | v0.3 Road technology    | Tapers, merges, gores, decks on editable height profiles; footways beside the finished stretch             | Crossfall, superelevation, junction surfaces, tunnels                                |
 | v0.4 Driving technology | Wheel-level physics, collisions, controller, right-hand-drive cockpit with mirrors, instruments and wipers | Steering-wheel devices, comparison with recorded manoeuvres                          |
 | v0.5 Bangkok prototype  | Twelve roads drivable on OpenStreetMap lines and estimated heights; one stretch finished visually          | Everything that the [gate](BANGKOK_PROTOTYPE_01.md) asks for: it is **not** verified |
-| v0.6 Living roads       | Traffic on the main roads, day and night, rain with spray, a timed run                                     | People, motorcycles and tuk-tuks moving on streets, signals, city sound              |
+| v0.6 Living roads       | Traffic on the main roads with drivers, people and motorcycles on streets, city sound, rain, a timed run   | Tuk-tuks, signals, people who react, crossings                                       |
 
-Next: work package 13, proposed in the [handover](PCM_RACING_PACKAGE_12_MASTER_HANDOVER.md).
+Next: work package 15, proposed in the [handover](PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md#19-recommended-package-15).
 
 ## v0.1 Foundation (done)
 

@@ -9,9 +9,17 @@ three.js r188 with `WebGPURenderer`. It uses WebGPU where available and WebGL 2 
 ## Working now
 
 - **Surfaces**: asphalt with stones, wheel tracks, repairs, cracks, sealed joints, tyre marks, oil, grit along the barrier, drain inlets, finger joints between concrete strips, wet film and puddles; concrete with air holes, boards, runs of dirt, rust and growth. The fine pictures come from `tools/textures`, the broad ones are computed at start-up. Two sizes and directions of the stones are mixed, so the tile does not show.
-- **Buildings**: mapped outlines with drawn wall patterns. Next to a finished stretch (`detail` in the tile) `facadeMesh.ts` builds real openings, reveals, balconies, shades, shop fronts, air conditioners, awnings, laundry and roof sheds.
+- **City** (`cityMesh.ts`): mapped outlines become houses with pitched and hipped roofs, podiums, setbacks, crowns, parapets, lift shafts, tanks, masts and roof sheds, chosen by style, height and seed. Windows of ordinary walls are recessed: the material follows the view into the wall for up to 1.2 m, 10 steps on high, 6 on medium, flat on low, within 260 m (`materials.ts`, `makeWall`). Ledges, fins, balconies and equipment are real geometry on buildings within 240 m of a drivable road, drawn up to 90, 200 or 260 m.
+- **Infill** (`world-data/.../infill.ts`): empty plots along mapped streets get invented buildings, marked `invented` with ids `FILL-n` (ASM-037). They are never mixed with mapped ones.
+- **Horizon** (`horizon.ts`): about 3,900 plain blocks beyond the loaded sectors in one mesh and one draw call (ASM-038). Blocks within 1.4 km collapse, because there the real sectors stand.
+- **Buildings beside the stretch**: more detail. Next to a finished stretch (`detail` in the tile) `facadeMesh.ts` builds real openings, reveals, balconies, shades, shop fronts, air conditioners, awnings, laundry and roof sheds.
 - **Glass in fronts**: every building has clear, tinted or mirror-film panes. Behind them lie curtains, blinds or a dark room that moves against the frame as one drives past. Panes reflect the surroundings, slightly wavy.
-- **Plants**: grown trees with trunk, boughs and leaf sprays in four shapes, a palm, a shrub and grass (`tools/plants`, `plants.ts`). Leaves let sunlight through. No species is claimed.
+- **Plants**: grown trees with trunk, boughs and folded leaf sprays in six shapes, a palm, a shrub and four small plants (`tools/plants`, `plants.ts`). Leaves let sunlight through. Every plant has its own proportions and tone. No species is claimed.
+- **Wind** (`plants.ts`): gusts travel over the ground and bend plants one after the other; boughs and leaves move in their own time on medium and high. The force follows cloud and rain. It runs on the graphics chip only.
+- **People** (`people.ts`, `src/life`): six figures, a cook, drivers, passengers and riders, one draw call for each figure and level of detail. The graphics chip bends them from a small table of movements. Where everybody is follows from the time alone, so nothing is stored or cleared away. One plain figure throws the shadows of all.
+- **Street vehicles** (`streetTraffic.ts`): closed rounds on streets that stay scenery (ASM-040), drawn together with the traffic.
+- **Occupants**: cars, SUVs, pickups and vans have a cabin, clear glass within 28 or 45 m, a driver on the right and sometimes a passenger. Buses and lorries keep dark glass.
+- **Overflow** (`bounded.ts`): brightness is capped before it is written, because one infinite pixel would blacken everything that reflects the surroundings.
 - **Furniture**: `propField.ts` draws every kind once for all loaded sectors, chooses the level of detail for each object and leaves out what is behind the camera or too far away.
 - **Vehicles**: the project's own models (`vehicleModels.ts`), one material for all surfaces (`carMaterial.ts`). Traffic has three levels, one draw call per class and level; the middle level throws the shadow of the finest.
 - **Cockpit**: three mirrors that draw the world again from behind the glass, one per frame (`mirrors.ts`); drops, trails and wiper blades on the windscreen that share one clock (`windscreen.ts`).
@@ -35,7 +43,7 @@ All of this is independent of the region. What belongs to Bangkok is in `world-d
 
 ## Not implemented
 
-Occlusion culling, visible headlight cones and shadows from headlights, sidewalks outside the finished stretch.
+Occlusion culling, visible headlight cones and shadows from headlights, footways away from drivable roads.
 
 **Texture compression** was looked at and left out for now: all textures together take about 70 MB by their size of graphics memory, far below the budget, and the transcoder needs WebAssembly, which strict page rules block. It becomes necessary with scanned materials or textured vehicles.
 
@@ -57,7 +65,7 @@ Targets for 60 fps on a mid-range desktop GPU, defined in `src/core/performance.
 
 ## Measuring real computers
 
-[BENCHMARK.md](BENCHMARK.md) describes the benchmark in the game's menu. No physical graphics card has been measured yet.
+[BENCHMARK.md](BENCHMARK.md) describes the benchmark in the game's menu. The owner reports having run it; the results are not imported yet, so this page quotes none.
 
 ## Measurements for the first playable build
 

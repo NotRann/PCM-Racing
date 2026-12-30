@@ -2,9 +2,9 @@
 
 A browser-based driving simulator that aims, over many milestones, to make driving through a connected, geographically accurate Bangkok feel real.
 
-**Current state: first playable build with one finished stretch.** You can drive an original double-cab pickup, or a fictional concept car, on twelve expressway roads between Din Daeng and Makkasan, with traffic, day and night, and rain. About 800 m of the Chaloem Mahanakhon Expressway have much more detail than the rest. Road lines come from OpenStreetMap, lanes were read from videos, and heights are estimates. Widths, columns, building fronts and all street furniture are assumptions. **It is not a verified copy of Bangkok and it does not look photographic yet.** The game says so under "What is real here?".
+**Current state: first playable build with one finished stretch in a living city.** You can drive an original double-cab pickup, or a fictional concept car, on twelve expressway roads between Din Daeng and Makkasan, with traffic, day and night, and rain. Below, people walk and work and motorcycles pass, on streets that are scenery only. Engine, tyres, weather, city and traffic have computed sound. About 800 m of the Chaloem Mahanakhon Expressway have much more detail than the rest. Road lines come from OpenStreetMap, lanes were read from videos, and heights are estimates. Widths, columns, building fronts, street furniture, people and the buildings on empty plots are assumptions. **It is not a verified copy of Bangkok and it does not look photographic yet.** The game says so under "What is real here?".
 
-![The right-hand-drive cockpit in rain](docs/images/package-12/cockpit-rain.webp)
+![Package 13 on the left, package 14 on the right](docs/images/package-14/skyline-compare.webp)
 
 ## Play it in the browser
 
@@ -28,6 +28,7 @@ Open the address it prints (normally http://localhost:5173).
 | W A S D / arrows | Drive. Hold S at a standstill to reverse                |
 | Space            | Handbrake                                               |
 | C                | Third person, cockpit, bonnet                           |
+| M                | Sound on or off                                         |
 | Drag, wheel      | Look around, third-person distance                      |
 | Q E, L           | Indicators, headlights (automatic, on, off)             |
 | Z X              | Gear down and up, with the manual gearbox               |
@@ -64,7 +65,8 @@ Browser tests need a browser once: `npx playwright install chromium`. To use one
 
 ## Documentation
 
-- **[Evening and performance: handover](docs/PCM_RACING_PACKAGE_13_MASTER_HANDOVER.md)**, [visual review](docs/VISUAL_REVIEW_PACKAGE_13.md), [benchmark](docs/BENCHMARK.md), [form for an independent review](docs/INDEPENDENT_REVIEW_PACKAGE_13.md)
+- **[Living city, depth and sound: handover](docs/PCM_RACING_PACKAGE_14_MASTER_HANDOVER.md)**, [visual review](docs/VISUAL_REVIEW_PACKAGE_14.md), [audio review with listening checklist](docs/AUDIO_REVIEW_PACKAGE_14.md)
+- [Evening and performance: handover](docs/PCM_RACING_PACKAGE_13_MASTER_HANDOVER.md), [visual review](docs/VISUAL_REVIEW_PACKAGE_13.md), [benchmark](docs/BENCHMARK.md), [form for an independent review](docs/INDEPENDENT_REVIEW_PACKAGE_13.md)
 - [Finished stretch: handover](docs/PCM_RACING_PACKAGE_12_MASTER_HANDOVER.md) and [visual review with before and after](docs/VISUAL_REVIEW_PACKAGE_12.md); [asset tools](tools/README.md); [vehicle sourcing plan](docs/VEHICLE_SOURCING_PLAN.md)
 - [First playable build: handover](docs/PCM_RACING_PACKAGE_11_MASTER_HANDOVER.md), [how the Bangkok world is built](docs/BANGKOK_PROTOTYPE_01_WORLD_BUILD.md), [all assumptions](docs/BANGKOK_PROTOTYPE_01_ASSUMPTIONS.md), [assets and licences](docs/ASSETS.md)
 - [Vision](docs/VISION.md) and [roadmap](docs/ROADMAP.md)

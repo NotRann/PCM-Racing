@@ -64,7 +64,7 @@ Left is package 12 (`36b11d9`), right is this branch. Camera, clock time, weathe
 
 ## Cost of each feature
 
-Measured with everything on and then without the feature, high quality, 640 x 360. Counts are means over 24 pictures and hold for any computer. **Time on a graphics card is PENDING.**
+Measured with everything on and then without the feature, high quality, 640 x 360. Counts are means over 24 pictures and hold for any computer. **No time on a graphics card has been imported** ([state](BENCHMARK.md)).
 
 | Feature                                       | Draw calls per frame | Triangles per frame | Where                             |
 | --------------------------------------------- | -------------------- | ------------------- | --------------------------------- |
