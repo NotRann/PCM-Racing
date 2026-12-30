@@ -1,0 +1,50 @@
+{
+  "about": "Places in the generated network where a lane does not lie on its road within 0.3 m. Each was looked at; none stops a vehicle. npm run network:validate fails for any other place, and for an entry that no longer applies.",
+  "faults": [
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W82852737-1895@936-1",
+      "reason": "Two carriageways of Phetchaburi Road come down side by side from flyovers; their mapped lines are closer together than they are wide."
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W156815130-5305@168-1",
+      "reason": "A flyover rises beside this street, and the mapped lines are closer together than the two roads are wide. The edge of the ramp lies over the edge of the street. (Rama IX Road)"
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W185073868-8328@67-1",
+      "reason": "A flyover rises beside this street, and the mapped lines are closer together than the two roads are wide. The edge of the ramp lies over the edge of the street. (Phatthanakan Road beside Phetchaburi Road)"
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W185108525-8362@41-1",
+      "reason": "A flyover rises beside this street, and the mapped lines are closer together than the two roads are wide. The edge of the ramp lies over the edge of the street. (Ramkhamhaeng Road)"
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W156810593-5293@404-1",
+      "reason": "A flyover rises beside this street, and the mapped lines are closer together than the two roads are wide. The edge of the ramp lies over the edge of the street. (Rama IX Road)"
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W156810593-5293@404-2",
+      "reason": "A flyover rises beside this street, and the mapped lines are closer together than the two roads are wide. The edge of the ramp lies over the edge of the street. (Rama IX Road)"
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W183837423-8285@233-1",
+      "reason": "A flyover rises beside this street, and the mapped lines are closer together than the two roads are wide. The edge of the ramp lies over the edge of the street. (Phatthanakan Road beside Phetchaburi Road)"
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "OSM-W243913302-9169@7-1",
+      "reason": "A side street begins below the foot of a rising ramp. The first metres of its lane lie under the ramp."
+    },
+    {
+      "kind": "lanes without a road below",
+      "lane": "turn near 6740,1130",
+      "reason": "Turn from Soi Ramkhamhaeng 39 into a side street that joins it on a slope. The path of the traffic leaves the paved area for some metres."
+    }
+  ]
+}
