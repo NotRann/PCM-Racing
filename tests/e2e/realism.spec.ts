@@ -63,8 +63,13 @@ test('cockpit: mirrors, wipers, rain and night along the finished stretch', asyn
   for (const station of [1539, 1950, 2350]) {
     await place(page, station);
     await waitForWorld(page);
+    // The road below the wheels is known only after the next step of the physics.
+    await page.waitForFunction(
+      () => window.__PCM__!.snapshot().vehicle.roadId === 'LOC-BKK-DDM-0002',
+      null,
+      { timeout: 60_000 },
+    );
     const s = await snapshot(page);
-    expect(s.vehicle.roadId).toBe('LOC-BKK-DDM-0002');
     expect(s.streaming.failed).toBe(0);
   }
   expectNoErrors();

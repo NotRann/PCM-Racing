@@ -199,6 +199,7 @@ High quality, WebGL 2, 1280 x 720, pickup, same views. Mean over 12 frames. For 
 - `npm run check`: passed. 274 unit tests, build and all validators.
 - `npm run test:e2e`: 20 of 20 passed on the build machine, 17 with WebGL 2, 2 with WebGPU, 1 against the development server. New ones cover the evening, rain, resizing, high quality in both cameras, and the benchmark.
 - Covered before and passed again: vehicle change, cameras, mirrors, wipers, timed run, repeated trips without growing memory, missing world data, a browser without WebGPU or WebGL 2.
+- GitHub's own run for package 12 on `main` failed in one browser test: the test read the road below the car before the first physics step after a jump. The test waits for it now. `main` stays red until this branch is merged. GitHub runs its checks only for `main` and for pull requests, so it has not checked this branch yet.
 - Physics code was not changed, and its tests pass unchanged.
 - **Not tested:** any physical graphics card, Firefox, Safari, a real phone, and loss of the graphics device.
 
